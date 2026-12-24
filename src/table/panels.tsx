@@ -148,9 +148,6 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
   const top = looks.find((l) => l.series === topSeries);
   const leans = topN >= 4 && top;
 
-  const rule = ev.rule;
-  const ruleCounts = rule ? (rule.applies ? rule.yes : rule.no) : null;
-  const tellN = ev.tell ? total(ev.tell.counts) : 0;
 
   return (
     <div className="tb-result">
@@ -175,30 +172,13 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
         </p>
       </section>
 
-      <section className="tb-clue" aria-label="Other clues">
-        {rule && ruleCounts && (
-          <>
-            <h3>{rule.applies ? "Nobody" : "Someone"} on the A side at <span className="num">{at}</span></h3>
-            <SplitTicks counts={ruleCounts} order={order} label="Earlier rounds like that" />
-            {!rule.applies && <p className="tb-note">A weak clue on its own: they still went B in <span className="num">{ruleCounts.B ?? 0}</span> of <span className="num">{total(ruleCounts)}</span>.</p>}
-          </>
-        )}
-        {ev.tell && tellN > 0 && (
-          <>
-            <h3>{ev.tell.player} in {ev.tell.where}</h3>
-            <SplitTicks counts={ev.tell.counts} order={order} label={`Earlier rounds with ${ev.tell.player} there`} />
-            {tellN < 5 && <p className="tb-note">Only <span className="num">{tellN}</span> rounds: a hint, not a habit.</p>}
-          </>
-        )}
-        <h3>Every earlier {drill.mapName} plant</h3>
-        <SplitTicks counts={ev.baseRate.counts} order={order} label={`Every team's earlier ${drill.mapName} plants`} />
-      </section>
+      <CountThem drill={drill} order={order} at={at} />
 
       {method && read.agree >= method.sure.agree && (
         <p className="tb-method">
-          When <span className="num">{method.sure.agree}</span> or more of the <span className="num">7</span> agreed, they named the site in{" "}
-          <span className="num">{method.sure.right} of {method.sure.of}</span> {team} attack rounds. Always guessing the site they had planted more:{" "}
-          <span className="num">{fmtHalf(method.sure.favourite)}</span>. This round was picked by a rule that never looks at the result.
+          When <span className="num">{method.sure.agree}</span> or <span className="num">7</span> of the <span className="num">7</span> agree, the footage was right{" "}
+          <span className="num">{method.sure.right.toLocaleString("en-US")}</span> times in <span className="num">{method.sure.of.toLocaleString("en-US")}</span>.
+          Always guessing the usual site: about <span className="num">{(Math.round(method.sure.favourite / 10) * 10).toLocaleString("en-US")}</span>.
         </p>
       )}
 
@@ -213,5 +193,41 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
   );
 }
 
-/** 41 -> "41", 115.5 -> "115.5": a tie split evenly can leave a half. */
-const fmtHalf = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+/** How many attackers a count row is about: 4 and 5 count together. */
+export function thereWords(n: number): string {
+  return n === 0 ? "nobody there" : n >= 4 ? "4 or 5 there" : `${n} there`;
+}
+
+/** Ticks a row can hold before it wraps onto another line (the panel's width at 4 px a tick). */
+const ROW_COLS = 88;
+
+/**
+ * Count them: for each site, the earlier rounds with the same number of attackers on
+ * that side at the stop, one tick each. Ivory: they planted there; hollow: they didn't.
+ */
+function CountThem({ drill, order, at }: { drill: Drill; order: Site[]; at: string }) {
+  const c = drill.evidence.countThem;
+  if (!c) return null;
+  return (
+    <section className="tb-clue tb-count" aria-label="Count them">
+      <p className="tb-eyebrow">Count them</p>
+      <ul>
+        {order.map((q) => {
+          const v = c[q];
+          if (!v) return null;
+          const rows = Math.max(2, Math.ceil(v.of / ROW_COLS));
+          return (
+            <li key={q}>
+              <span className="tb-count-what"><b className={q === drill.plant.site ? "is-real" : ""}>{q}</b>, {thereWords(v.there)}</span>
+              <span className="tb-count-n">planted {q} <b className="num">{v.planted} of {v.of}</b></span>
+              <i className={`nw-row${rows > 2 ? " is-dense" : ""}`} style={{ gridTemplateRows: `repeat(${rows}, var(--row-h))` }} aria-hidden="true">
+                {Array.from({ length: v.of }, (_, i) => <b key={i} className={i < v.planted ? "is-hit" : ""} />)}
+              </i>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="tb-note">Every team's earlier rounds with the same number of attackers on that side at <span className="num">{at}</span>.</p>
+    </section>
+  );
+}

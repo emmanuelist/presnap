@@ -8,6 +8,7 @@ import { declutter, inMapOrder, overlaps, placeSiteLetter, placeTags, type Rect2
 import { EndPanel, NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
 import { floorMask, renderSlab } from "./slab";
+import { zoneCanvas } from "./zones";
 import "./table.css";
 
 // The tactics table: one stage for the whole drill. The start, the playing
@@ -419,6 +420,13 @@ export function TableScreen(props: Props) {
   // ── light, on the floor only: at the freeze everything but the attackers and the two
   // sites dims; at the verdict, the light falls on the planted site
   const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : phase === "result" || phase === "end" ? 0.6 : 0;
+  // while the result is open, the light falls on the quiet side (nobody attacking there at the stop)
+  const quietSides = drill.atStop?.quiet ?? [];
+  const quietZone = useMemo(
+    () => ((phase === "result" || phase === "end") && quietSides.length ? zoneCanvas(map, quietSides, 0.55) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase, map, quietSides.join()],
+  );
   const spots = useMemo(() => {
     if (!cam) return [];
     const r = (phone ? 110 : 250) / cam.K; // floor units
@@ -567,7 +575,7 @@ export function TableScreen(props: Props) {
           <>
             <div className="tb-floor" style={tiltStyle(cam)}>
               <img src={slab} alt="" style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K }} />
-              <FloorDim slab={slab} cam={cam} spots={spots} focus={focus} />
+              <FloorDim slab={slab} cam={cam} spots={spots} focus={focus} zone={quietZone} />
               {letters.map((l) => (
                 <span key={l.site} className={`tb-site${answered ? (l.site === drill.plant.site ? " is-hit" : " is-out") : ""}`}
                   style={{ left: cam.ox + l.at[0] * cam.K, top: cam.oy + l.at[1] * cam.K, fontSize: letterPx }}>
@@ -758,7 +766,13 @@ function CurrentRound({ cam, positions, pop, phone }: { cam: Cam; positions: XY[
  * black around the table never carries a ring. Spots are in floor units.
  */
 const DIM_PX = 1200;
-function FloorDim({ slab, cam, spots, focus }: { slab: string; cam: Cam; spots: { xy: XY; r: number }[]; focus: number }) {
+/**
+ * The light on the floor. With `zone`, the named sides stay lit and the rest steps back
+ * (the quiet side on the result); otherwise soft spots of light on what matters.
+ */
+function FloorDim({ slab, cam, spots, focus, zone }: {
+  slab: string; cam: Cam; spots: { xy: XY; r: number }[]; focus: number; zone?: HTMLCanvasElement | null;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   useEffect(() => {
@@ -772,6 +786,14 @@ function FloorDim({ slab, cam, spots, focus }: { slab: string; cam: Cam; spots: 
     if (!c || !img) return;
     c.globalCompositeOperation = "source-over";
     c.clearRect(0, 0, DIM_PX, DIM_PX);
+    if (zone) {
+      c.imageSmoothingQuality = "high";
+      c.drawImage(zone, 0, 0, DIM_PX, DIM_PX);
+      c.globalCompositeOperation = "destination-in"; // keep it on the slab only
+      c.drawImage(img, 0, 0, DIM_PX, DIM_PX);
+      c.globalCompositeOperation = "source-over";
+      return;
+    }
     c.fillStyle = "rgb(6 7 9 / 0.62)";
     c.fillRect(0, 0, DIM_PX, DIM_PX);
     c.globalCompositeOperation = "destination-in"; // keep it on the slab only
@@ -786,9 +808,9 @@ function FloorDim({ slab, cam, spots, focus }: { slab: string; cam: Cam; spots: 
       c.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [img, key]);
+  }, [img, key, zone]);
   return (
     <canvas ref={ref} className="tb-floor-dim" width={DIM_PX} height={DIM_PX} aria-hidden="true"
-      style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K, opacity: focus }} />
+      style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K, opacity: zone ? 1 : focus }} />
   );
 }
