@@ -59,7 +59,7 @@ A running record of what WebStorm and JetBrains Air were used for while building
 
 ### JetBrains Air
 - **Same Air agent session, continued.** The user picked **Table** (brief §2b: Table on desktop, Board's flat layout on the phone, Close-up's camera move). In the session the agent:
-  - rebuilt the user's trial patch cleanly instead of pasting it, as `src/table/`:
+  - rebuilt the trial patch cleanly instead of pasting it, as `src/table/`. *(Corrected 24 Dec: this first said "the user's trial patch". The trial patches, the design brief and its reviews came from a second Claude Code session working outside WebStorm, not from the user.)*
     - `TableScreen.tsx`, one stage for the playing tape, the freeze, the reveal and the round playing out
     - `layout.ts`, pure layout rules
     - `slab.ts` (the floor) and `camera.ts`
@@ -71,10 +71,73 @@ A running record of what WebStorm and JetBrains Air were used for while building
   - **phone:** flat map at full width with every player inside it; the defender that was cut off at the right edge is now in view. The match details fill the space under the map. The "R" hint is gone, and Rewatch is a 44 px touch target.
   - **small grey text** measured at 6.3–6.5:1 (it was 4.1:1).
   - **the reveal (step 3):** the pipeline now exports each look-alike's real plant position. After the call, the 7 rounds land one at a time: five positions, then a marker at the real plant, with one tick per round. It takes 4.2 s; any key skips it and G replays it. Then "Watch the round" plays the real round to the plant on the table, and the result screen follows.
-  - **found in the data:** 24 of G2's 119 Split plants are at one spot to the unit (a corner plant), so stacked markers show a count instead of being scattered. Written up in the README.
+  - **found in the data:** many Split plants sit at one spot to the unit (a corner plant), so stacked markers show a count instead of being scattered. *(Corrected 24 Dec: this first said "24 of G2's 119 Split plants". 119 is both teams' plants in G2's matches, and 24 of those are within one unit of the spot. G2's own figure is 12 of 65, which is 12 of their 28 on B. Rechecked in the pipeline.)*
   - added `?drill=<id>` to open a drill directly, used to check Ascent
   - 16 unit tests (camera, tag placement, stacking, site letters, tape); typecheck and production build pass
 - **Browser:** checks and screenshots used a Playwright browser, not Air's IDE browser.
 
 ### Not changed yet
 - The brief and result screens keep their old look until the user signs off on the reveal. The result screen's evidence bars are not yet one tick per round.
+
+---
+
+## 2026-12-24 (late afternoon): the drill finished (job 1 of the plan)
+
+The brief and plan for this job came from the second Claude Code session, which writes the briefs in `internal/` and sent this one directly. The work below ran in the same Air session in WebStorm, one local commit per step.
+
+### JetBrains Air and WebStorm: what was used, and what came of it
+- **`air-ide tool list --json`** showed four tools: `air_ui`, `air_app`, `air_app_state` and `execute_tool`. Through `execute_tool`, this session reaches only the IDE browser tools of its `ide-browser` skill. WebStorm's problem check was not reachable (`get_file_problems` answered "Tool not found"), so the changed files were checked with `tsc -b` and the tests instead. No IDE inspection results are claimed.
+- **Shared run configurations**, committed in `.idea/runConfigurations/`:
+  - **Data: build drills** (`npm run data`)
+  - **Dev server** (`npm run dev`)
+  - **Tests** (Vitest)
+  - **Typecheck** (`tsc -b`)
+
+  The agent wrote them as files. Not confirmed yet: that they appear in WebStorm's Run menu (`workspace.xml` does not list them).
+- **IDE browser.** Used for the screens that hold still: the start screen at 1440×900, the freeze, and reading the page. It caught a real bug. The new floor-only dimming was an SVG mask, and `ide_browser_run_js` showed it in the DOM at full opacity while the screenshot showed no dimming. Chrome was not drawing a 2400 px PNG as an alpha mask inside the tilted layer, so the dimming became a canvas, which draws. Two limits sent the rest to Playwright:
+  - When the IDE browser tab was not the visible tab, `requestAnimationFrame` stopped. The tape never left 1:30, so the timed captures (verdict, rewind, mid-landing) could not be taken there.
+  - `ide_browser_run_js` reads the page only through its `page.*` helpers, with no `document`. The geometry check (every player clear of panels, tags, letters and each other) needs the DOM, so it ran in Playwright.
+
+### Step 1: evidence only from earlier matches (pipeline)
+- Only matches scheduled before the drill's own match count, by full start time: G2 played Evil Geniuses at 00:00 and MIBR at 21:00 UTC on 3 May 2025.
+- The tape now stops on a recorded moment: the attacker sample time nearest 20 s (between 16 and 28 s) at which every living attacker has a sample within 0.75 s.
+- Built the six MIBR rounds on Split (14, 16, 17, 19, 22, 23) and Ascent round 12. The pipeline refuses a drill that fails the rule.
+- **All seven matched the other session's reference numbers exactly:** stop, score, earlier rounds by site, the A-side clue, the 7 similar rounds and the plant. For example, round 23: stop 19.80 s, A 14 / B 16, nobody on A: B 8 of 8, similar B 7, B at 90.3 s. Round 19: 4 of the 7 are from the Evil Geniuses match.
+- **A backtest in the pipeline** scores every testable G2 attack round. Testable means at least 15 earlier rounds from 3 matches, with the plant 8 s or more after the stop. It rebuilt the plan's numbers exactly:
+  - all testable rounds: 160 of 269
+  - 6 or 7 of 7 agree: 69 of 82
+  - 5 or fewer agree: 91 of 187
+  - the drill rule: 55 rounds from 17 matches, 49 right
+  - G2 v MIBR on Split: 8 of 11
+
+  **Not reproduced:** the "always guess the favourite" baselines (117 of 269, 30 of 55, 3 of 11). The nearest definitions tried gave 119 or 124, 27 or 28, and 3 or 7. They are left out of the app and README until the difference is found.
+
+### Step 2: the reveal, in the new order
+- The call rolls the real round on at once. The speed is set so the plant comes within about 8 s; measured call to verdict was 4.8–9.0 s across all seven drills (including the 130 ms key travel and the test harness), where Ascent took 12 before.
+- **Verdict:** light on the planted site, its letter orange, the panel's line, held for 2 s. Then a 1 s rewind to the freeze, and the similar rounds land:
+  - ivory, never orange
+  - the current round above the real pieces, pushed apart so all five show; earlier ones fade to small dots
+  - defenders fade; tags and trails go
+  - a large plant marker with its count
+  - it ends on "7 rounds from 4 earlier matches"
+- **Fixed from the trial:**
+  - A held A or B no longer skips the reveal: repeats and lone modifiers are ignored, with a unit test.
+  - The call box is 372×178.
+  - Dimming covers only the floor, so the background has no rings.
+  - Site letters keep clear of players at the start, the freeze and the verdict. The browser check caught a letter on a player at the verdict on Split round 23 and on Ascent.
+- **Also caught:** the clock said 1:20 while the text said 1:21 for a stop at 19.98 s. Both now round the same way, with a test.
+
+### Step 3: start and result screens on the table
+- **Start:** the same table, with one short panel in the call box's place: who you are, and the earlier plants as one tick per plant ("34 plants in 4 earlier matches: an even split").
+- **Result:** the same table at the plant, with every similar round's plant on it, and the evidence in a column:
+  - the verdict, and the read judged against the footage. Round 17 called B gives "B was a fair read: 6 of the 7 similar rounds went B."; called A, "You beat the footage."
+  - the strongest clue first, with one tick per round
+  - whether the similar rounds lean on one match ("from their previous match, v Evil Geniuses")
+  - then the A-side clue, a tell when one exists, and every earlier plant
+  - one line from the backtest: 69 of 82
+- The old screens are gone (`MapView`, `Evidence`, `SplitBar`, `TapeStrip`, `floor.ts`), along with their CSS.
+
+### Checked
+- 1440×900 and 390×844 on all six Split rounds and Ascent 12, with right and wrong calls, and both calls on round 17.
+- An in-browser geometry check at the start, the freeze, the verdict and the result found no player off screen, under a panel or tag, under a site letter, or overlapping another.
+- Unit tests and the typecheck pass.
