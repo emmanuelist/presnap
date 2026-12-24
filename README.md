@@ -2,14 +2,14 @@
 
 **Players repeat. Plans don't.** Scout the player, then rehearse the read on the opponent's real rounds.
 
-![The freeze on Split, round 14: G2's five attackers on the stone map, the tape stopped before they commit](https://presnap-valorant.vercel.app/derived/og.png)
+![The freeze on Split, round 14: G2's five attackers on the stone map, the tape stopped before they commit](docs/freeze.png)
 
 **Try it:** [presnap-valorant.vercel.app](https://presnap-valorant.vercel.app), the opening match, every round Cloud9 defended and the nights before Cloud9's matches, in the browser with nothing to install.
 **Video:** <!-- VIDEO: the link goes here once the user approves publishing it --> to come.
 
-- **The night before.** **Opponents** shows what a team's players kept doing in their earlier matches, one player using one ability from one spot, and how often to expect it.
+- **The night before.** **Opponents** shows what a team's players kept doing in their earlier matches: the spot each one uses an ability from, who has the Operator, who plays which agent, and how often to expect it.
 - **The round itself.** **Call the site**: the tape stops before the attack commits, you call the site, then the real round plays on and the earlier rounds like it land on the map. **Stay or leave**: you are the defender at the site nobody is attacking; stay, or go and help?
-- **Why trust it.** The forecast was scored on every night it could have been used: across 340 nights it said 3,771 rounds, and the habits came back in 3,769.
+- **Why trust it.** The forecast was scored on every night it could have been used: across 340 nights it said 3,771 of 7,243 rounds, and the habits came back in 3,769. For one habit on one night it is still off by 18 points on average.
 
 ## Who it is for
 
@@ -24,7 +24,8 @@ Each habit was named from earlier matches only, then counted in the next match. 
 | Named before the match | Came back in the next | Everyone else's favourite |
 |---|---|---|
 | Same agent on this map | 86% (1,963 of 2,291) | 13% (295 of 2,291) |
-| Same ability from the same spot, 8 or more in 10 before | 82% (1,543 of 1,880) | 52% (893 of 1,733) |
+| Same ability from the same spot, 4 or more in 10 before | 52% (4,077 of 7,903) | 31% (2,248 of 7,278) |
+| of those, 8 or more in 10 before | 82% (1,543 of 1,880) | 52% (893 of 1,733) |
 | Who has the Operator | 78% (910 of 1,174) | – |
 | The site the team plants | 48% (1,171 of 2,448) | 47% (1,154 of 2,437) |
 | Where the spike goes down | 39% (712 of 1,817) | 40% (723 of 1,799) |
@@ -36,6 +37,7 @@ A player's habit comes back well above the guess; a team's plan doesn't. So Oppo
 - **WebStorm** holds the whole project, the TypeScript app and the Python pipeline. `.idea/` is committed with five shared run configurations: Data — build drills, Dev server, Tests, Pipeline tests and Typecheck.
 - **JetBrains Air** ran the coding agent as a session inside WebStorm. It wrote the code, ran the tests and committed step by step. Air's IDE browser checked the still screens and caught a real bug: a dimming mask that was in the page but never drawn.
 - **A second agent session**, outside the IDE, wrote the briefs and reviewed each step on a clean copy. The log says what came from it.
+- **One person directs it:** chose the project's name and the look, and decides what gets published.
 <!-- ROUND DESK: add a line here once the user has approved it in WebStorm and it has been seen to render -->
 <!-- PICTURE: one screenshot of the work in WebStorm and Air goes here -->
 
@@ -61,7 +63,7 @@ npm run dev              # http://127.0.0.1:5199 opens and says which command to
 hackathons/
 ├── stl-hackathon-2026-grid-starter/   GRID data (read only): val/, meta/
 ├── presnap-derived/                   created by the pipeline: drills, map grid, caches
-└── cloud9/                            this repo
+└── presnap/                           this repo
 ```
 
 ```bash

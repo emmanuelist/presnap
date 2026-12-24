@@ -1,6 +1,6 @@
 # How Presnap works, and how far to trust it
 
-The method behind [Presnap](../README.md) (try it at [presnap-valorant.vercel.app](https://presnap-valorant.vercel.app)): what each screen does, how every number is made, how it was checked, and what it cannot tell you. Nothing here is shortened from the version that used to be in the README; it only moved.
+The method behind [Presnap](../README.md) (try it at [presnap-valorant.vercel.app](https://presnap-valorant.vercel.app)): what each screen does, how every number is made, how it was checked, and what it cannot tell you.
 
 ## Summary
 
@@ -13,10 +13,6 @@ The method behind [Presnap](../README.md) (try it at [presnap-valorant.vercel.ap
 **Does it hold up.** The 7 similar rounds named the site in 2,048 of 3,059 testable rounds, and in 1,029 of 1,231 when 6 or 7 of them agreed. Simply counting earlier rounds with the same number of attackers on each site does as well (2,093 and 1,026), which is why the result panel teaches counting. Expect, the scouting forecast, said 3,771 rounds across 340 nights and the habits came back in 3,769; for one habit on one night it is still off by 18 points on average. Every number was built twice in separate code and they match, but the two are not fully independent: the tie rules came from the first version.
 
 **What it does not show.** That players improve, that knowing a habit wins rounds, or where an ability landed (the feed has where the player stood). Rounds from one match are not independent, only planted rounds are in the pool, and the drill shows all ten players, as coaches' film does.
-
-## In one paragraph
-
-Rehearse an opponent's real VALORANT rounds. Two drills, on the same table. In **Call the site**, the tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. In **Stay or leave**, you are the defender nearest a site nobody is attacking: stay and guard it, or leave and help the others? Then you see what they did, and how often they came to an empty site, by how many held mid. Every number comes only from matches played before the round, with the count beside it. And for the night before a match, **Opponents** (`?scout`) shows what that team's players kept doing in their earlier matches, how much of it to expect, and lets you rehearse where they stand.
 
 ## The data and the opening
 
@@ -91,6 +87,7 @@ Before trusting a habit, we checked which kinds come back. For every team and ni
 | 5 to 6 in 10 | 54% | 41% (741 of 1,828) | 24% (398 of 1,639) |
 | 4 to 5 in 10 | 44% | 30% (720 of 2,396) | 15% (324 of 2,170) |
 | Under 4 in 10 | 29% | 16% (730 of 4,471) | 9% (238 of 2,682) |
+| **4 or more in 10, all together** | – | 52% (4,077 of 7,903) | 31% (2,248 of 7,278) |
 | **What a team plans** | | | |
 | The site they plant | 55% | 48% (1,171 of 2,448) | 47% (1,154 of 2,437) |
 | Where the spike goes down | 50% | 39% (712 of 1,817) | 40% (723 of 1,799) |
