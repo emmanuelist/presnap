@@ -1,0 +1,49 @@
+/* Stay or leave, on the same table as call the site. "You" is blue everywhere; orange is the attackers. */
+
+/* before the call you are a solid blue piece; your tag carries the blue edge throughout */
+.tb-you .tb-puck-side { fill: #3f7ea6; }
+.tb-you .tb-puck-top { fill: var(--tb-you); }
+.tb-tags g.is-you rect { stroke: var(--tb-you); }
+.tb-tags g.is-you .tb-tag-name { fill: #bfe0f6; }
+
+/* the question */
+.tb-callbox:has(.st-ask) { height: auto; }
+.st-ask { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 8px; }
+.st-ask .tb-rewatch { min-height: 0; }
+.st-ask h1 { grid-column: 1 / 3; }
+.st-keys .tb-key { position: relative; min-height: 78px; }
+.st-cap { font: 600 27px/1 var(--sans); }
+.st-keys kbd { position: absolute; right: 9px; bottom: 9px; padding: 2px 5px; border: 1px solid rgb(0 0 0 / 0.18); border-radius: 3px; font: 500 10px/1.2 var(--mono); color: #5d5a51; }
+
+/* did they come: orange when they did, ivory when nobody did. Never "right" or "wrong". */
+.tb-verdict.is-came { color: var(--tb-attack); }
+.tb-verdict.is-none { color: var(--tb-key); }
+
+/* the answer */
+.st-result { gap: 0; }
+.st-result-body { display: flex; flex-direction: column; gap: 10px; }
+.st-result .tb-clue { margin-top: 8px; gap: 12px; }
+.st-result .tb-clue h2 { font: 600 16px/1.25 var(--sans); }
+.st-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.st-rows li { display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; align-items: baseline; padding-left: 12px; margin-left: -14px; border-left: 2px solid transparent; }
+.st-row-name { font: 400 14px/1.1 var(--sans); color: var(--tb-soft); }
+.st-rows li > b { font: 500 14px/1 var(--mono); color: var(--tb-text); }
+.st-rows .nw-row { grid-column: 1 / 3; }
+.st-rows li.is-now { border-color: var(--tb-you); }
+.st-rows li.is-now .st-row-name { color: var(--tb-text); font-weight: 600; }
+.st-rows em { font: 500 11px/1 var(--mono); font-style: normal; letter-spacing: 0.06em; color: var(--tb-you); margin-left: 9px; }
+.nw-row.is-hot b.is-hit { background: var(--tb-attack); }
+.st-say { font: 400 15px/1.45 var(--sans); color: var(--tb-text); text-wrap: pretty; }
+.st-foot { font: 400 12px/1.45 var(--sans); color: var(--tb-mute); }
+.st-go { margin-top: auto; padding-top: 16px; }
+
+/* on the table: how many were in mid, and when the spike went down */
+.st-mid { font-family: var(--sans); font-weight: 500; fill: var(--tb-text); text-anchor: middle; paint-order: stroke; stroke: #0a0b0d; stroke-width: 5px; }
+.st-mid-n { font-weight: 600; font-size: 1.45em; }
+.st-plant { font: 600 14px var(--sans); fill: #ff8a63; text-anchor: middle; paint-order: stroke; stroke: #0a0b0d; stroke-width: 5px; }
+
+/* phone: the answer scrolls, its buttons stay at the bottom of the screen */
+.is-phone .st-keys .tb-key { min-height: 88px; }
+.is-phone .st-cap { font-size: 28px; }
+.is-phone .st-go { position: sticky; bottom: 0; margin: 0 -12px -16px; padding: 12px; background: rgb(14 15 18 / 0.96); border-top: 1px solid var(--tb-hair); display: grid; grid-template-columns: auto 1fr; }
+.is-phone .st-go .tb-btn { min-height: 50px; }

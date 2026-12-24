@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { possessive, shortTeam } from "../teams";
 import { formatClock, total } from "../tape";
-import type { Counts, Drill, Site } from "../types";
+import type { AnyDrill, Counts, Drill, Site } from "../types";
 import type { Read } from "./reveal";
 
 /** Focus a control when `when` turns true, without scrolling the page (autoFocus scrolls the phone's page). */
@@ -94,7 +94,7 @@ export function siteList(sites: Site[]): string {
 }
 
 /** Every round after a session's first opens on its first moment with its score, then rolls by itself. */
-export function NextPanel({ drill, onRoll, phone }: { drill: Drill; onRoll: () => void; phone: boolean }) {
+export function NextPanel({ drill, onRoll, phone }: { drill: AnyDrill; onRoll: () => void; phone: boolean }) {
   const s = drill.source;
   return (
     <div className="tb-start">

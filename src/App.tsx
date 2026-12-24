@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  addRecord, loadRecords, makeCache, pickStart, saveRecords,
-  type IndexEntry, type RoundRecord, type SessionInfo,
+  addRecord, isStayRecord, loadRecords, makeCache, pickStart, saveRecords,
+  type AnyRecord, type IndexEntry, type RoundRecord, type SessionInfo,
 } from "./session";
 import type { Method } from "./table/panels";
 import { TableScreen, type Progress } from "./table/TableScreen";
@@ -10,7 +10,7 @@ import { QuietPage } from "./quiet/QuietPage";
 import { revealSpeed, skips } from "./table/reveal";
 import { clockAt, formatClock } from "./tape";
 import { useTape } from "./useTape";
-import type { Drill, MapData, Site } from "./types";
+import { isStay, type AnyDrill, type Drill, type MapData, type Site } from "./types";
 
 // brief -> rolling -> call -> reveal (the real round plays on) -> verdict (on the
 // table, at the plant) -> rewind (back to the freeze) -> landing (the similar
@@ -22,7 +22,7 @@ const REWIND_MS = 1000;
 const NEXT_ROLLS_MS = 1500; // a session's later rounds show their score, then roll by themselves
 
 interface Index { drills: IndexEntry[]; sessions: SessionInfo[]; method?: Method }
-type Round = { drill: Drill; map: MapData };
+type Round = { drill: AnyDrill; map: MapData };
 
 const get = async <T,>(path: string): Promise<T> => {
   const r = await fetch(path);
@@ -49,7 +49,7 @@ function Drills() {
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [at, setAt] = useState(0);
   const [round, setRound] = useState<Round | null>(null);
-  const [records, setRecords] = useState<RoundRecord[]>([]);
+  const [records, setRecords] = useState<AnyRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   // the end of a match: every round of the session, loaded for the summary
   const [ended, setEnded] = useState<Round[] | null>(null);
@@ -57,9 +57,7 @@ function Drills() {
   // the pipeline sets the play order; a link may name a session or a round (?session=, ?drill=)
   useEffect(() => {
     (async () => {
-      const all = await get<Index>("/derived/index.json");
-      // stay or leave plays from its own screen, which comes next; until then only call the site
-      const ix = { ...all, sessions: all.sessions.filter((x) => x.kind !== "stay") };
+      const ix = await get<Index>("/derived/index.json");
       const start = pickStart(ix.sessions, window.location.search, (id) => loadRecords(id).length);
       const first = await fetchRound(start.session.drills[start.index]);
       setIndex(ix);
@@ -81,7 +79,7 @@ function Drills() {
   }, [session, at, fetchRound]);
 
   const record = useCallback(
-    (r: RoundRecord) => {
+    (r: AnyRecord) => {
       if (!session) return;
       setRecords((prev) => {
         const out = addRecord(prev, r);
@@ -130,10 +128,12 @@ function Drills() {
     return {
       index: at,
       total: session.drills.length,
-      results: session.drills.map((id) => records.find((r) => r.drill === id)?.right),
+      // stay or leave has no wrong: a round played is a full tick
+      results: session.drills.map((id) => { const r = records.find((x) => x.drill === id); return r && (isStayRecord(r) || r.right); }),
+      stay: session.kind === "stay",
       auto: at > 0,
       last: at === session.drills.length - 1,
-      records: session.drills.map((id) => records.find((r) => r.drill === id)).filter((r): r is RoundRecord => !!r),
+      records: session.drills.map((id) => records.find((r) => r.drill === id)).filter((r): r is RoundRecord => !!r && !isStayRecord(r)),
       labels,
     };
   }, [index, session, at, records]);
@@ -152,12 +152,21 @@ function Drills() {
       </Shell>
     );
   if (!round || !progress) return <Shell><p className="state">Loading the tape…</p></Shell>;
+  if (ended && session && session.kind === "stay")
+    return <StayEndStub next={nextSession} onNext={startNext} />;
   if (ended && session)
-    return <EndScreen session={session} rounds={ended} records={records} next={nextSession} onNext={startNext} />;
+    return <EndScreen session={session} rounds={ended as EndRoundData[]} records={records.filter((r): r is RoundRecord => !isStayRecord(r))} next={nextSession} onNext={startNext} />;
   return (
     <DrillScreen key={round.drill.id} drill={round.drill} map={round.map} method={index?.method ?? null}
       progress={progress} onRecord={record} onNext={next} onEnd={end} />
   );
+}
+
+type EndRoundData = { drill: Drill; map: MapData };
+
+/** Until the stay-or-leave end screen exists: the next session. */
+function StayEndStub({ next, onNext }: { next: SessionInfo | null; onNext: () => void }) {
+  return <Shell><div className="state"><h1>End of the match</h1>{next && <button type="button" onClick={onNext}>Next</button>}</div></Shell>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -172,11 +181,15 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: {
-  drill: Drill; map: MapData; method: Method | null; progress: Progress;
-  onRecord: (r: RoundRecord) => void; onNext: () => void; onEnd: () => void;
+  drill: AnyDrill; map: MapData; method: Method | null; progress: Progress;
+  onRecord: (r: AnyRecord) => void; onNext: () => void; onEnd: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("brief");
   const [call, setCall] = useState<Site | null>(null);
+  // stay or leave: true stay, false leave
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const stay = isStay(drill) ? drill.stay : null;
+  const cameWords = stay ? (drill.plant.site === stay.site ? "They came." : "Nobody came.") : "";
   const [announce, setAnnounce] = useState("");
   const stoppedAt = useRef(0); // when the tape stopped for the call, for the reading time
 
@@ -189,15 +202,15 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
       if (p === "rolling" && t >= drill.freezeAt) {
         setPhase("call");
         stoppedAt.current = performance.now();
-        setAnnounce(`Tape stopped at ${formatClock(drill.roundClock - drill.freezeAt)}. Call the site.`);
+        setAnnounce(`Tape stopped at ${formatClock(drill.roundClock - drill.freezeAt)}. ${stay ? "Nobody's here. Stay or leave?" : "Call the site."}`);
       } else if (p === "result") {
         setAnnounce("End of the round.");
       } else if (p === "reveal") {
         setPhase("verdict");
-        setAnnounce(`${drill.attack.name} planted ${drill.plant.site}.`);
+        setAnnounce(`${drill.attack.name} planted ${drill.plant.site}. ${cameWords}`);
       }
     },
-    [drill],
+    [drill, cameWords],
   );
   const start = drill.tapeStart;
   const tape = useTape(onStop, start);
@@ -236,14 +249,32 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
     },
     [drill, revealUntil, tape, speedOn, onRecord],
   );
+  const makeChoice = useCallback(
+    (s: boolean) => {
+      if (!stay) return;
+      setChoice(s);
+      setPhase("reveal");
+      setAnnounce(`You ${s ? "stayed" : "left"}. The round plays on.`);
+      onRecord({ drill: drill.id, stay: s, ms: Math.round(performance.now() - stoppedAt.current), came: drill.plant.site === stay.site, did: stay.did, group: stay.group });
+      tape.setSpeed(speedOn);
+      tape.play(revealUntil, drill.freezeAt);
+    },
+    [drill, stay, revealUntil, tape, speedOn, onRecord],
+  );
 
   // The verdict holds, then the tape runs back to the freeze for the similar rounds.
   const { seek } = tape;
   const land = useCallback(() => {
     seek(drill.freezeAt);
+    // stay or leave has no similar rounds: back at the stop, the answer
+    if (stay) {
+      setPhase("result");
+      setAnnounce(`Back at the stop. ${cameWords} ${stay.you.name} ${stay.did === "died" ? "was killed" : stay.did}.`);
+      return;
+    }
     setPhase("landing");
     setAnnounce("Back at the freeze. The rounds that looked like this one land on the map.");
-  }, [seek, drill.freezeAt]);
+  }, [seek, drill.freezeAt, stay, cameWords]);
   useEffect(() => {
     if (phase === "verdict") {
       const id = setTimeout(() => setPhase("rewind"), VERDICT_MS);
@@ -272,13 +303,13 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
       tape.pause();
       seek(revealUntil);
       setPhase("verdict");
-      setAnnounce(`${drill.attack.name} planted ${drill.plant.site}.`);
+      setAnnounce(`${drill.attack.name} planted ${drill.plant.site}. ${cameWords}`);
     } else if (p === "verdict") {
       setPhase("rewind");
     } else if (p === "rewind") {
       land();
     }
-  }, [tape, seek, revealUntil, drill, land]);
+  }, [tape, seek, revealUntil, drill, land, cameWords]);
 
   const showResult = useCallback(() => {
     seek(revealUntil);
@@ -292,6 +323,7 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
     tape.seek(start);
     tape.setSpeed(2);
     setCall(null);
+    setChoice(null);
     setPhase("brief");
     setAnnounce("Drill reset.");
   }, [tape, start]);
@@ -305,9 +337,9 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
   const togglePlay = useCallback(() => {
     if (tape.playing) return tape.pause();
     if (phase === "brief") return roll();
-    if (phase === "result") return tape.play(drill.end, tape.t >= drill.end ? revealUntil : undefined);
+    if (phase === "result" && !stay) return tape.play(drill.end, tape.t >= drill.end ? revealUntil : undefined);
     if (phase === "rolling") tape.play(limit);
-  }, [tape, phase, roll, limit, drill, revealUntil]);
+  }, [tape, phase, roll, limit, drill, revealUntil, stay]);
 
   // keyboard: Space rolls, then on the result moves to the next round; R rewatches or
   // plays the round again. The calls and the reveal's keys live on the table.
@@ -332,13 +364,14 @@ function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: 
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, togglePlay, rewatch, restart, goNext]);
 
-  const plantClock = phase === "result" || phase === "reveal" || phase === "verdict";
+  // the stay answer sits back at the stop, so its clock is the round clock there
+  const plantClock = (phase === "result" && !stay) || phase === "reveal" || phase === "verdict";
   const clock = clockAt(tape.t, drill.roundClock, plantClock ? drill.plant : null);
 
   return (
     <>
       <TableScreen drill={drill} map={map} phase={phase} t={tape.t} clock={clock} playing={tape.playing}
-        speed={tape.speed} call={call} revealUntil={revealUntil} onCall={makeCall} onRewatch={rewatch}
+        speed={tape.speed} call={call} choice={choice} revealUntil={revealUntil} onCall={makeCall} onChoose={makeChoice} onRewatch={rewatch}
         onTogglePlay={togglePlay} onSpeed={tape.setSpeed} onDone={showResult} onRoll={roll} onAgain={restart}
         onSkip={skip} onNext={goNext} progress={progress} method={method} />
       <div className="sr-only" aria-live="polite">{announce}</div>
