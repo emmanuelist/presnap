@@ -16,7 +16,16 @@ export interface FloorMask { n: number; raw: Uint8Array; keep: Uint8Array }
 
 /** Where the floor is: cells players stood on, closed, despurred, islands dropped.
  *  Pure (no DOM), so site-letter placement and tests can use it too. */
+const masks = new WeakMap<object, FloorMask>();
+
+/** Cached per map: several parts of the table ask for it on every round. */
 export function floorMask(map: Pick<MapData, "grid" | "fine">): FloorMask {
+  let m = masks.get(map);
+  if (!m) masks.set(map, (m = buildMask(map)));
+  return m;
+}
+
+function buildMask(map: Pick<MapData, "grid" | "fine">): FloorMask {
   const g = map.fine ?? map.grid;
   const n = g.n;
   const raw = Uint8Array.from(atob(g.data), (c) => c.charCodeAt(0));
@@ -66,8 +75,19 @@ export function floorMask(map: Pick<MapData, "grid" | "fine">): FloorMask {
   return { n, raw, keep };
 }
 
+// A session plays many rounds on one map: render its slab once (about a second of work at 2400 px).
+const slabs = new WeakMap<MapData, Map<number, string>>();
+
 /** px: rendered pixels per map side. Ask for more when the camera moves in, so the floor stays sharp. */
 export function renderSlab(map: MapData, px = 1600): string {
+  let byPx = slabs.get(map);
+  if (!byPx) slabs.set(map, (byPx = new Map()));
+  let url = byPx.get(px);
+  if (!url) byPx.set(px, (url = drawSlab(map, px)));
+  return url;
+}
+
+function drawSlab(map: MapData, px: number): string {
   const SLAB_PX = px;
   const u = px / 1600; // every pixel distance below is tuned at 1600
   const THICK = Math.round(THICK_AT_1600 * u);

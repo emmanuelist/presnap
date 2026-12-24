@@ -48,6 +48,7 @@ export interface Drill {
   lookAtFreeze: { name: string; where: string }[];
   evidence: {
     baseRate: { counts: Counts; rounds: number; series: number };
+    /** left off three-site maps for now */
     rule: {
       id: string;
       applies: boolean;
@@ -56,7 +57,7 @@ export interface Drill {
       rounds: number;
       series: number;
       matches: (RoundLabel & { site: Site })[];
-    };
+    } | null;
     /** nearest first; positions are that round's attackers at the same moment */
     lookalikes: (RoundLabel & { site: Site; positions: XY[]; plant: { at: XY; t: number }; distance: number })[];
     tell: { player: string; where: string; counts: Counts } | null;

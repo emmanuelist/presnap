@@ -1,9 +1,21 @@
 // The panels that sit on the table before the tape and after the reveal. Every
 // count is one tick per real round, with the number beside it.
 
+import { useEffect, useRef } from "react";
+import type { RoundRecord } from "../session";
 import { formatClock, total } from "../tape";
 import type { Counts, Drill, Site } from "../types";
 import type { Read } from "./reveal";
+import type { Progress } from "./TableScreen";
+
+/** Focus a control when `when` turns true, without scrolling the page (autoFocus scrolls the phone's page). */
+export function useFocus<T extends HTMLElement>(when = true) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (when) ref.current?.focus({ preventScroll: true });
+  }, [when]);
+  return ref;
+}
 
 /** The pipeline's score for the method on every testable round (index.json). */
 export interface Method {
@@ -12,7 +24,11 @@ export interface Method {
   unsure: Score;
   drills: Score;
 }
-interface Score { right: number; of: number; matches: number }
+interface Score {
+  right: number; of: number; matches: number;
+  /** always guessing the site with the most earlier plants; a tie of k sites scores 1/k */
+  favourite: number; ties: number;
+}
 
 /** Thin ticks, one per round, grouped by site in map order. */
 export function SplitTicks({ counts, order, label }: { counts: Counts; order: Site[]; label: string }) {
@@ -34,13 +50,15 @@ export function SplitTicks({ counts, order, label }: { counts: Counts; order: Si
 /** How a split reads in words: even, or leaning one way with its count. */
 export function splitWords(c: Counts, order: Site[]): string {
   const n = total(c);
-  const [hi, lo] = [...order].sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
+  const by = [...order].sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
+  const [hi, lo] = [by[0], by[by.length - 1]];
   const gap = (c[hi] ?? 0) - (c[lo] ?? 0);
   return gap <= Math.max(2, n * 0.15) ? "an even split" : `${hi} in ${c[hi]} of ${n}`;
 }
 
 export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; order: Site[]; onRoll: () => void; phone: boolean }) {
   const b = drill.evidence.baseRate;
+  const go = useFocus<HTMLButtonElement>();
   const team = drill.attack.name.split(" ")[0];
   return (
     <div className="tb-start">
@@ -54,7 +72,7 @@ export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; orde
       </div>
       <div className="tb-start-foot">
         <span className="tb-note">Stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span></span>
-        <button type="button" className="tb-btn is-primary" onClick={onRoll} aria-keyshortcuts="Space" autoFocus>
+        <button ref={go} type="button" className="tb-btn is-primary" onClick={onRoll} aria-keyshortcuts="Space">
           Roll tape{!phone && <kbd>Space</kbd>}
         </button>
       </div>
@@ -62,10 +80,55 @@ export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; orde
   );
 }
 
-export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayOn, playing, phone }: {
+/** Every round after a session's first opens on its first moment with its score, then rolls by itself. */
+export function NextPanel({ drill, onRoll, phone }: { drill: Drill; onRoll: () => void; phone: boolean }) {
+  const s = drill.source;
+  return (
+    <div className="tb-start">
+      <p className="tb-eyebrow">Next round</p>
+      <h1>Round <span className="num">{s.round}</span>, {drill.attack.name.split(" ")[0]} <span className="num">{s.score.attack}–{s.score.defend}</span> {drill.defend.name}</h1>
+      <p className="tb-note">The tape rolls in a moment.</p>
+      <div className="tb-start-foot">
+        <span className="tb-note">Stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span></span>
+        <button type="button" className="tb-btn" onClick={onRoll} aria-keyshortcuts="Space">Roll now{!phone && <kbd>Space</kbd>}</button>
+      </div>
+    </div>
+  );
+}
+
+/** After a session's last round. A plain list for now; the real end screen comes next. */
+export function EndPanel({ progress }: { progress: Progress }) {
+  const right = progress.records.filter((r) => r.right).length;
+  return (
+    <div className="tb-result">
+      <p className="tb-eyebrow">Session over</p>
+      <h2 className="tb-end-head">You read <span className="num">{right}</span> of <span className="num">{progress.records.length}</span></h2>
+      <table className="tb-end">
+        <thead><tr><th>Round</th><th>Score</th><th>You</th><th>They</th><th>Time</th></tr></thead>
+        <tbody>
+          {progress.records.map((r: RoundRecord) => {
+            const l = progress.labels[r.drill];
+            return (
+              <tr key={r.drill} className={r.right ? "is-right" : "is-wrong"}>
+                <td className="num">{l?.round}</td>
+                <td className="num">{l?.score}</td>
+                <td>{r.call}</td>
+                <td>{r.planted}</td>
+                <td className="num">{(r.ms / 1000).toFixed(1)} s</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayOn, onNext, last, playing, phone }: {
   drill: Drill; call: Site; read: Read; method: Method | null; order: Site[];
-  onAgain: () => void; onPlayOn: () => void; playing: boolean; phone: boolean;
+  onAgain: () => void; onPlayOn: () => void; onNext: () => void; last: boolean; playing: boolean; phone: boolean;
 }) {
+  const next = useFocus<HTMLButtonElement>();
   const ev = drill.evidence;
   const team = drill.attack.name.split(" ")[0];
   const at = formatClock(drill.roundClock - drill.freezeAt);
@@ -79,7 +142,7 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
   const leans = topN >= 4 && topOpp;
 
   const rule = ev.rule;
-  const ruleCounts = rule.applies ? rule.yes : rule.no;
+  const ruleCounts = rule ? (rule.applies ? rule.yes : rule.no) : null;
   const tellN = ev.tell ? total(ev.tell.counts) : 0;
 
   return (
@@ -89,7 +152,8 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
       <p className="tb-judge">{read.judgement}</p>
 
       <section className="tb-clue is-lead" aria-label="The strongest clue">
-        <p className="tb-eyebrow">What gave it away</p>
+        {/* when the footage pointed the wrong way, it didn't give anything away */}
+        <p className="tb-eyebrow">{read.majority === drill.plant.site ? "What gave it away" : "What the footage said"}</p>
         <h2>Rounds like this went <b>{read.majority}</b> in <span className="num">{read.agree} of {read.of}</span></h2>
         <ol className="tb-ticks" aria-label={`${read.of} similar rounds`}>
           {looks.map((l) => (
@@ -104,9 +168,13 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
       </section>
 
       <section className="tb-clue" aria-label="Other clues">
-        <h3>{rule.applies ? "Nobody" : "Someone"} on the A side at <span className="num">{at}</span></h3>
-        <SplitTicks counts={ruleCounts} order={order} label="Earlier rounds like that" />
-        {!rule.applies && <p className="tb-note">A weak clue on its own: they still went B in <span className="num">{ruleCounts.B ?? 0}</span> of <span className="num">{total(ruleCounts)}</span>.</p>}
+        {rule && ruleCounts && (
+          <>
+            <h3>{rule.applies ? "Nobody" : "Someone"} on the A side at <span className="num">{at}</span></h3>
+            <SplitTicks counts={ruleCounts} order={order} label="Earlier rounds like that" />
+            {!rule.applies && <p className="tb-note">A weak clue on its own: they still went B in <span className="num">{ruleCounts.B ?? 0}</span> of <span className="num">{total(ruleCounts)}</span>.</p>}
+          </>
+        )}
         {ev.tell && tellN > 0 && (
           <>
             <h3>{ev.tell.player} in {ev.tell.where}</h3>
@@ -121,16 +189,21 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
       {method && read.agree >= method.sure.agree && (
         <p className="tb-method">
           When <span className="num">{method.sure.agree}</span> or more of the <span className="num">7</span> agreed, they named the site in{" "}
-          <span className="num">{method.sure.right} of {method.sure.of}</span> {team} attack rounds. This round was picked by a rule that never looks at the result; the match was picked by hand.
+          <span className="num">{method.sure.right} of {method.sure.of}</span> {team} attack rounds. Always guessing the site they had planted more:{" "}
+          <span className="num">{fmtHalf(method.sure.favourite)}</span>. This round was picked by a rule that never looks at the result.
         </p>
       )}
 
       <div className="tb-result-foot">
+        <button type="button" className="tb-text" onClick={onPlayOn}>{playing ? "Pause" : "Play on"}</button>
         <button type="button" className="tb-btn" onClick={onAgain} aria-keyshortcuts="R">Again{!phone && <kbd>R</kbd>}</button>
-        <button type="button" className="tb-btn is-primary" onClick={onPlayOn} aria-keyshortcuts="Space" autoFocus>
-          {playing ? "Pause" : "Play on"}{!phone && <kbd>Space</kbd>}
+        <button ref={next} type="button" className="tb-btn is-primary" onClick={onNext} aria-keyshortcuts="Space">
+          {last ? "End of session" : "Next round"}{!phone && <kbd>Space</kbd>}
         </button>
       </div>
     </div>
   );
 }
+
+/** 41 -> "41", 115.5 -> "115.5": a tie split evenly can leave a half. */
+const fmtHalf = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));

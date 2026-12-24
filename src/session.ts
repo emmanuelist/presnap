@@ -1,0 +1,86 @@
+// Sessions: rounds played in a row. The pipeline sets the order (index.json);
+// the app only finds where to start and remembers what the player did.
+
+import type { Drill, MapData, Site } from "./types";
+
+export interface SessionInfo {
+  id: string;
+  kind: "match" | "map";
+  map: string;
+  opponent?: string;
+  date?: string;
+  part?: number;
+  parts?: number;
+  drills: string[];
+}
+
+export interface IndexEntry {
+  id: string;
+  session: string;
+  map: string;
+  attack: string;
+  defend: string;
+  round: number;
+  date: string;
+  score: { attack: number; defend: number };
+}
+
+/** What the player did on one round. Part B of the plan shows these. */
+export interface RoundRecord {
+  drill: string;
+  call: Site;
+  right: boolean;
+  /** from the tape stopping to the key press */
+  ms: number;
+  planted: Site;
+}
+
+/** Where a link starts: ?drill= opens that round inside its session, ?session= a session's first round. */
+export function pickStart(sessions: SessionInfo[], search: string, played: (id: string) => number = () => 0) {
+  const q = new URLSearchParams(search);
+  const drill = q.get("drill");
+  const byDrill = drill ? sessions.find((s) => s.drills.includes(drill)) : undefined;
+  if (byDrill) return { session: byDrill, index: byDrill.drills.indexOf(drill!) };
+  const session = sessions.find((s) => s.id === q.get("session")) ?? sessions[0];
+  // a reload carries on from the first round not yet played
+  return { session, index: Math.min(played(session.id), session.drills.length - 1) };
+}
+
+const KEY = (id: string) => `presnap:session:${id}`;
+
+export function loadRecords(sessionId: string, store: Pick<Storage, "getItem"> = sessionStorage): RoundRecord[] {
+  try {
+    const v = JSON.parse(store.getItem(KEY(sessionId)) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveRecords(sessionId: string, records: RoundRecord[], store: Pick<Storage, "setItem"> = sessionStorage) {
+  try {
+    store.setItem(KEY(sessionId), JSON.stringify(records));
+  } catch {
+    // storage full or blocked: the session still plays, it just won't survive a reload
+  }
+}
+
+/** The first call on a round counts; playing it again doesn't change the record. */
+export function addRecord(records: RoundRecord[], r: RoundRecord): RoundRecord[] {
+  return records.some((x) => x.drill === r.drill) ? records : [...records, r];
+}
+
+/** Fetches drills and maps once each, so the next round can load during this one. */
+export function makeCache(get: <T>(path: string) => Promise<T>) {
+  const drills = new Map<string, Promise<Drill>>();
+  const maps = new Map<string, Promise<MapData>>();
+  const map = (name: string) => {
+    if (!maps.has(name)) maps.set(name, get<MapData>(`/derived/map-${name}.json`));
+    return maps.get(name)!;
+  };
+  return async (id: string): Promise<{ drill: Drill; map: MapData }> => {
+    if (!drills.has(id)) drills.set(id, get<Drill>(`/derived/drill-${id}.json`));
+    const drill = await drills.get(id)!;
+    return { drill, map: await map(drill.map) };
+  };
+}

@@ -111,7 +111,23 @@ export function placeSiteLetter(
   halfH: number,
   avoid: ([number, number] | [number, number, number])[], // optional third value: that item's own clearance
   avoidR: number,
+  /** kept clear when there is room: if they would push the letter mostly off the floor (a small map on a phone), they give way */
+  soft: [number, number, number][] = [],
 ): [number, number] {
+  const first = searchLetter(mask, at, halfW, halfH, [...avoid, ...soft], avoidR);
+  if (first.cover >= 0.75 || soft.length === 0) return first.at;
+  const players = searchLetter(mask, at, halfW, halfH, avoid, avoidR);
+  return players.cover > first.cover + 0.15 ? players.at : first.at;
+}
+
+function searchLetter(
+  mask: { n: number; keep: Uint8Array },
+  at: [number, number],
+  halfW: number,
+  halfH: number,
+  avoid: ([number, number] | [number, number, number])[],
+  avoidR: number,
+): { at: [number, number]; cover: number } {
   const { n, keep } = mask;
   const floor = (x: number, y: number) => {
     const i = Math.floor(x * n), j = Math.floor(y * n);
@@ -130,7 +146,9 @@ export function placeSiteLetter(
   // the most floor under it. Never on a player, whatever the floor.
   let best: [number, number] | null = null;
   let bestCover = -1;
-  const step = 0.5 / n;
+  // a third of the letter's smaller half-size is fine enough to look at, and keeps the
+  // search to a few thousand spots when no spot is wholly on floor (a phone, a tight map)
+  const step = Math.max(0.5 / n, Math.min(halfW, halfH) / 3);
   for (let r = 0; r <= 0.25; r += step) {
     const k = Math.max(1, Math.round((2 * Math.PI * r) / step));
     for (let s = 0; s < k; s++) {
@@ -138,9 +156,26 @@ export function placeSiteLetter(
       const cx = at[0] + r * Math.cos(a), cy = at[1] + r * Math.sin(a);
       if (!clearOfPlayers(cx, cy)) continue;
       const c = cover(cx, cy);
-      if (c === 1) return [cx, cy];
+      if (c === 1) return { at: [cx, cy], cover: 1 };
       if (c > bestCover + 0.05) { bestCover = c; best = [cx, cy]; }
     }
   }
-  return best ?? at;
+  // no spot wholly on floor: look closer around the best one, at the floor's own resolution
+  if (best) {
+    const fine = 0.5 / n;
+    const [bx, by] = best;
+    for (let dy = -step; dy <= step; dy += fine)
+      for (let dx = -step; dx <= step; dx += fine) {
+        const cx = bx + dx, cy = by + dy;
+        if (!clearOfPlayers(cx, cy)) continue;
+        const c = cover(cx, cy);
+        if (c > bestCover) { bestCover = c; best = [cx, cy]; }
+      }
+  }
+  return { at: best ?? at, cover: bestCover };
+}
+
+/** The keys follow the map: sites ordered by where their letters sit on screen, left to right. */
+export function inMapOrder<S extends string>(sites: { site: S; x: number }[]): S[] {
+  return [...sites].sort((a, b) => a.x - b.x || a.site.localeCompare(b.site)).map((s) => s.site);
 }

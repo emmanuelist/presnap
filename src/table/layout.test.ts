@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { declutter, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
+import { inMapOrder, declutter, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
 
 describe("declutter", () => {
   it("separates players standing on the same spot, by a bounded amount", () => {
@@ -62,5 +62,15 @@ describe("placeSiteLetter", () => {
     const player: [number, number] = [0.5, 0.25];
     const at = placeSiteLetter({ n, keep: new Uint8Array(n * n).fill(1) }, [0.5, 0.25], 0.05, 0.05, [player], 0.04);
     expect(Math.max(Math.abs(at[0] - player[0]), Math.abs(at[1] - player[1]))).toBeGreaterThan(0.05 + 0.04 - 1e-9);
+  });
+});
+
+describe("inMapOrder: the keys follow the map", () => {
+  it("two sites: B on the left of the map gives the B key on the left", () => {
+    expect(inMapOrder([{ site: "A", x: 900 }, { site: "B", x: 200 }])).toEqual(["B", "A"]);
+  });
+  it("three sites, as on Haven and Lotus, read left to right", () => {
+    expect(inMapOrder([{ site: "B", x: 520 }, { site: "A", x: 980 }, { site: "C", x: 140 }])).toEqual(["C", "B", "A"]);
+    expect(inMapOrder([{ site: "A", x: 100 }, { site: "B", x: 500 }, { site: "C", x: 900 }])).toEqual(["A", "B", "C"]);
   });
 });
