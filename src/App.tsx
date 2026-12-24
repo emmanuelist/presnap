@@ -14,6 +14,7 @@ import { RepeatsPage, type Repeats } from "./scout/Repeats";
 import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, type Page, type ScoutIndex } from "./scout/data";
 import { FindPage } from "./find/FindPage";
 import { takeBoot } from "./boot";
+import { Shell } from "./Shell";
 import { DEMO, type DemoInfo } from "./demo";
 import { NotHere } from "./NotHere";
 import { addMine } from "./stay/mine";
@@ -242,17 +243,6 @@ function Drills() {
 }
 
 type EndRoundData = { drill: Drill; map: MapData };
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="app">
-      <header className="top">
-        <span className="wordmark">Presnap</span>
-      </header>
-      <main id="main">{children}</main>
-    </div>
-  );
-}
 
 function DrillScreen({ drill, map, method, progress, onRecord, onNext, onEnd }: {
   drill: AnyDrill; map: MapData; method: Method | null; progress: Progress;

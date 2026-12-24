@@ -9,6 +9,7 @@ import { liftOf } from "../table/slab";
 import { standY } from "../table/camera";
 import { DEMO } from "../demo";
 import { NotHere } from "../NotHere";
+import { Shell } from "../Shell";
 import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type QuietRow } from "./data";
 import "../table/table.css";
 import "./quiet.css";
@@ -48,6 +49,7 @@ export function knownQuiet(search: string, table: QuietIndex["table"]): boolean 
 
 export function QuietPage({ sessions, getMap }: Props) {
   const [missing, setMissing] = useState(false);
+  const [noData, setNoData] = useState(false);
   const [quiet, setQuiet] = useState<QuietIndex | null>(null);
   const [sel, setSel] = useState<[string, Site] | null>(null);
   const [clk, setClk] = useState("1:20");
@@ -59,7 +61,7 @@ export function QuietPage({ sessions, getMap }: Props) {
       // the demo answers an address it doesn't hold with a page that says so (an empty ?quiet= is the first map)
       if (DEMO && !knownQuiet(window.location.search, q.table)) return setMissing(true);
       setQuiet(q); setSel(parseQuiet(window.location.search, q.table));
-    }).catch(() => setMissing(true));
+    }).catch(() => (DEMO ? setMissing(true) : setNoData(true)));
   }, []);
   const mapName = sel?.[0];
   useEffect(() => {
@@ -113,6 +115,8 @@ export function QuietPage({ sessions, getMap }: Props) {
   // the map box is there from the first frame: its size is watched from mount
   // the same element before and after loading (and the same key), so useSize keeps measuring it
   if (missing) return <NotHere />;
+  // the full app without the match data says what to run, as every other page does
+  if (noData) return <Shell><p className="state state-error" role="alert">No quiet sites data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!quiet || !sel) return <div className="tb qs" data-ready="0"><Nav here="quiet" /><div key="stage" className="qs-stage"><div className="qs-map" ref={ref} /></div></div>;
   const [m, site] = sel;
   const table = quiet.table;

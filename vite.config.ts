@@ -21,11 +21,12 @@ function derived(): Plugin {
   return {
     name: "presnap-derived",
     configureServer(server) {
-      server.middlewares.use("/derived", (req, res, next) => {
+      server.middlewares.use("/derived", (req, res) => {
         const rel = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(/^([/\\])+/, "");
         const file = resolve(OUT, rel);
         const type = TYPES[file.slice(file.lastIndexOf("."))];
-        if (!file.startsWith(OUT + sep) || !type || !existsSync(file)) return next();
+        // a missing file is a 404, not the app's page: without the match data, the app then says so plainly
+        if (!file.startsWith(OUT + sep) || !type || !existsSync(file)) { res.statusCode = 404; res.end(); return; }
         res.setHeader("Content-Type", type);
         // the map pictures are large and change only when the pipeline runs: let the browser keep them for a while
         res.setHeader("Cache-Control", type === "application/json" ? "no-store" : "max-age=600");
@@ -88,7 +89,8 @@ function demo(): Plugin {
 
 export default defineConfig({
   plugins: [react(), derived(), ...(DEMO ? [demo()] : [])],
-  server: { port: 5199, strictPort: true },
+  // the address the README and Round desk give: one host, so it works where localhost means IPv6
+  server: { host: "127.0.0.1", port: 5199, strictPort: true },
   // the demo carries the first screen's four font files inside its CSS, so a far visitor waits no extra round trip for them
   build: DEMO ? { outDir: "dist-demo", emptyOutDir: true, assetsInlineLimit: (file) => (FIRST_FONTS.test(file) ? true : undefined) } : {},
   preview: { port: 5198, strictPort: true },
