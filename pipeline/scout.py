@@ -701,3 +701,169 @@ class Scout:
         for f in ("side0", "spot0", "side1", "spot1"):
             out[f"operator-{f}"] = repeat_row("plans", repeat_test([((h["p"], h["m"]), h["m"], h[f], h["w"], h["s"], h["p"]) for h in O if h[f]], others=15))
         return out
+
+
+# ── 7. the files the app reads ───────────────────────────────────────────────
+
+OFFICIAL = {"zero-point": "Zero/point", "frag-ment": "FRAG/ment", "flash-drive": "Flash/drive", "kay/o": "KAY/O", "null-cmd": "NULL/cmd"}
+
+
+def official(a: str) -> str:
+    """The ability's name as the game writes it: toxic-screen -> Toxic Screen."""
+    return OFFICIAL.get(a) or " ".join(w[:1].upper() + w[1:] for w in a.split("-"))
+
+
+def short_team(name: str) -> str:
+    return name.replace(" (1)", "").replace(" Esports", "").replace(" eSports", "")
+
+
+def team_slug(name: str) -> str:
+    import build as B
+    return B.slug(short_team(name))
+
+
+class Writer:
+    """One JSON per page, an index for the pickers, and the table 'Players repeat. Plans don't.'"""
+    def __init__(self, sc: Scout):
+        self.sc, self.bk, self.B = sc, sc.book, sc.B
+        self.frames: dict[str, object] = {}
+        self.local = lambda s: self.B.local_day(sc.when(s), sc.series[s]["event"])
+
+    def frame(self, m: str):
+        if m not in self.frames:
+            self.frames[m] = self.B.Frame(self.B.map_meta(m))
+        return self.frames[m]
+
+    def xy(self, m: str, p) -> list[float]:
+        u, v = self.frame(m)(p[0], p[1])
+        return [round(u, 5), round(v, 5)]
+
+    def place(self, m: str, p) -> str:
+        return " ".join(self.sc.reg(m).of(p[0], p[1]))
+
+    def team(self, t: str) -> dict:
+        n = short_team(self.bk.teams[t])
+        return {"id": t, "name": n, "slug": self.B.slug(n)}
+
+    def opponent(self, s: str, t: str) -> str:
+        o = self.bk.opp.get((s, t))
+        return short_team(self.bk.teams[o]) if o else "?"
+
+    def finding(self, t: str, m: str, w: str, s: str | None, f: dict) -> dict:
+        """One finding with everything the table and the strip draw: every round the player used the
+        ability on this map with this agent, before the night (and in it, if it was played)."""
+        U, p, ctr = self.sc.U, f["p"], f["ctr"]
+        rows = []
+        for r in U:
+            if r["map"] != m or p not in r["players"] or r["agent"].get(p) != f["ag"]:
+                continue
+            if r["sides"].get(r["team"].get(p)) != f["side"] or not (self.sc.when(r["series"]) < w or r["series"] == s):
+                continue
+            cs = [c for c in r["casts"] if c["p"] == p and c["a"] == f["a"] and c["pos"]]
+            if cs:
+                c = min(cs, key=lambda c: (not near(ctr, c["pos"]), c["t"]))  # the cast at the favourite spot, else the first
+                rows.append((self.sc.when(r["series"]), r["series"], r["n"], c, near(ctr, c["pos"]), r["series"] == s))
+        rows.sort(key=lambda z: z[:3])
+        stacks = [dict(c=ctr, before=0, after=0, main=True)]
+        for *_, c, hit, now in rows:
+            k = next((k for k in stacks if near(k["c"], c["pos"])), None)
+            if not k:
+                k = dict(c=c["pos"][:2], before=0, after=0, main=False)
+                stacks.append(k)
+            k["after" if now else "before"] += 1
+        # the direction they faced at the favourite spot: the average, wide enough for 80% of the casts
+        ang = [math.atan2(c["view"][1], c["view"][0]) for *_, c, hit, now in rows if hit and not now and c["view"]]
+        aim = spread = None
+        if ang:
+            mean = math.atan2(sum(map(math.sin, ang)), sum(map(math.cos, ang)))
+            dev = sorted(abs(math.atan2(math.sin(q - mean), math.cos(q - mean))) for q in ang)
+            a0, a1 = self.frame(m)(*ctr), self.frame(m)(ctr[0] + 1000 * math.cos(mean), ctr[1] + 1000 * math.sin(mean))
+            d = math.hypot(a1[0] - a0[0], a1[1] - a0[1])
+            aim, spread = [round((a1[0] - a0[0]) / d, 4), round((a1[1] - a0[1]) / d, 4)], round(math.degrees(dev[int(0.8 * len(dev))]))
+        at = [z[3]["t"] for z in rows if z[4] and not z[5]]
+        by = []
+        for ser in dict.fromkeys(z[1] for z in rows):
+            v = [z for z in rows if z[1] == ser]
+            by.append(dict(series=ser, date=self.local(ser), opp=self.opponent(ser, t) if ser != s else self.opponent(s, t), rounds=[z[4] for z in v], match=ser == s))
+        band = band_of(f["q"])
+        return dict(side=f["side"], player=self.bk.names[p], agent=f["ag"], ability=f["a"], official=official(f["a"]), place=self.place(m, ctr),
+                    before=[f["e"], f["en"]], matches=f["em"], others=f["o"], expect=None if f["x"] is None else round(f["x"], 4), expectFrom=f["frm"],
+                    band=[BANDS[band][0], min(BANDS[band][1], 1)], then=[f["h"], f["n"]] if s else None,
+                    buy=[sum(q < 0 for q in at), len(at)], median=sorted(at)[len(at) // 2] if at else None,
+                    at=self.xy(m, ctr), aim=aim, spread=spread,
+                    stacks=[dict(at=self.xy(m, k["c"]), before=k["before"], after=k["after"], main=k["main"], place=self.place(m, k["c"])) for k in stacks],
+                    by=by)
+
+    def operator(self, t: str, m: str, w: str, s: str | None) -> dict | None:
+        o = operator_of_page(self.sc.H, self.sc.OW, t, m, w, s)
+        if not o:
+            return None
+        mine = [h for h in self.sc.H if h["p"] == o["p"] and h["m"] == m and (h["w"] < w or h["s"] == s)]
+        return dict(player=self.bk.names[o["p"]], before=[o["c"], o["n"]], withOne=[o["withOne"], o["rounds"]],
+                    expect=None if o["x"] is None else round(o["x"], 4), expectFrom=o["frm"], then=[o["back"], o["nn"]] if s else None,
+                    matchRounds=o["matchRounds"],
+                    spots=[[dict(at=self.xy(m, h[f"at{k}"]), side=h[f"side{k}"], place=h[f"spot{k}"], match=h["s"] == s) for h in mine if h[f"at{k}"]] for k in (0, 1)])
+
+    def played(self, t: str, m: str, s: str) -> list[dict]:
+        """Who really played that night on this map, and what (the five with most rounds if six played)."""
+        rs = [r for r in self.sc.U if r["series"] == s and r["map"] == m]
+        n = C(p for r in rs for p in r["players"] if r["team"].get(p) == t)
+        five = sorted(n, key=lambda p: (-n[p], self.bk.names[p]))[:5]
+        return [dict(player=self.bk.names[p], agent=C(r["agent"].get(p) for r in rs if p in r["players"]).most_common(1)[0][0])
+                for p in sorted(five, key=lambda p: self.bk.names[p].lower())]
+
+    def page(self, t: str, m: str, w: str, s: str | None, habits: list[dict]) -> dict:
+        f = shown(habits)
+        ks = sorted(k for k in self.bk.played[(t, m)] if k[0] < w)
+        return dict(team=self.team(t), map=m, series=s, date=self.local(s) if s else None, opponent=self.opponent(s, t) if s else None,
+                    earlier=[dict(series=k[1], date=self.local(k[1]), opp=self.opponent(k[1], t)) for k in ks],
+                    five=[dict(player=self.bk.names[p], agent=a) for p, a in self.bk.likely_five(t, m, w)],
+                    played=self.played(t, m, s) if s else None,
+                    findings=[self.finding(t, m, w, s, x) for x in f], operator=self.operator(t, m, w, s),
+                    leftOut={k: v for k, v in left_out(habits).items() if k != "overFive"})
+
+    def write(self, out: Path) -> dict:
+        d = out / "scout"
+        d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("*.json"):
+            old.unlink()
+        index: dict[str, dict] = {}
+        pages = []
+        for t, m, w, s, hb in self.sc.pages():
+            pg = self.page(t, m, w, s, hb)
+            pages.append((t, m, w, s, hb))
+            (d / f"{pg['team']['slug']}.{m}.{s}.json").write_text(json.dumps(pg, ensure_ascii=False, separators=(",", ":")))
+            e = index.setdefault(pg["team"]["slug"], {**pg["team"], "maps": {}})
+            e["maps"].setdefault(m, []).append(dict(series=s, date=pg["date"], opp=pg["opponent"], findings=len(pg["findings"])))
+        last = max(self.local(s) for s in {r["series"] for r in self.sc.U})
+        for (t, m) in self.bk.played:
+            hb = self.bk.habits(t, m, "9999", None, self.sc.expect)
+            if hb is None:
+                continue
+            pg = self.page(t, m, "9999", None, hb)
+            pg["upTo"] = last
+            (d / f"{pg['team']['slug']}.{m}.all.json").write_text(json.dumps(pg, ensure_ascii=False, separators=(",", ":")))
+            index.setdefault(pg["team"]["slug"], {**pg["team"], "maps": {}})["maps"].setdefault(m, [])
+        C9 = next(t for t, n in self.bk.teams.items() if n == "Cloud9")
+        hon = honesty([x for p in pages for x in shown(p[4])])
+        teams = sorted(index.values(), key=lambda e: (e["id"] != C9, e["name"].lower()))
+        for e in teams:
+            e["maps"] = dict(sorted(e["maps"].items()))
+        summary = dict(teams=teams, focus=C9, upTo=last, pages=len(pages), honesty=hon,
+                       opponentsOf=dict(honesty([x for p in pages if self.bk.opp.get((p[3], p[0])) == C9 for x in shown(p[4])])),
+                       operatorSpot=self.sc.repeats_cache["operator-spot0"]["nextMatch"] if hasattr(self.sc, "repeats_cache") else None)
+        (out / "scout.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
+        return summary
+
+
+def write_all(out: Path, rounds: list | None = None) -> None:
+    t = time.time()
+    sc = Scout(rounds)
+    sc.repeats_cache = rep = sc.repeats()
+    (out / "repeats.json").write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")))
+    s = Writer(sc).write(out)
+    print(f"  scout     {s['pages']} pages, Expect said {s['honesty']['said']}, came back {s['honesty']['cameBack']} ({time.time() - t:.0f}s)")
+
+
+if __name__ == "__main__":
+    write_all(OUT / "derived")

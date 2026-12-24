@@ -745,6 +745,10 @@ def main() -> None:
         print(f"session {ss['id']}: {len(ss['drills'])}")
     print(f"wrote {len(F)} maps, {len(index)} drills in {len(sessions)} sessions -> {out}")
 
+    # the scouting page: every opponent's habits, the night before each match (scout.py)
+    import scout
+    scout.write_all(out, rounds)
+
 
 if __name__ == "__main__":
     main()
