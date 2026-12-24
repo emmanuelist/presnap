@@ -8,6 +8,8 @@ import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout
 import { EndPanel, NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
 import { floorMask, renderSlab } from "./slab";
+import { slideApart, stackChips, STACK_NEAR, type ChipIn } from "./stacks";
+import { ChipStacks, type PlacedStack } from "./Chips";
 import { zoneCanvas } from "./zones";
 import "./table.css";
 
@@ -320,34 +322,30 @@ export function TableScreen(props: Props) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [phase, press, replay, landDone, skipLanding, props, keyOrder]);
 
-  // plant markers that land on the same spot share one marker and a count
-  const plantGroups = useMemo(() => {
+  const afterCall = phase === "reveal" || phase === "verdict" || phase === "rewind";
+  // ── chips: each similar round drops an ivory chip where its spike went down; the real
+  // plant is an orange chip on top. Chips that land close together share a stack.
+  const plantShown = landing || phase === "result" || phase === "end" || (afterCall && (phase === "rewind" || t >= drill.plant.t));
+  const chipR = cam ? Math.min(12, Math.max(phone ? 5.5 : 7, cam.K * STACK_NEAR)) : 8;
+  const chipTh = phone ? 3 : 4;
+  const chipC = cam ? Math.cos((cam.tilt * Math.PI) / 180) : 1;
+  const stacks = useMemo<PlacedStack[]>(() => {
     if (!cam) return [];
-    const groups: { x: number; y: number; site: Site; n: number; newest: boolean }[] = [];
-    plantsShown.forEach((l, i) => {
-      const [x, y] = project(cam, l.plant.at[0], l.plant.at[1]);
-      const g = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 8);
-      const newest = landing && !landDone && i === plantsShown.length - 1;
-      if (g) { g.n++; g.newest ||= newest; } else groups.push({ x, y, site: l.site, n: 1, newest });
-    });
-    return groups;
-  }, [cam, plantsShown, landing, landDone]);
-  // a plant marker and its count, as a box the name tags keep off
-  const plantPx = phone ? 7 : 10;
-  const plantFont = `700 ${phone ? 17 : 24}px "IBM Plex Sans Condensed"`;
-  const plantBoxes = useMemo(() => {
-    // a diamond of half-side h reaches h·√2 from its centre; the count sits at 2h + 4
-    const half = Math.max(plantPx * 1.5, (phone ? 17 : 24) / 2 + 2);
-    const boxes: Rect2[] = plantGroups.map((g) => ({
-      x0: g.x - plantPx * 1.5, y0: g.y - half,
-      x1: g.x + (g.n > 1 ? plantPx * 2 + 4 + textW(String(g.n), plantFont) : plantPx * 1.5), y1: g.y + half,
-    }));
-    if (cam && (landing || phase === "result" || phase === "end")) {
-      const [x, y] = project(cam, drill.plant.at[0], drill.plant.at[1]);
-      boxes.push(inflate({ x0: x, y0: y, x1: x, y1: y }, plantPx * 1.5));
-    }
-    return boxes;
-  }, [plantGroups, plantPx, plantFont, cam, landing, phase, drill, phone]);
+    const chips: ChipIn[] = [
+      ...(plantShown ? [{ key: "real", at: drill.plant.at, real: true, order: looks.length }] : []),
+      ...plantsShown.map((l, i) => ({ key: `look-${i}`, at: l.plant.at, real: false, order: i })),
+    ];
+    const st = stackChips(chips).map((q) => { const [x, y] = project(cam, q.at[0], q.at[1]); return { key: q.key, x, y, chips: q.chips }; });
+    const xs = slideApart(st.map((q) => ({ x: q.x, y: q.y, n: q.chips.length })), chipR, chipTh, chipC);
+    return st.map((q, i) => ({ ...q, x: xs[i] }));
+  }, [cam, plantShown, plantsShown, drill, looks.length, chipR, chipTh, chipC]);
+  // each stack and its count, as a box the name tags keep off
+  const chipFont = `700 ${phone ? 17 : 24}px "IBM Plex Sans Condensed"`;
+  const plantBoxes = useMemo<Rect2[]>(() => stacks.map((q) => ({
+    // the count may sit on either side of the stack (Chips.tsx), so keep both clear
+    x0: q.x - chipR - 2 - (q.chips.length > 1 ? 4 + textW(String(q.chips.length), chipFont) : 0), y0: q.y - q.chips.length * chipTh - chipR * chipC - (q.chips.length > 1 ? (phone ? 9 : 12) : 2),
+    x1: q.x + chipR + 2 + (q.chips.length > 1 ? 4 + textW(String(q.chips.length), chipFont) : 0), y1: q.y + chipR * chipC + 2,
+  })), [stacks, chipR, chipTh, chipC, chipFont, phone]);
 
   // ── tags on the attackers, clear of each other, every puck, and the panels
   const nameFont = `600 ${phone ? 12 : 15}px "IBM Plex Sans Condensed"`;
@@ -425,9 +423,7 @@ export function TableScreen(props: Props) {
   const stopped = phase === "call" || phase === "landing";
   const clockLabel = stopped ? "Tape stopped" : phase === "rewind" ? "Rewinding" : clock.kind === "spike" ? "Spike" : phase === "reveal" ? "Rolling on" : "Round";
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
-  const afterCall = phase === "reveal" || phase === "verdict" || phase === "rewind";
   // the real plant stays marked from the moment it happens until the drill ends
-  const plantShown = landing || phase === "result" || phase === "end" || (afterCall && (phase === "rewind" || t >= drill.plant.t));
   const answered = phase === "verdict" || phase === "rewind" || landing || phase === "result" || phase === "end";
   const planter = drill.players.find((p) => p.id === drill.plant.player)?.name ?? team;
   const current = landing ? looks[land.current] : undefined;
@@ -623,29 +619,12 @@ export function TableScreen(props: Props) {
                   );
                 })}
               </g>
-              {plantShown && (() => {
-                const [x, y] = project(cam, drill.plant.at[0], drill.plant.at[1]);
-                const h = phone ? 7 : 9;
-                return (
-                  <g className="tb-plant is-real" transform={`translate(${x} ${y})`}>
-                    <rect x={-h} y={-h} width={h * 2} height={h * 2} transform="rotate(45)" />
-                  </g>
-                );
-              })()}
-              {(landing || phase === "result" || phase === "end") && (
+              {(landing || phase === "result" || phase === "end") && current && (
                 <g className="tb-ghosts">
-                  {current && <CurrentRound key={land.current} cam={cam} positions={current.positions} pop={Math.min(1, land.slot(land.current) / 0.2)} phone={phone} />}
-                  {plantGroups.map((g, i) => {
-                    const h = phone ? 7 : 10;
-                    return (
-                      <g key={i} transform={`translate(${g.x} ${g.y})`} className={`tb-plant${g.newest ? " is-new" : ""}`}>
-                        <rect x={-h} y={-h} width={h * 2} height={h * 2} transform="rotate(45)" />
-                        {g.n > 1 && <text x={h * 2 + 4} y={1}>{g.n}</text>}
-                      </g>
-                    );
-                  })}
+                  <CurrentRound key={land.current} cam={cam} positions={current.positions} pop={Math.min(1, land.slot(land.current) / 0.2)} phone={phone} />
                 </g>
               )}
+              <ChipStacks stacks={stacks} r={chipR} th={chipTh} c={chipC} stagger={phase !== "landing"} />
               <g className="tb-tags" style={{ opacity: hideTags ? 0 : 1 }}>
                 {tags.map((g) => {
                   const p = pieces.find((q) => q.id === g.id)!;

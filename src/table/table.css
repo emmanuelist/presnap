@@ -63,14 +63,20 @@
 .tb-tag-agent { font: 500 10px var(--mono); letter-spacing: 0.08em; fill: var(--tb-mute); }
 
 /* similar rounds: ivory, never orange (orange is the real five). The round landing now is
-   bright; earlier ones fade to small dots. A large diamond where each spike went down. */
+   bright; earlier ones fade to small dots. Each spike drops a chip where it went down. */
 .tb-ghosts circle { fill: rgb(236 235 230 / 0.42); stroke: none; }
 .tb-ghosts .is-current circle { fill: #f4f3ef; stroke: #0a0b0d; stroke-width: 2; }
-.tb-plant rect { fill: var(--tb-key); stroke: #0a0b0d; stroke-width: 2; }
-.tb-plant text { font: 700 24px var(--sans); font-variant-numeric: tabular-nums; fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 4px; paint-order: stroke; dominant-baseline: central; }
-.is-phone .tb-plant text { font-size: 17px; }
-.tb-plant.is-new rect { stroke: var(--tb-attack); stroke-width: 2.5; }
-.tb-plant.is-real rect { fill: var(--tb-attack); stroke: var(--tb-key); stroke-width: 2.5; }
+/* chips: one chip, one round. Ivory for earlier rounds, orange for the match itself, on top. */
+.tb-chip-shadow { fill: rgb(0 0 0 / 0.55); }
+.tb-chip-side { fill: #a5a297; }
+.tb-chip-line { fill: none; stroke: rgb(20 20 18 / 0.55); stroke-width: 1; }
+.tb-chip-top { fill: #f1f0eb; stroke: rgb(20 20 18 / 0.25); stroke-width: 0.75; }
+.tb-chip.is-real .tb-chip-side { fill: var(--tb-attack-side); }
+.tb-chip.is-real .tb-chip-top { fill: var(--tb-attack); stroke: rgb(42 15 5 / 0.5); }
+.tb-chip { animation: tb-chip-drop 320ms cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+@keyframes tb-chip-drop { from { transform: translateY(-22px); opacity: 0; } 55% { opacity: 1; } }
+.tb-chip-n { font: 700 24px var(--sans); font-variant-numeric: tabular-nums; fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 4px; paint-order: stroke; dominant-baseline: central; }
+.is-phone .tb-chip-n { font-size: 17px; }
 
 /* solid hairline panels */
 .tb-panel {
@@ -193,6 +199,7 @@
 .is-phone .tb-resultbox, .is-phone .tb-result { min-height: 0; }
 
 @media (prefers-reduced-motion: reduce) {
+  .tb-chip { animation: none; }
   .tb-key, .tb-floor-dim, .tb-site, .tb-defenders, .tb-trails, .tb-leaders, .tb-tags { transition: none; }
 }
 
