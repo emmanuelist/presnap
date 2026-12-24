@@ -8,6 +8,7 @@ import { fit, pad, project, tiltStyle, type Cam } from "../table/camera";
 import { floorBox, textW, useSize } from "../table/measure";
 import { liftOf } from "../table/slab";
 import { Ground } from "../table/Ground";
+import { wedgeFor } from "./wedge";
 import { standY } from "../table/camera";
 import { ChipStacks } from "../table/Chips";
 import { slideApart } from "../table/stacks";
@@ -17,7 +18,7 @@ import { loadQuiet, mapTitle, type QuietIndex } from "../quiet/data";
 import { cellKey } from "../library/data";
 import {
   bySide, fiveMarks, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
-  tenths, topLine, WALLS, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
+  tenths, topLine, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
 } from "./data";
 import { lastScout, Nav, rememberScout } from "../nav";
 import "../table/table.css";
@@ -364,15 +365,8 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, shown, phone, w, h, left, half, pick, cam]);
 
-  // the direction they faced at the favourite spot: a pale wedge wide enough for 80% of the casts, at most 40° each side
-  const wedge = pick?.aim && pick.spread !== null ? (() => {
-    const L = WALLS.has(pick.ability) ? 0.36 : 0.18;
-    const a = Math.atan2(pick.aim[1], pick.aim[0]);
-    const d = (Math.min(pick.spread, 40) * Math.PI) / 180;
-    const arc = Array.from({ length: 13 }, (_, k) => a - d + (2 * d * k) / 12).map((t) => at([pick.at[0] + L * Math.cos(t), pick.at[1] + L * Math.sin(t)]));
-    const [x, y] = at(pick.at);
-    return { x, y, R: Math.max(...arc.map(([ax, ay]) => Math.hypot(ax - x, ay - y))), pts: [[x, y], ...arc].map((p) => p.join(",")).join(" ") };
-  })() : null;
+  // the direction they faced at the favourite spot (src/scout/wedge.ts)
+  const wedge = pick ? wedgeFor(pick, at) : null;
 
   const qt = quiet?.table[page.map];
   return (

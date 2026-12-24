@@ -392,7 +392,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       bytes = Math.max(bytes, j.length);
     }
     const lift = Int16Array.from(m.lift, (v) => Math.round(v * 1e5));
-    map.ground = { tilt: TILT, margin: m.margin, n: LIFT_N, scale: 1e-5, lift: Buffer.from(lift.buffer).toString("base64"), exaggerated: EXAG, reliefUnits: m.relief };
+    // perUnit: map widths per game unit, from the map's own transform; 100 units are a metre
+    map.ground = { tilt: TILT, margin: m.margin, perUnit: info[name].perUnit, n: LIFT_N, scale: 1e-5, lift: Buffer.from(lift.buffer).toString("base64"), exaggerated: EXAG, reliefUnits: m.relief };
     writeFileSync(mapFile, JSON.stringify(map));
     console.log(`  floor     ${name.padEnd(9)} ${Math.round(bytes / 1000)} KB, relief ${m.relief} units, ${((Date.now() - t) / 1000).toFixed(0)}s`);
   }

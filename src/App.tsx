@@ -11,7 +11,8 @@ import { StayEnd } from "./stay/StayEnd";
 import { Library } from "./library/Library";
 import { ScoutPage } from "./scout/ScoutPage";
 import { RepeatsPage, type Repeats } from "./scout/Repeats";
-import { loadIndex as loadScoutIndex, type ScoutIndex } from "./scout/data";
+import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, type Page, type ScoutIndex } from "./scout/data";
+import { FindPage } from "./find/FindPage";
 import { addMine } from "./stay/mine";
 import { markPlayed } from "./name";
 import { revealSpeed, skips } from "./table/reveal";
@@ -44,6 +45,7 @@ export function App() {
   if (q.has("library")) return <LibraryRoute />;
   if (q.has("scout")) return <ScoutRoute />;
   if (q.has("repeats")) return <RepeatsRoute />;
+  if (q.has("find")) return <FindRoute pageKey={q.get("find") || DEFAULT_PAGE} />;
   return q.has("quiet") ? <QuietRoute /> : <Drills />;
 }
 
@@ -59,6 +61,18 @@ function ScoutRoute() {
   if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!ix) return <Shell><p className="state">Loading the opponents…</p></Shell>;
   return <ScoutPage index={ix} getMap={getMap} repeats={repeats} />;
+}
+
+/** Rehearse the spots: `?find=nrg.haven.2843069` */
+function FindRoute({ pageKey }: { pageKey: string }) {
+  const [data, setData] = useState<[Page, MapData] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    loadPage(pageKey).then((p) => get<MapData>(`/derived/map-${p.map}.json`).then((m) => setData([p, m]))).catch(() => setError(true));
+  }, [pageKey]);
+  if (error) return <Shell><p className="state state-error" role="alert">No page called {pageKey}. Open one from <a href="?scout">Opponents</a>.</p></Shell>;
+  if (!data) return <Shell><p className="state">Loading the night before…</p></Shell>;
+  return <FindPage pageKey={pageKey} page={data[0]} map={data[1]} />;
 }
 
 function RepeatsRoute() {

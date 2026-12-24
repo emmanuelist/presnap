@@ -1,0 +1,64 @@
+/* Rehearse the spots: the question is a place, so the answer is a tap on the table */
+.tb.fi { position: fixed; inset: 0; overflow: hidden; }
+.fi-map { position: absolute; inset: 0; }
+.fi-overlay { pointer-events: auto; touch-action: manipulation; }
+.fi-beam { pointer-events: none; }
+
+/* your guess: blue, the defender's colour, never orange */
+.fi-you ellipse { fill: rgb(143 198 236 / 0.16); stroke: var(--tb-you); stroke-width: 2.5; }
+.fi-you .is-dot { fill: var(--tb-you); stroke: none; }
+.fi-you line { stroke: var(--tb-you); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fi-you text { font: 500 15px var(--sans); fill: var(--tb-you); stroke: #0a0b0d; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+.fi-you { pointer-events: none; }
+
+.fi-who { min-width: 236px; border-left-color: var(--tb-key); z-index: 2; }
+.fi-who .tb-match { margin: 0; font-size: 20px; }
+.fi-who .tb-match a { color: inherit; text-decoration: none; }
+.fi-who .tb-match a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.fi-box { right: 20px; bottom: 20px; width: 408px; padding: 18px 20px 24px; display: grid; gap: 18px; z-index: 2; }
+.fi .fi-box h1 { font: 600 25px/1.15 var(--sans); color: var(--tb-text); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.fi .fi-box h1.is-you { color: var(--tb-you); }
+.fi-box p { font: 400 15px/1.4 var(--sans); color: var(--tb-soft); margin-top: 7px; }
+.fi .fi-key { min-height: 56px; font: 600 19px/1 var(--sans); }
+.fi-key:disabled { cursor: default; opacity: 0.45; transform: none; box-shadow: 0 8px 0 var(--tb-key-edge), inset 0 1px 0 #fff; }
+
+.fi-steps { position: absolute; left: 24px; bottom: 24px; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; z-index: 2; }
+.fi-steps li { width: 34px; height: 5px; border-radius: 1.5px; background: rgb(255 255 255 / 0.18); }
+.fi-steps .is-done { background: var(--tb-you); }
+.fi-steps .is-now { background: var(--tb-key); }
+
+.fi-end { left: 20px; top: 20px; width: 456px; padding: 20px 0; z-index: 2; }
+.fi-end > :not(ol) { margin-inline: 20px; }
+.fi-small { font: 400 14px/1.3 var(--sans); color: var(--tb-soft); }
+.fi .fi-end h1 { font: 600 32px/1.1 var(--sans); color: var(--tb-text); margin: 6px 20px 12px; letter-spacing: -0.015em; }
+.fi-end ol { list-style: none; margin: 0; padding: 0; }
+.fi-end li { display: grid; grid-template-columns: 1fr 78px; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--tb-hair); }
+.fi-say { font: 500 16px/1.3 var(--sans); color: var(--tb-text); }
+.fi-say small { display: block; margin-top: 3px; font: 400 13px/1.3 var(--sans); color: var(--tb-mute); }
+.fi-off { text-align: right; font: 400 13px/1 var(--sans); color: var(--tb-mute); white-space: nowrap; }
+.fi-off b { display: block; font: 600 24px/20px var(--sans); color: var(--tb-soft); margin-bottom: 5px; }
+.fi-off.is-hit b { color: var(--tb-you); font-size: 18px; margin-bottom: 0; }
+.fi-act { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.fi-act .tb-btn { min-height: 50px; text-decoration: none; }
+.fi.is-end .nv { z-index: 3; }
+
+.fi-none { left: 50%; top: 40%; translate: -50% -50%; padding: 24px; display: grid; gap: 12px; max-width: 420px; }
+.fi-none p { color: var(--tb-soft); }
+
+/* phone: who, then the table, then the steps and the question */
+@media (max-width: 760px) {
+  .tb.fi { position: static; min-height: 100dvh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .fi .fi-who { position: static; margin: 12px 12px 0; padding: 10px 12px; min-width: 0; }
+  .fi-who .tb-match { font-size: 18px; }
+  .fi-map { position: relative; inset: auto; flex: 1 1 auto; min-height: 280px; }
+  .fi-steps { position: static; order: 2; margin: 0 16px 12px; }
+  .fi .fi-box { position: static; order: 3; width: auto; margin: 0; border-width: 1px 0 0; border-radius: 0; padding: 16px 16px 24px; gap: 14px; box-shadow: none; }
+  .fi .fi-box h1 { font-size: 21px; }
+  .tb.fi.is-end { height: auto; overflow: visible; }
+  .fi.is-end .fi-map { order: 2; flex: none; height: 300px; }
+  .fi .fi-end { position: static; order: 1; width: auto; margin: 0; padding: 16px 0 8px; border: 0; background: none; box-shadow: none; }
+  .fi .fi-end h1 { font-size: 28px; margin-inline: 16px; }
+  .fi-end > :not(ol) { margin-inline: 16px; }
+  .fi-end li { padding: 12px 16px; }
+}

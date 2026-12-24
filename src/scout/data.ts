@@ -47,7 +47,7 @@ export const loadPage = (key: string) => get<Page>(`/derived/scout/${key}.json`)
 // ── words ───────────────────────────────────────────────────────────────────
 
 /** ability -> [the sentence, the label on the table] */
-const WORDS: Record<string, [string, string]> = {
+export const WORDS: Record<string, [string, string]> = {
   trapwire: ["sets the tripwire from", "tripwire"], "cyber-cage": ["throws a cage from", "cage"], spycam: ["sets the camera from", "camera"],
   alarmbot: ["sets the alarmbot from", "alarmbot"], turret: ["sets the turret from", "turret"], nanoswarm: ["throws the nanoswarm from", "nanoswarm"],
   shear: ["sets the wall trap from", "wall trap"], razorvine: ["throws razorvine from", "razorvine"], "arc-rose": ["sets the flash from", "flash"],

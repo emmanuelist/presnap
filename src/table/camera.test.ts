@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fit, project } from "./camera";
+import { fit, project, unproject } from "./camera";
 
 describe("camera", () => {
   it("fits a box into a rect, centred", () => {
@@ -17,5 +17,18 @@ describe("camera", () => {
     const far = project(c, 1, 0)[0] - project(c, 0, 0)[0];
     const near = project(c, 1, 1)[0] - project(c, 0, 1)[0];
     expect(far).toBeLessThan(near);
+  });
+});
+
+describe("unproject", () => {
+  it("undoes project, tilted and lifted", () => {
+    const n = 8, v = new Float32Array(n * n).map((_, k) => 0.004 + 0.002 * Math.sin(k)); // a bumpy ground, in map widths
+    const c = fit({ x0: 0, y0: 0, x1: 1, y1: 1 }, { x: 0, y: 0, w: 1200, h: 800 }, 44, 1800, { n, v });
+    for (const [wx, wy] of [[0.31, 0.42], [0.7, 0.2], [0.55, 0.81]] as [number, number][]) {
+      const [X, Y] = project(c, wx, wy);
+      const [ux, uy] = unproject(c, X, Y);
+      expect(ux).toBeCloseTo(wx, 4);
+      expect(uy).toBeCloseTo(wy, 4);
+    }
   });
 });

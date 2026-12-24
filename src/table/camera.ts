@@ -70,3 +70,18 @@ export function boxOf(pts: [number, number][], min = 0): Box {
   [y0, y1] = grow(y0, y1);
   return { x0, y0, x1, y1 };
 }
+
+/** The point on the map a screen point shows: `project` undone, the lift included (the drawn ground was raised by it). */
+export function unproject(c: Cam, X: number, Y: number): [number, number] {
+  let x = X, y = Y;
+  if (c.tilt) {
+    const a = (c.tilt * Math.PI) / 180, Xd = X - c.cx, Yd = Y - c.cy;
+    const dy = (Yd * c.P) / (c.P * Math.cos(a) + Yd * Math.sin(a)); // from Yd = dy cos(a) P / (P - dy sin(a))
+    const s = c.P / (c.P - dy * Math.sin(a));
+    x = c.cx + Xd / s; y = c.cy + dy;
+  }
+  const wx = (x - c.ox) / c.K, plane = (y - c.oy) / c.K;
+  let wy = plane;
+  for (let k = 0; k < 6; k++) wy = plane + (wy - standY(c, wx, wy)); // solve plane = standY(wy): wy - standY is the lift drawn there
+  return [wx, wy];
+}
