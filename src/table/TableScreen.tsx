@@ -3,6 +3,7 @@ import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import type { Drill, MapData, Site, XY } from "../types";
 import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
 import type { RoundRecord } from "../session";
+import { possessive, shortTeam } from "../teams";
 import { declutter, inMapOrder, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
 import { EndPanel, NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
@@ -433,7 +434,7 @@ export function TableScreen(props: Props) {
   }, [cam, attackers, letters, phone, phase, drill]);
 
   const s = drill.source;
-  const team = drill.attack.name.split(" ")[0];
+  const team = shortTeam(drill.attack.name);
   const stopped = phase === "call" || phase === "landing";
   const clockLabel = stopped ? "Tape stopped" : phase === "rewind" ? "Rewinding" : clock.kind === "spike" ? "Spike" : phase === "reveal" ? "Rolling on" : "Round";
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
@@ -465,7 +466,7 @@ export function TableScreen(props: Props) {
       {looks.map((l, i) => {
         const shown = land.planted(i);
         return (
-          <li key={`${l.series}-${l.round}`} className={shown ? "is-in" : ""} title={shown ? `${l.opponent}, ${l.date}, round ${l.round}: ${l.site}` : undefined}>
+          <li key={`${l.series}-${l.round}`} className={shown ? "is-in" : ""} title={shown ? `${shortTeam(l.attack)} v ${shortTeam(l.opponent)}, ${l.date}, round ${l.round}: ${l.site}` : undefined}>
             {shown ? l.site : ""}
           </li>
         );
@@ -537,8 +538,9 @@ export function TableScreen(props: Props) {
           <div className="tb-land-foot">
             <span className="tb-note">
               {landDone
-                ? <><span className="num">{read.of}</span> rounds from <span className="num">{read.matches}</span> earlier matches</>
-                : current ? <>v {current.opponent}, {day(current.date)}, round <span className="num">{current.round}</span></> : null}
+                ? <><span className="num">{read.of}</span> rounds from <span className="num">{read.matches}</span> earlier matches,{" "}
+                  {drill.selection.own === 0 ? <>none of them {possessive(team)}</> : <><span className="num">{drill.selection.own}</span> of them {possessive(team)}</>}</>
+                : current ? <>{shortTeam(current.attack)} v {shortTeam(current.opponent)}, {day(current.date)}, round <span className="num">{current.round}</span></> : null}
             </span>
             {landDone && (
               <span className="tb-land-actions">

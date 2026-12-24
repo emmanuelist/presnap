@@ -92,6 +92,8 @@
 
 /* the call box: one fixed size, so the camera's room never changes between steps */
 .tb-callbox { right: 20px; bottom: 20px; width: 372px; height: 178px; padding: 14px 16px 16px; display: grid; align-content: start; gap: 14px; }
+/* the start panel grows with its evidence; the call box itself stays fixed so the keys never move */
+.tb-callbox:has(.tb-start) { height: auto; min-height: 178px; }
 .tb-ask { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .tb h1 { font: 600 22px/1.15 var(--sans); letter-spacing: -0.005em; }
 .tb h1 b { font-weight: 700; }
@@ -163,6 +165,12 @@
 .tb-split-site b { font: 600 14px var(--sans); color: var(--tb-text); }
 .tb-split-ticks { display: inline-flex; gap: 2px; }
 .tb-split-ticks i { width: 3px; height: 14px; background: var(--tb-key); border-radius: 1px; }
+/* too many rounds for a tick each: one row per site, bars to scale */
+.tb-split.is-bars { display: grid; gap: 5px; }
+.tb-split.is-bars .tb-split-site { display: grid; grid-template-columns: 14px 1fr 4ch; }
+.tb-split-bar { height: 10px; }
+.tb-split-bar i { display: block; height: 100%; background: var(--tb-key); border-radius: 1px; }
+.tb-split.is-bars .num { text-align: right; }
 
 /* the result: the evidence in one column over the table, strongest clue first */
 .tb-resultbox {

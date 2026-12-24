@@ -58,11 +58,19 @@ export interface Drill {
       series: number;
       matches: (RoundLabel & { site: Site })[];
     } | null;
-    /** nearest first; positions are that round's attackers at the same moment */
-    lookalikes: (RoundLabel & { site: Site; positions: XY[]; plant: { at: XY; t: number }; distance: number })[];
+    /** nearest first; each frozen at its own stop. `attack` is the team that attacked in it: any team */
+    lookalikes: (RoundLabel & { attack: string; site: Site; stop: number; positions: XY[]; plant: { at: XY; t: number }; distance: number })[];
+    /** per site: earlier rounds with the same number of living attackers there at the stop (4 and 5 together), and how many planted there */
+    countThem: Partial<Record<Site, { there: number; planted: number; of: number }>>;
     tell: { player: string; where: string; counts: Counts } | null;
     /** series ids of the earlier matches the counts come from, oldest first */
     earlier: string[];
+  };
+  /** at the stop: living attackers on each side and in mid, the quiet sites (nobody there), the defenders on each side by name */
+  atStop: {
+    there: Partial<Record<Site | "Mid", number>>;
+    quiet: Site[];
+    defenders: Record<string, string[]>;
   };
   /** the drill rule, which never looks at the result */
   selection: {
@@ -71,6 +79,10 @@ export interface Drill {
     agree: number;
     of: number;
     earlierMatches: number;
+    earlierRounds: number;
+    /** distinct matches among the similar rounds, and how many of them were this team's own */
+    matches: number;
+    own: number;
     byMatch: Record<string, number>;
   };
   method: Record<string, string>;

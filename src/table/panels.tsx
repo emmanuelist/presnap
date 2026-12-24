@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import type { RoundRecord } from "../session";
+import { possessive, shortTeam } from "../teams";
 import { formatClock, total } from "../tape";
 import type { Counts, Drill, Site } from "../types";
 import type { Read } from "./reveal";
@@ -31,15 +32,21 @@ interface Score {
 }
 
 /** Thin ticks, one per round, grouped by site in map order. */
+/** Past this many rounds a tick each no longer fits a panel: the rows become bars to scale. */
+const TICKS_MAX = 60;
+
 export function SplitTicks({ counts, order, label }: { counts: Counts; order: Site[]; label: string }) {
+  const n = total(counts);
+  const most = Math.max(1, ...order.map((s) => counts[s] ?? 0));
+  const bars = n > TICKS_MAX;
   return (
-    <div className="tb-split" role="img" aria-label={`${label}: ${order.map((s) => `${s} ${counts[s] ?? 0}`).join(", ")}`}>
+    <div className={`tb-split${bars ? " is-bars" : ""}`} role="img" aria-label={`${label}: ${order.map((s) => `${s} ${counts[s] ?? 0}`).join(", ")}`}>
       {order.map((s) => (
         <span key={s} className="tb-split-site">
           <b>{s}</b>
-          <span className="tb-split-ticks" aria-hidden="true">
-            {Array.from({ length: counts[s] ?? 0 }, (_, i) => <i key={i} />)}
-          </span>
+          {bars
+            ? <span className="tb-split-bar" aria-hidden="true"><i style={{ width: `${(100 * (counts[s] ?? 0)) / most}%` }} /></span>
+            : <span className="tb-split-ticks" aria-hidden="true">{Array.from({ length: counts[s] ?? 0 }, (_, i) => <i key={i} />)}</span>}
           <span className="num">{counts[s] ?? 0}</span>
         </span>
       ))}
@@ -59,13 +66,13 @@ export function splitWords(c: Counts, order: Site[]): string {
 export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; order: Site[]; onRoll: () => void; phone: boolean }) {
   const b = drill.evidence.baseRate;
   const go = useFocus<HTMLButtonElement>();
-  const team = drill.attack.name.split(" ")[0];
+  const team = shortTeam(drill.attack.name);
   return (
     <div className="tb-start">
       <p className="tb-eyebrow">You're {drill.defend.name}, defending</p>
       <h1>Read {team} before they commit.</h1>
       <div className="tb-start-file">
-        <SplitTicks counts={b.counts} order={order} label={`${team}'s ${drill.mapName} plants in earlier matches`} />
+        <SplitTicks counts={b.counts} order={order} label={`Every team's ${drill.mapName} plants in earlier matches`} />
         <p className="tb-note">
           <span className="num">{total(b.counts)}</span> plants in <span className="num">{b.series}</span> earlier matches: {splitWords(b.counts, order)}
         </p>
@@ -86,7 +93,7 @@ export function NextPanel({ drill, onRoll, phone }: { drill: Drill; onRoll: () =
   return (
     <div className="tb-start">
       <p className="tb-eyebrow">Next round</p>
-      <h1>Round <span className="num">{s.round}</span>, {drill.attack.name.split(" ")[0]} <span className="num">{s.score.attack}–{s.score.defend}</span> {drill.defend.name}</h1>
+      <h1>Round <span className="num">{s.round}</span>, {shortTeam(drill.attack.name)} <span className="num">{s.score.attack}–{s.score.defend}</span> {drill.defend.name}</h1>
       <p className="tb-note">The tape rolls in a moment.</p>
       <div className="tb-start-foot">
         <span className="tb-note">Stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span></span>
@@ -130,16 +137,16 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
 }) {
   const next = useFocus<HTMLButtonElement>();
   const ev = drill.evidence;
-  const team = drill.attack.name.split(" ")[0];
+  const team = shortTeam(drill.attack.name);
   const at = formatClock(drill.roundClock - drill.freezeAt);
   const looks = ev.lookalikes;
+  const own = drill.selection.own;
 
-  // say when the similar rounds lean on one match, and when it was the match just before
+  // say when the similar rounds lean on one match
   const byMatch = Object.entries(drill.selection.byMatch).sort((a, b) => b[1] - a[1]);
   const [topSeries, topN] = byMatch[0] ?? ["", 0];
-  const topOpp = looks.find((l) => l.series === topSeries)?.opponent;
-  const previous = ev.earlier[ev.earlier.length - 1] === topSeries;
-  const leans = topN >= 4 && topOpp;
+  const top = looks.find((l) => l.series === topSeries);
+  const leans = topN >= 4 && top;
 
   const rule = ev.rule;
   const ruleCounts = rule ? (rule.applies ? rule.yes : rule.no) : null;
@@ -158,12 +165,13 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
         <ol className="tb-ticks" aria-label={`${read.of} similar rounds`}>
           {looks.map((l) => (
             <li key={`${l.series}-${l.round}`} className={`is-in${l.site !== read.majority ? " is-odd" : ""}`}
-              title={`v ${l.opponent}, ${l.date}, round ${l.round}: ${l.site}`}>{l.site}</li>
+              title={`${shortTeam(l.attack)} v ${shortTeam(l.opponent)}, ${l.date}, round ${l.round}: ${l.site}`}>{l.site}</li>
           ))}
         </ol>
         <p className="tb-note">
-          The {read.of} closest {team} setups at <span className="num">{at}</span>, from <span className="num">{read.matches}</span> earlier matches.
-          {leans && <> <span className="num">{topN}</span> of them are from {previous ? "their previous match" : "one match"}, v {topOpp}{previous ? `: ${team} had just done this.` : "."}</>}
+          The {read.of} closest setups at <span className="num">{at}</span> by any team, from <span className="num">{read.matches}</span> earlier matches;{" "}
+          {own === 0 ? <>none of them {possessive(team)}.</> : <><span className="num">{own}</span> of them {possessive(team)}.</>}
+          {leans && <> <span className="num">{topN}</span> come from one match, {shortTeam(top.attack)} v {shortTeam(top.opponent)}.</>}
         </p>
       </section>
 
@@ -183,7 +191,7 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
           </>
         )}
         <h3>Every earlier {drill.mapName} plant</h3>
-        <SplitTicks counts={ev.baseRate.counts} order={order} label={`${team}'s earlier ${drill.mapName} plants`} />
+        <SplitTicks counts={ev.baseRate.counts} order={order} label={`Every team's earlier ${drill.mapName} plants`} />
       </section>
 
       {method && read.agree >= method.sure.agree && (

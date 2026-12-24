@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { addRecord, loadRecords, pickStart, saveRecords, type RoundRecord, type SessionInfo } from "./session";
 
 const sessions: SessionInfo[] = [
-  { id: "g2-mibr-split-2025-05-03", kind: "match", map: "split", drills: ["s14", "s16", "s17", "s19", "s22", "s23"] },
-  { id: "g2-cloud9-ascent-2025-08-17", kind: "match", map: "ascent", drills: ["c2", "c3", "c5", "c8"] },
+  { id: "g2-mibr-split-2025-05-03", kind: "match", map: "split", attack: "G2 Esports", public: true, drills: ["s14", "s16", "s17", "s19", "s22", "s23"] },
+  { id: "g2-cloud9-ascent-2025-08-17", kind: "match", map: "ascent", attack: "G2 Esports", public: true, drills: ["c2", "c3", "c5", "c8"] },
 ];
 
 describe("pickStart", () => {

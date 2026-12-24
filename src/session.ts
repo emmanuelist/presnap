@@ -5,12 +5,16 @@ import type { Drill, MapData, Site } from "./types";
 
 export interface SessionInfo {
   id: string;
-  kind: "match" | "map";
+  /** match: one match on one map (chosen by hand, or a match Cloud9 defended); team: one team's rounds on a map */
+  kind: "match" | "team";
   map: string;
-  opponent?: string;
+  attack: string;
+  defend?: string;
   date?: string;
   part?: number;
   parts?: number;
+  /** the hosted demo carries only public sessions (the data licence allows small excerpts) */
+  public: boolean;
   drills: string[];
 }
 
