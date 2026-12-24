@@ -3,9 +3,9 @@ import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import { isStay, type AnyDrill, type Drill, type MapData, type Site, type XY } from "../types";
 import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
 import type { RoundRecord } from "../session";
-import { possessive, shortTeam } from "../teams";
+import { shortTeam } from "../teams";
 import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout";
-import { NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
+import { agentName, cap, NextPanel, ResultPanel, StartPanel, useFocus, Verdict, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
 import { renderSlab } from "./slab";
 import { slideApart, stackChips, STACK_NEAR, type ChipIn } from "./stacks";
@@ -356,7 +356,7 @@ export function TableScreen(props: Props) {
 
   // ── tags on the attackers, clear of each other, every puck, and the panels
   const nameFont = `600 ${phone ? 12 : 15}px "IBM Plex Sans Condensed"`;
-  const agentFont = `500 ${phone ? 9 : 10}px "IBM Plex Mono"`;
+  const agentFont = `400 ${phone ? 11 : 12}px "IBM Plex Sans Condensed"`;
   const attackers = pieces.filter((p) => p.side === "attack");
   // stay or leave: before the call you are a solid blue piece; after it, the real player again
   const asking = phase === "brief" || phase === "rolling" || phase === "call";
@@ -366,13 +366,14 @@ export function TableScreen(props: Props) {
   const inMid = useMemo(() => new Set(drill.players
     .filter((p) => drill.lookAtFreeze.some((l) => l.name === p.name && l.where.startsWith("Mid "))).map((p) => p.id)), [drill]);
   const tagText = useCallback((p: Piece) => p.id === you && sd
-    ? { name: asking ? `${p.name}, you` : p.name, sub: answer ? didWord(sd).toUpperCase() : (p.agent ?? "").toUpperCase(), you: true }
-    : { name: p.name, sub: (p.agent ?? "").toUpperCase(), you: false }, [you, sd, asking, answer]);
+    ? { name: asking ? `${p.name}, you` : p.name, sub: answer ? cap(didWord(sd)) : agentName(p.agent), you: true }
+    : { name: p.name, sub: agentName(p.agent), you: false }, [you, sd, asking, answer]);
   const tagged = useMemo(() => {
-    const list = answer ? attackers.filter((p) => inMid.has(p.id)) : attackers;
+    // on a phone the question is where they are, not who: only your own piece is named
+    const list = answer ? attackers.filter((p) => inMid.has(p.id)) : phone && sd && asking ? [] : attackers;
     const g = you ? pieces.find((p) => p.id === you) : undefined;
     return g ? [...list, g] : list;
-  }, [answer, attackers, inMid, you, pieces]);
+  }, [answer, asking, attackers, inMid, phone, pieces, sd, you]);
   const tags = useMemo(() => {
     if (!cam) return [];
     const pucks: Rect2[] = [...screen.values()].map(([x, y]) => inflate({ x0: x, y0: y, x1: x, y1: y }, puckR + 1));
@@ -405,7 +406,7 @@ export function TableScreen(props: Props) {
   }, [cam, answer, sd, screen, tags, plantBoxes, panels, map, size, puckR, midFontPx]);
 
   // ── callouts: quieter than names, and they step aside for anything that matters
-  const calloutFont = `500 ${phone ? 9 : 11}px "IBM Plex Mono"`;
+  const calloutFont = `400 ${phone ? 10 : 13}px "IBM Plex Sans Condensed"`;
   const callouts = useMemo(() => {
     if (!cam) return [];
     const taken: Rect2[] = [
@@ -421,9 +422,9 @@ export function TableScreen(props: Props) {
     const out: { text: string; x: number; y: number }[] = [];
     for (const c of map.callouts) {
       if (c.super.endsWith("Side")) continue;
-      const text = (c.super === "Mid" ? c.region : `${c.super} ${c.region}`).toUpperCase();
+      const text = c.super === "Mid" ? c.region : `${c.super} ${c.region}`;
       const [x, y] = project(cam, c.at[0], c.at[1]);
-      const w = textW(text, calloutFont) * 1.12 + 6;
+      const w = textW(text, calloutFont) * 1.03 + 6;
       const b = { x0: x - w / 2, y0: y - 9, x1: x + w / 2, y1: y + 9 };
       if (b.x0 < 0 || b.x1 > size.w || b.y0 < 0 || b.y1 > size.h) continue;
       if (taken.some((q) => overlaps(b, q))) continue;
@@ -554,9 +555,9 @@ export function TableScreen(props: Props) {
       )}
       {afterCall && !sd && (
         <div className="tb-land">
-          <p className="tb-eyebrow">You called <b>{call}</b></p>
+          <p className="tb-eyebrow tb-called">{answered && read && <i className={read.right ? "on" : ""} aria-hidden="true" />}You called <b>{call}</b></p>
           {answered && read
-            ? <p className={`tb-verdict ${read.right ? "is-right" : "is-wrong"}`}>{read.headline}</p>
+            ? <Verdict read={read} planted={drill.plant.site} />
             : <p className="tb-verdict is-pending">The round plays on</p>}
           <p className="tb-note">
             {phase === "rewind"
@@ -577,8 +578,7 @@ export function TableScreen(props: Props) {
           <div className="tb-land-foot">
             <span className="tb-note">
               {landDone
-                ? <><span className="num">{read.of}</span> rounds from <span className="num">{read.matches}</span> earlier matches,{" "}
-                  {(drill as Drill).selection.own === 0 ? <>none of them {possessive(team)}</> : <><span className="num">{(drill as Drill).selection.own}</span> of them {possessive(team)}</>}</>
+                ? <>From <span className="num">{read.matches}</span> earlier matches</> /* whose they were is on the next panel */
                 : current ? <>{shortTeam(current.attack)} v {shortTeam(current.opponent)}, {day(current.date)}, round <span className="num">{current.round}</span></> : null}
             </span>
             {landDone && (

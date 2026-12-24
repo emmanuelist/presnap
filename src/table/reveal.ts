@@ -60,7 +60,9 @@ export function readOf(call: Site, planted: Site, similar: { site: Site; series:
   const said = `${agree} of the ${of} similar rounds went ${majority}`;
   const judgement = right
     ? majority === planted ? `The footage agreed: ${said}.` : "You beat the footage."
-    : majority === call ? `${call} was a fair read: ${said}.` : `The footage said ${planted}: ${said}.`;
+    : majority === call ? `${call} was a fair read: ${said}.`
+    : majority === planted ? `The footage said ${planted}: ${said}.`
+    : `The footage missed it too: ${said}.`; // three sites: you, they and the footage all differ
   return {
     right,
     headline: `${right ? "Good read. " : ""}They planted ${planted}.`,

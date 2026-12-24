@@ -179,20 +179,42 @@ export function QuietPage({ sessions, getMap }: Props) {
         </aside>
 
         <section ref={stripRef} className="tb-panel qs-why" aria-label="Who has mid">
-          <p>One tick, one round. <b>Who has mid?</b> <span className="is-hit">Orange: planted {site} anyway</span></p>
-          {!hasMid && <p className="qs-nomid">This map has no mid.</p>}
-          <ol style={{ "--cols": Math.max(1, ...groups.map((g) => g.rows.length)) } as React.CSSProperties}>
-            {groups.map((g) => (
-              <li key={g.label} style={{ flex: `${Math.max(18, g.rows.length)} 1 0` }}>
-                <span className="qs-ticks" aria-hidden="true">{[...g.rows].sort((a, b) => Number(b.site === site) - Number(a.site === site)).map((r, i) => <i key={i} className={r.site === site ? "is-hit" : ""} />)}</span>
-                <span className="qs-group">{g.label}<small className="num">{g.rows.filter((r) => r.site === site).length} of {g.rows.length}</small></span>
-              </li>
-            ))}
-          </ol>
+          <p>One tick, one round. <b>{hasMid ? "Who has mid?" : "This map has no mid."}</b> <span className="is-hit">Orange: planted {site} anyway</span></p>
+          <MidTicks groups={groups} site={site} phone={phone} />
         </section>
       </div>
       <p className="sr-only" aria-live="polite">{cell ? `${mapTitle(m)} ${site} at ${clk}: planted anyway in ${hits.length} of ${quietRows.length} quiet rounds.` : ""}</p>
     </div>
+  );
+}
+
+/** Pixels between two groups, and the least room a tick and its gap may take. */
+const GROUP_GAP = 26, TICK_MIN = 4;
+
+/**
+ * One tick per quiet round. Every tick is the same width in every group, so a longer row
+ * is always more rounds; when a map has too many for one row (Lotus B: 504), all groups
+ * wrap to the same number of rows.
+ */
+function MidTicks({ groups, site, phone }: { groups: { label: string; rows: QuietRow[] }[]; site: string; phone: boolean }) {
+  const [ref, s] = useSize<HTMLOListElement>();
+  const n = groups.map((g) => g.rows.length);
+  const room = Math.max(1, phone ? s.w : s.w - GROUP_GAP * (groups.length - 1));
+  const across = Math.max(1, phone ? Math.max(...n) : n.reduce((a, b) => a + b, 0));
+  const rows = Math.max(1, Math.ceil((across * TICK_MIN) / room));
+  // each group may end on a part-filled column, so leave one column a group
+  const step = Math.min(12, room / (Math.ceil(across / rows) + (rows > 1 ? groups.length : 0)));
+  const gap = step > 5.5 ? 2 : 1;
+  const style = { gridTemplateRows: `repeat(${rows}, ${rows === 1 ? (phone ? 14 : 26) : rows > 4 ? 6 : 9}px)`, gridAutoColumns: `${step - gap}px`, gap: `${rows > 4 ? 1 : 2}px ${gap}px` };
+  return (
+    <ol ref={ref}>
+      {s.w > 0 && groups.map((g) => (
+        <li key={g.label}>
+          <span className="qs-ticks" style={style} aria-hidden="true">{[...g.rows].sort((a, b) => Number(b.site === site) - Number(a.site === site)).map((r, i) => <i key={i} className={r.site === site ? "is-hit" : ""} />)}</span>
+          <span className="qs-group">{g.label}<small className="num">{g.rows.filter((r) => r.site === site).length} of {g.rows.length}</small></span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

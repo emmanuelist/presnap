@@ -76,6 +76,10 @@ describe("readOf: judge the read, not only the result", () => {
     expect(r.headline).toBe("Good read. They planted A.");
     expect(r.judgement).toBe("You beat the footage.");
   });
+  it("three sites, all different: the footage missed it too, and its own site is named", () => {
+    const looks3 = [..."CCCACCC"].map((site, i) => ({ site, series: `s${i}` })) as { site: "A" | "B" | "C"; series: string }[];
+    expect(readOf("A", "B", looks3).judgement).toBe("The footage missed it too: 6 of the 7 similar rounds went C.");
+  });
   it("counts the matches the similar rounds come from", () => {
     expect(readOf("B", "B", looks("BBBBBBB")).matches).toBe(4);
   });

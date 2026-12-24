@@ -54,7 +54,7 @@ export const mapPoint = (r: EndRound) => r.score.attack >= 12 && r.score.attack 
 export function headline(rs: EndRound[], siteCount: number): string {
   const h = hits(rs);
   if (h.length === 1) return `${h[0].site} was quiet. They planted ${h[0].site}.`;
-  if (h.length > 1) return `They hit the quiet side ${h.length} times.`;
+  if (h.length > 1) return `They hit the quiet side ${h.length === 2 ? "twice" : `${word(h.length)} times`}.`;
   const quiet = rs.filter((r) => r.quiet.length > 0).length;
   // "every time" needs more than one round to mean anything
   if (rs.length > 1 && quiet === rs.length) return siteCount > 2 ? "The quiet sites stayed quiet." : "One side was quiet. Every time.";

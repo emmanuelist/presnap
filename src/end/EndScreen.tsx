@@ -9,7 +9,7 @@ import { overlaps, type Rect2 } from "../table/layout";
 import { LitFloor } from "../table/LitFloor";
 import { floorBox, textW, useSize } from "../table/measure";
 import { renderSlab } from "../table/slab";
-import { slideApart, stackChips, type ChipIn } from "../table/stacks";
+import { slideApart, stackMany, type ChipIn } from "../table/stacks";
 import { zoneLabelSpot } from "../table/zoneLabel";
 import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type QuietRow } from "../quiet/data";
 import { aside, comparison, countSite, headline, heroIndex, mapPoint, type Cell, type EndRound } from "./story";
@@ -221,7 +221,7 @@ function EndTable({ map, slab, d, er, order, hero, chips, count }: {
   const [ref, s] = useSize<HTMLDivElement>();
   const phone = s.w < 480;
   const fbox = useMemo(() => pad(floorBox(map), 0.004), [map]);
-  const world = useMemo(() => stackChips(chips), [chips]);
+  const world = useMemo(() => stackMany(chips), [chips]);
   const most = Math.max(1, ...world.map((q) => q.chips.length));
   const th = hero ? Math.max(1.6, Math.min(4.7, (s.h * 0.24) / most)) : 3;
   const head = hero ? most * th * 0.72 + (phone ? 40 : 52) : 0; // room for the tallest stack and its label
@@ -239,7 +239,7 @@ function EndTable({ map, slab, d, er, order, hero, chips, count }: {
     if (!cam) return [];
     const st = hero ? world : [{ key: "plant", at: d.plant.at, chips: [{ key: "plant", at: d.plant.at, real: true, order: 0 }] }];
     const placed = st.map((q) => { const [x, y] = project(cam, q.at[0], q.at[1]); return { key: q.key, x, y, chips: q.chips, site: (q.chips[0] as ChipIn & { site?: Site }).site ?? d.plant.site }; });
-    const xs = slideApart(placed.map((q) => ({ x: q.x, y: q.y, n: q.chips.length })), cr, th, c);
+    const xs = slideApart(placed.map((q) => ({ x: q.x, y: q.y, n: q.chips.length })), cr, th, c, 4, 3, 1);
     return placed.map((q, i) => ({ ...q, x: xs[i] }));
   }, [cam, hero, world, d, cr, th, c]);
 

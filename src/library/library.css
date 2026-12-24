@@ -9,7 +9,7 @@
 .lb nav { display: flex; gap: 26px; }
 .lb nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; min-height: 44px; font: 500 16px/1 var(--sans); color: var(--tb-soft); cursor: pointer; }
 .lb nav button[aria-pressed="true"] { color: var(--tb-text); border-color: var(--tb-key); }
-.lb nav small { font: 500 13px/1 var(--mono); color: var(--tb-mute); margin-left: 5px; }
+.lb nav small { font: 500 14px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--tb-mute); margin-left: 5px; }
 .lb button:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
 
 /* the table scrolls inside its own area when the window is short; the footer never covers it */
@@ -19,7 +19,7 @@
 .lb thead th:first-child { width: 132px; }
 .lb tbody tr { border-top: 1px solid rgb(255 255 255 / 0.07); }
 .lb tbody th { text-align: left; font: 500 15px/1 var(--sans); color: var(--tb-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
-.lb tbody th small { font: 400 12px/1 var(--mono); color: var(--tb-mute); margin-left: 8px; }
+.lb tbody th small { font: 400 14px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--tb-mute); margin-left: 8px; }
 .lb td { padding: 2px 0; }
 .lb td button { width: 100%; min-height: 26px; background: none; border: 0; border-radius: 2px; padding: 3px 8px; display: flex; flex-wrap: wrap; align-content: center; gap: 2px; cursor: pointer; }
 .lb td button:hover { background: rgb(255 255 255 / 0.05); }
@@ -56,7 +56,7 @@
 .lb.is-phone ul { list-style: none; margin: 0; padding: 0; }
 .lb.is-phone > ul > li { border-top: 1px solid rgb(255 255 255 / 0.08); }
 .lb-team, .lb-map { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 500 17px/1 var(--sans); color: var(--tb-text); }
-.lb-team small { font: 500 14px/1 var(--mono); color: var(--tb-mute); }
+.lb-team small { font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--tb-mute); }
 .lb-team:focus-visible, .lb-map:focus-visible { outline: 2px solid var(--tb-you); outline-offset: -2px; }
 .lb.is-phone ul ul { padding: 0 0 12px; }
 .lb-map { display: grid; grid-template-columns: 78px 1fr; min-height: 44px; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); font: 400 15px/1 var(--sans); color: var(--tb-soft); border: 1px solid transparent; border-radius: 3px; }

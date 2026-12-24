@@ -29,6 +29,15 @@ interface Score {
   favourite: number; ties: number;
 }
 
+/** What they did, in orange; your read, in blue when it was right. */
+export function Verdict({ read, planted }: { read: Read; planted: Site }) {
+  return <p className="tb-verdict">{read.right && <span className="is-you">Good read. </span>}They planted {planted}.</p>;
+}
+
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** "Yoru", "KAY/O": an agent's name as the game writes it. */
+export const agentName = (a?: string | null) => (!a ? "" : /^kay/i.test(a) ? "KAY/O" : cap(a));
+
 /** Thin ticks, one per round, grouped by site in map order. */
 /** Past this many rounds a tick each no longer fits a panel: the rows become bars to scale. */
 const TICKS_MAX = 60;
@@ -129,8 +138,8 @@ export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayO
 
   return (
     <div className="tb-result">
-      <p className="tb-eyebrow">You called <b>{call}</b></p>
-      <p className={`tb-verdict ${read.right ? "is-right" : "is-wrong"}`}>{read.headline}</p>
+      <p className="tb-eyebrow tb-called"><i className={read.right ? "on" : ""} aria-hidden="true" />You called <b>{call}</b></p>
+      <Verdict read={read} planted={drill.plant.site} />
       <p className="tb-judge">{read.judgement}</p>
 
       <section className="tb-clue is-lead" aria-label="The strongest clue">

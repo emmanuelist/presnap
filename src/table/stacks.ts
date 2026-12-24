@@ -30,7 +30,7 @@ export type Placed = { x: number; y: number; n: number };
  * its base. Two stacks clash when their columns overlap on screen and one of them is
  * at least `tall` chips high. Returns the new x of each stack.
  */
-export function slideApart(stacks: Placed[], r: number, th: number, c: number, gap = 4, tall = 3): number[] {
+export function slideApart(stacks: Placed[], r: number, th: number, c: number, gap = 4, tall = 3, limit = Infinity): number[] {
   const xs = stacks.map((s) => s.x);
   const top = (s: Placed) => s.y - s.n * th - r * c;
   const bottom = (s: Placed) => s.y + r * c;
@@ -50,5 +50,31 @@ export function slideApart(stacks: Placed[], r: number, th: number, c: number, g
       }
     if (!moved) break;
   }
-  return xs;
+  // never far from where the spike went down: at most `limit` chip widths
+  return xs.map((x, i) => Math.max(stacks[i].x - 2 * r * limit, Math.min(stacks[i].x + 2 * r * limit, x)));
+}
+
+
+/** Merge distances tried in turn, in map widths, when a table holds too many chips to stack closely. */
+const WIDER = [STACK_NEAR, 0.024, 0.03, 0.038, 0.048, 0.06, 0.075];
+
+/**
+ * Stacks for a table with many rounds: widen the merge distance until every site has at
+ * most `perSite` stacks, but stop before a stack grows past `tallest` chips. Stacks then
+ * stand where the spikes went down instead of sliding off the map to show each other.
+ */
+export function stackMany<T extends ChipIn & { site: string }>(chips: T[], perSite = 5, tallest = 90): ChipStack[] {
+  let out = stackChips(chips, WIDER[0]);
+  const most = (st: ChipStack[]) => {
+    const n = new Map<string, number>();
+    for (const s of st) { const q = (s.chips[0] as T).site; n.set(q, (n.get(q) ?? 0) + 1); }
+    return Math.max(0, ...n.values());
+  };
+  for (const near of WIDER.slice(1)) {
+    if (most(out) <= perSite) break;
+    const next = stackChips(chips, near);
+    if (Math.max(0, ...next.map((s) => s.chips.length)) > tallest) break;
+    out = next;
+  }
+  return out;
 }

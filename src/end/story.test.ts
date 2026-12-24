@@ -23,7 +23,7 @@ describe("two quiet sites: count the one with more defenders", () => {
 
 describe("the headline", () => {
   it("one hit", () => expect(headline([R(2, "B", ["B"]), R(3, "A", ["B"])], 2)).toBe("B was quiet. They planted B."));
-  it("two hits", () => expect(headline([R(2, "B", ["B"]), R(3, "A", ["A"]), R(4, "A", ["B"])], 2)).toBe("They hit the quiet side 2 times."));
+  it("two hits", () => expect(headline([R(2, "B", ["B"]), R(3, "A", ["A"]), R(4, "A", ["B"])], 2)).toBe("They hit the quiet side twice."));
   it("no hit, a quiet side every round, two sites", () => expect(headline([R(1, "B", ["A"]), R(2, "A", ["B"])], 2)).toBe("One side was quiet. Every time."));
   it("no hit, a quiet side every round, three sites", () => expect(headline([R(1, "B", ["A"]), R(2, "A", ["C"])], 3)).toBe("The quiet sites stayed quiet."));
   it("no hit, two rounds with a quiet side", () => expect(headline([R(1, "B", ["A"]), R(2, "A", ["B"]), R(3, "A", [])], 2)).toBe("The quiet side stayed quiet."));
