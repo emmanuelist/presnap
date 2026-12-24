@@ -1,5 +1,5 @@
 /* The library (internal/design/library*.png). Every tick is one real round. */
-.tb.lb { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 28px 44px 24px; row-gap: 16px; }
+.tb.lb { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 66px 44px 24px; row-gap: 16px; } /* the navigation sits in the top padding */
 .lb header { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .tb.lb h1 { font: 600 36px/1.05 var(--sans); letter-spacing: -0.015em; margin: 0; }
 .lb-legend { font: 400 15px/1.3 var(--sans); color: var(--tb-soft); margin: 9px 0 0; }
@@ -40,7 +40,8 @@
 .lb-go:disabled { opacity: 0.4; cursor: default; }
 
 @media (max-height: 800px) and (min-width: 761px) {
-  .tb.lb { padding: 20px 44px 16px; row-gap: 12px; }
+  .tb.lb { padding: 56px 44px 16px; row-gap: 12px; }
+  .lb .nv { top: 6px; }
   .tb.lb h1 { font-size: 30px; }
   .lb-legend { margin-top: 6px; font-size: 14px; }
   .lb td button { min-height: 22px; }

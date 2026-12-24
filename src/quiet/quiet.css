@@ -6,7 +6,7 @@
 .qs-name { flex: none; font: 600 13px/1 var(--sans); letter-spacing: 0.02em; color: var(--tb-mute); text-decoration: none; }
 .qs-name:hover { color: var(--tb-text); }
 .qs-name:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 3px; }
-.qs-when { font: 400 12px/1.3 var(--sans); color: var(--tb-soft); margin: 0; text-align: right; }
+.qs-when { font: 400 12px/1.3 var(--sans); color: var(--tb-soft); margin: 0; }
 .qs h1 { font: 600 32px/1.06 var(--sans); letter-spacing: -0.01em; color: var(--tb-text); margin: 12px 0 0; }
 .qs-sub { font: 400 15px/1.4 var(--sans); color: var(--tb-soft); margin: 10px 0 0; }
 

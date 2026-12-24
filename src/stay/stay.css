@@ -93,7 +93,7 @@
 
 /* phone: the groups stack; two bars replace the chart */
 .tb.en.st-end.st-end.is-phone { position: static; display: flex; flex-direction: column; gap: 20px; padding: 22px 16px 26px; min-height: 100dvh; box-sizing: border-box; overflow: visible; }
-.st-end.is-phone .en-name-mark { position: static; margin-bottom: -10px; }
+.st-end.is-phone .nv { margin: 0 -16px -4px; }
 .st-end.is-phone .en-head { display: grid; gap: 16px; }
 .st-end.is-phone h1 { font-size: 30px; }
 .st-tally { border-collapse: collapse; width: 100%; }

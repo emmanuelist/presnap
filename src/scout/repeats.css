@@ -1,0 +1,67 @@
+/* ?repeats: Players repeat. Plans don't. */
+.tb.rp { position: static; min-height: 100dvh; overflow: visible; }
+.rp-main { display: grid; grid-template-columns: minmax(0, 972px) minmax(260px, 320px); column-gap: 64px; padding: 26px 44px 56px; max-width: 1440px; }
+.rp-back, .rp-lede, .rp-main > h1 { grid-column: 1 / -1; }
+.rp-back { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 32px; font: 500 15px/1 var(--sans); color: var(--tb-soft); text-decoration: none; }
+.rp-back::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
+.rp-back:hover { color: var(--tb-text); }
+.tb.rp h1 { margin-top: 10px; font: 600 38px/1.1 var(--sans); letter-spacing: -0.015em; }
+.rp-lede { margin-top: 10px; font: 400 17px/1.45 var(--sans); color: var(--tb-soft); max-width: 70ch; }
+.rp a:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 3px; border-radius: 2px; }
+
+.rp-chart { --lab: 218px; --val: 170px; margin-top: 28px; }
+.rp-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 26px; font: 400 14px/1 var(--sans); color: var(--tb-soft); }
+.rp-key li { display: inline-flex; align-items: center; gap: 10px; }
+.rp .rp-key .dot, .rp .rp-key .tick { position: static; transform: none; flex: none; }
+.rp .dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
+.rp .dot.is-before { background: var(--tb-key); }
+.rp .dot.is-next { background: var(--tb-attack); }
+.rp .tick { position: absolute; top: 50%; width: 2px; height: 18px; background: rgb(236 235 230 / 0.62); transform: translate(-50%, -50%); }
+.rp .span { position: absolute; top: 50%; height: 1.5px; background: rgb(236 235 230 / 0.45); transform: translateY(-50%); }
+.rp-axis, .rp-chart section li { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr) var(--val); column-gap: 22px; }
+.rp-axis { margin-top: 20px; }
+.rp-axis div { position: relative; height: 14px; margin-inline: 0 2px; }
+.rp-axis em { position: absolute; transform: translateX(-50%); font: 400 12px/1 var(--sans); font-style: normal; color: var(--tb-mute); font-variant-numeric: tabular-nums; }
+.rp-chart section { padding: 14px 0 10px; }
+.rp-chart section + section { border-top: 1px solid var(--tb-hair); margin-top: 2px; }
+.rp-chart h2 { font: 600 17px/1.2 var(--sans); color: var(--tb-text); margin-bottom: 6px; }
+.rp-chart h2 small { margin-left: 10px; font: 400 14px/1 var(--sans); color: var(--tb-mute); }
+.rp-chart ul:not(.rp-key) { list-style: none; margin: 0; padding: 0; }
+.rp-chart section li { align-items: center; min-height: 36px; }
+.rp-label { font: 400 15px/1.2 var(--sans); color: var(--tb-text); }
+.rp-plot { position: relative; align-self: stretch; }
+.rp-plot b { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(255 255 255 / 0.06); }
+.rp-val { font: 400 14px/1 var(--sans); color: var(--tb-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-val b { display: inline-block; min-width: 46px; margin-right: 8px; font: 600 19px/1 var(--sans); color: var(--tb-text); }
+
+.rp-notes { grid-column: 2; grid-row: 4; margin-top: 30px; font: 400 15px/1.5 var(--sans); color: var(--tb-soft); }
+.rp-notes h2 { font: 600 17px/1.2 var(--sans); color: var(--tb-text); margin: 26px 0 8px; }
+.rp-notes h2:first-child { margin-top: 0; }
+.rp-notes p + p { margin-top: 10px; }
+.rp-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.rp-links a { color: var(--tb-text); text-underline-offset: 4px; }
+.rp-chart { grid-column: 1; grid-row: 4; }
+
+@media (max-width: 1180px) {
+  .rp-main { grid-template-columns: minmax(0, 1fr); padding: 26px 28px 48px; }
+  .rp-notes { grid-column: 1; grid-row: 5; columns: 2; column-gap: 40px; }
+  .rp-notes h2 { break-after: avoid; }
+}
+@media (max-width: 760px) {
+  .rp-main { padding: 14px 16px 40px; }
+  .tb.rp h1 { font-size: 27px; margin-top: 6px; }
+  .rp-lede { font-size: 15px; }
+  .rp-notes { columns: 1; }
+  .rp-chart { margin-top: 20px; }
+  .rp-key { flex-direction: column; gap: 8px 22px; flex-flow: row wrap; }
+  .rp-axis, .rp-chart section li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .rp-axis span { display: none; }
+  .rp-axis div { grid-column: 1 / -1; margin-inline: 4px; }
+  .rp-axis em:first-child { transform: none; } .rp-axis em:last-child { transform: translateX(-100%); }
+  .rp-chart h2 small { display: block; margin: 4px 0 0; }
+  .rp-chart section li { row-gap: 2px; padding: 6px 0; }
+  .rp-label { grid-column: 1; grid-row: 1; }
+  .rp-val { grid-column: 2; grid-row: 1; }
+  .rp-plot { grid-column: 1 / -1; grid-row: 2; height: 26px; margin-inline: 4px; }
+  .rp-val b { min-width: 0; font-size: 17px; }
+}

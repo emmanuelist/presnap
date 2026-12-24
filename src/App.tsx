@@ -10,6 +10,7 @@ import { QuietPage } from "./quiet/QuietPage";
 import { StayEnd } from "./stay/StayEnd";
 import { Library } from "./library/Library";
 import { ScoutPage } from "./scout/ScoutPage";
+import { RepeatsPage, type Repeats } from "./scout/Repeats";
 import { loadIndex as loadScoutIndex, type ScoutIndex } from "./scout/data";
 import { addMine } from "./stay/mine";
 import { markPlayed } from "./name";
@@ -42,6 +43,7 @@ export function App() {
   // ?library: every drill by opponent and map
   if (q.has("library")) return <LibraryRoute />;
   if (q.has("scout")) return <ScoutRoute />;
+  if (q.has("repeats")) return <RepeatsRoute />;
   return q.has("quiet") ? <QuietRoute /> : <Drills />;
 }
 
@@ -57,6 +59,15 @@ function ScoutRoute() {
   if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!ix) return <Shell><p className="state">Loading the opponents…</p></Shell>;
   return <ScoutPage index={ix} getMap={getMap} repeats={repeats} />;
+}
+
+function RepeatsRoute() {
+  const [data, setData] = useState<[ScoutIndex, Repeats] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => { Promise.all([loadScoutIndex(), get<Repeats>("/derived/repeats.json")]).then(setData).catch(() => setError(true)); }, []);
+  if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
+  if (!data) return <Shell><p className="state">Loading…</p></Shell>;
+  return <RepeatsPage index={data[0]} repeats={data[1]} />;
 }
 
 function LibraryRoute() {

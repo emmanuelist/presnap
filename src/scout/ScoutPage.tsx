@@ -17,15 +17,12 @@ import {
   bySide, fiveMarks, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
   tenths, topLine, WALLS, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
 } from "./data";
+import { lastScout, Nav, rememberScout } from "../nav";
 import "../table/table.css";
 import "./scout.css";
 
 const TILT = 44;
 const PHONE = 760;
-const LAST = "presnap:scout:last";
-
-/** The Opponents link opens the last page looked at. */
-export const lastScout = () => { try { return localStorage.getItem(LAST); } catch { return null; } };
 
 type Props = { index: ScoutIndex; getMap: (name: string) => Promise<MapData>; repeats: Record<string, { nextMatch: [number, number] }> | null };
 
@@ -52,7 +49,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   // every state has an address; the Opponents link comes back to the last page
   useEffect(() => {
     window.history.replaceState(null, "", writeAddress(addr));
-    try { localStorage.setItem(LAST, key); } catch { /* storage blocked */ }
+    rememberScout(key);
   }, [addr, key]);
 
   const set = (a: Partial<Address>) => setAddr((o) => ({ ...o, ...a }));
@@ -104,6 +101,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
 
   return (
     <div className={`tb sc${phone ? " is-phone" : ""}${shown ? " is-shown" : ""}`} data-ready={map ? "1" : "0"}>
+      <Nav here="opponents" />
       <div className="sc-map" ref={ref} aria-hidden="true">
         {map && size.w > 0 && (
           <Table map={map} page={page} half={half} rows={rows} pick={pick} op={opOn} win={addr.win} shown={shown} phone={phone}

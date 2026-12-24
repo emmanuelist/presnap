@@ -1,0 +1,14 @@
+/* one navigation, top right, on every page but a playing round */
+.nv { position: absolute; top: 14px; right: 18px; z-index: 5; display: flex; align-items: center; gap: 2px; }
+.nv a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; font: 500 16px/1 var(--sans); color: var(--tb-mute, #8d8e93); text-decoration: none; border-bottom: 2px solid transparent; }
+.nv a:hover { color: var(--tb-text, #ecebe6); }
+.nv a[aria-current="page"] { color: var(--tb-text, #ecebe6); border-bottom-color: var(--tb-text, #ecebe6); }
+.nv a.nv-name { font-weight: 600; color: var(--tb-text, #ecebe6); margin-right: 14px; }
+.nv a:focus-visible { outline: 2px solid var(--tb-you, #4c9bff); outline-offset: -2px; border-radius: 2px; }
+/* phone: a row at the top, without the name */
+@media (max-width: 760px) {
+  .nv { position: relative; top: auto; right: auto; justify-content: space-between; gap: 0; padding: 4px 4px 0; border-bottom: 1px solid var(--tb-hair, #26282c); }
+  .nv a { min-height: 44px; padding: 0 clamp(6px, 2.6vw, 12px); font-size: 15px; margin-bottom: -1px; }
+  .nv a.nv-name { display: none; }
+  .lb.is-phone .nv { margin: -22px -16px 16px; }
+}

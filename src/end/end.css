@@ -2,12 +2,10 @@
    the top; at 1280×720 it gets shorter, never the large table. */
 .tb.en {
   display: grid; grid-template-rows: auto clamp(120px, 23dvh, 208px) minmax(0, 1fr);
-  row-gap: 18px; padding: 32px 44px 34px;
+  row-gap: 18px; padding: 64px 44px 34px; /* the navigation sits in the top padding */
 }
 .tb.en:not(:has(.en-strip)) { grid-template-rows: auto minmax(0, 1fr); }
 
-/* the name, quietly, in the top padding */
-.en-name-mark { position: absolute; top: 12px; left: 44px; font: 600 13px/1 var(--sans); letter-spacing: 0.02em; color: var(--tb-mute); }
 .en-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; }
 .en-head h1 { font: 600 40px/1.1 var(--sans); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
 .en-scores { display: flex; gap: 44px; padding-top: 4px; }
@@ -79,8 +77,8 @@
 }
 
 @media (max-height: 800px) and (min-width: 761px) {
-  .en-name-mark { top: 7px; }
-  .tb.en { padding: 24px 44px 26px; row-gap: 12px; grid-template-rows: auto clamp(110px, 21dvh, 190px) minmax(0, 1fr); }
+  .nv { top: 6px; }
+  .tb.en { padding: 54px 44px 26px; row-gap: 12px; grid-template-rows: auto clamp(110px, 21dvh, 190px) minmax(0, 1fr); }
   .en-head h1 { font-size: 34px; }
   .en-main h2 { font-size: 26px; }
   .en-main aside { gap: 10px; }
@@ -90,8 +88,8 @@
 
 /* phone: the large table first, the words, the buttons, then the other rounds two by two */
 @media (max-width: 760px) {
-  .tb.en { position: static; min-height: 100dvh; overflow: visible; display: flex; flex-direction: column; gap: 18px; padding: 20px 16px 24px; }
-  .en-name-mark { position: static; margin-bottom: -8px; }
+  .tb.en { position: static; min-height: 100dvh; overflow: visible; display: flex; flex-direction: column; gap: 18px; padding: 0 16px 24px; }
+  .en .nv { margin: 0 -16px -4px; }
   .en-head { display: grid; gap: 14px; }
   .en-head h1 { font-size: 28px; }
   .en-scores { gap: 24px; }

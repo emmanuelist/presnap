@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Nav } from "../nav";
 import { loadRecords, type SessionInfo } from "../session";
 import type { MapData, Site } from "../types";
 import { fit, pad, project, tiltStyle, type Cam } from "../table/camera";
@@ -58,7 +59,7 @@ export function QuietPage({ sessions, getMap }: Props) {
     setSel([m, s]);
     window.history.replaceState(null, "", `?quiet=${m}-${s}`);
   };
-  // the Presnap name and Esc lead back
+  // Esc leads back
   const back = () => {
     if (document.referrer.startsWith(window.location.origin) && window.history.length > 1) window.history.back();
     else window.location.href = "/";
@@ -117,6 +118,7 @@ export function QuietPage({ sessions, getMap }: Props) {
 
   return (
     <div className="tb qs" data-ready={cam && rows ? "1" : "0"}>
+      <Nav here="quiet" />
       <div className="qs-stage">
         <div className="qs-map" ref={ref} aria-hidden={!cam}>
           {cam && map && (
@@ -138,7 +140,6 @@ export function QuietPage({ sessions, getMap }: Props) {
 
         <aside ref={panelRef} className="tb-panel qs-left" aria-label="Quiet sites, every map">
           <div className="qs-top">
-            <a className="qs-name" href="/" onClick={(e) => { e.preventDefault(); back(); }}>Presnap</a>
             <p className="qs-when">{quiet.caption}</p>
           </div>
           <h1>It's quiet. <br />Can you leave?</h1>

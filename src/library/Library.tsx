@@ -2,6 +2,7 @@
 // Pick a cell and rehearse it. Arrow keys move between cells, Enter rehearses.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Nav } from "../nav";
 import { isStayRecord, loadRecords, type AnyRecord, type IndexEntry, type SessionInfo } from "../session";
 import { mapTitle } from "../quiet/data";
 import { buildLibrary, cellKey, cellWords, findCell, firstCell, rehearseTarget, step, type Library as Lib, type Tab } from "./data";
@@ -127,6 +128,7 @@ export function Library({ entries, sessions }: Props) {
 
   return (
     <div className={`tb lb${tab === "stay" ? " is-stay" : ""}`} data-ready="1">
+      <Nav here="library" />
       <header>
         <div>
           <h1>{title}</h1>
@@ -175,6 +177,7 @@ function PhoneLibrary({ lib, title, nav, legend, foot, sel, pick, tick }: {
   useEffect(() => { if (sel) setOpen(sel.r); }, [sel?.r]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`tb lb is-phone${lib.tab === "stay" ? " is-stay" : ""}`} data-ready="1">
+      <Nav here="library" />
       <h1>{title}</h1>
       {nav}
       {legend}

@@ -182,13 +182,6 @@
 .tb-start-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 .tb-start-how { font: 400 14px/1.45 var(--sans); color: var(--tb-soft); margin: 0; text-wrap: pretty; }
 .tb-start-how .num { color: var(--tb-text); }
-/* the name, quietly: top right before the tape rolls, above the clock on a phone */
-.tb-name { position: absolute; top: 18px; right: 22px; z-index: 2; font: 600 13px/1 var(--sans); letter-spacing: 0.02em; color: var(--tb-mute); }
-.is-phone .tb-name { position: static; display: block; margin: 12px 12px 0; }
-/* once a match is played the name leads to the library */
-.tb-name.is-link, .en-name-mark.is-link { text-decoration: none; }
-.tb-name.is-link:hover, .en-name-mark.is-link:hover { color: var(--tb-text); }
-.tb-name.is-link:focus-visible, .en-name-mark.is-link:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 3px; }
 
 /* thin ticks, one per real round, grouped by site in map order */
 .tb-split { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }

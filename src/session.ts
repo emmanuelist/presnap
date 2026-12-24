@@ -66,7 +66,9 @@ export function pickStart(sessions: SessionInfo[], search: string, played: (id: 
   const drill = q.get("drill");
   const byDrill = drill ? sessions.find((s) => s.drills.includes(drill)) : undefined;
   if (byDrill) return { session: byDrill, index: byDrill.drills.indexOf(drill!) };
-  const session = sessions.find((s) => s.id === q.get("session")) ?? sessions[0];
+  // ?rehearse: the next match to play, the first not yet played to its end
+  const next = q.has("rehearse") ? sessions.find((s) => played(s.id) < s.drills.length) : undefined;
+  const session = next ?? sessions.find((s) => s.id === q.get("session")) ?? sessions[0];
   // a reload carries on from the first round not yet played
   return { session, index: Math.min(played(session.id), session.drills.length - 1) };
 }

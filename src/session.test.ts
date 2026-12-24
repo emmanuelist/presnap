@@ -20,6 +20,12 @@ describe("pickStart", () => {
     expect(pickStart(sessions, "", () => 3).index).toBe(3);
     expect(pickStart(sessions, "", () => 9).index).toBe(5);
   });
+  it("?rehearse opens the next match to play, where it was left", () => {
+    const played = (id: string) => (id === sessions[0].id ? 6 : 1);
+    expect(pickStart(sessions, "?rehearse", played)).toMatchObject({ session: { id: sessions[1].id }, index: 1 });
+    expect(pickStart(sessions, "?rehearse", () => 0).session.id).toBe(sessions[0].id);
+    expect(pickStart(sessions, "?rehearse", () => 99).session.id).toBe(sessions[0].id);
+  });
 });
 
 describe("records", () => {
