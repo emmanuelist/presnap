@@ -37,7 +37,12 @@
   letter-spacing: -0.02em;
 }
 .tb-overlay { position: absolute; inset: 0; overflow: visible; }
-.tb-dim { fill: rgb(6 7 9 / 0.5); transition: opacity 500ms ease-out; }
+/* the dimming lives on the floor plane, cut to the slab, so the black around it never rings */
+.tb-floor-dim { position: absolute; transition: opacity 500ms ease-out; }
+.tb-site { transition: color 300ms, opacity 300ms, scale 300ms; }
+.tb-site.is-hit { color: var(--tb-attack); scale: 1.2; }
+.tb-site.is-out { opacity: 0.35; }
+.tb-defenders, .tb-trails, .tb-leaders, .tb-tags { transition: opacity 300ms; }
 
 .tb-callouts text {
   font: 500 11px var(--mono);
@@ -56,11 +61,13 @@
 .tb-tag-name { font: 600 15px var(--sans); fill: var(--tb-text); }
 .tb-tag-agent { font: 500 10px var(--mono); letter-spacing: 0.08em; fill: var(--tb-mute); }
 
-/* look-alikes: hollow pieces (not the real ones), and a diamond where the spike went down */
-.tb-ghosts circle { fill: rgb(255 106 61 / 0.16); stroke: var(--tb-attack); stroke-width: 2; }
-.tb-ghosts .is-current circle { fill: rgb(255 106 61 / 0.38); stroke: #ffd2c2; stroke-width: 2.5; }
+/* similar rounds: ivory, never orange (orange is the real five). The round landing now is
+   bright; earlier ones fade to small dots. A large diamond where each spike went down. */
+.tb-ghosts circle { fill: rgb(236 235 230 / 0.42); stroke: none; }
+.tb-ghosts .is-current circle { fill: #f4f3ef; stroke: #0a0b0d; stroke-width: 2; }
 .tb-plant rect { fill: var(--tb-key); stroke: #0a0b0d; stroke-width: 2; }
-.tb-plant text { font: 600 14px var(--mono); fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 3px; paint-order: stroke; dominant-baseline: central; }
+.tb-plant text { font: 700 24px var(--sans); font-variant-numeric: tabular-nums; fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 4px; paint-order: stroke; dominant-baseline: central; }
+.is-phone .tb-plant text { font-size: 17px; }
 .tb-plant.is-new rect { stroke: var(--tb-attack); stroke-width: 2.5; }
 .tb-plant.is-real rect { fill: var(--tb-attack); stroke: var(--tb-key); stroke-width: 2.5; }
 
@@ -84,7 +91,7 @@
 .tb-meta b { color: var(--tb-text); font-weight: 500; }
 
 /* the call box: one fixed size, so the camera's room never changes between steps */
-.tb-callbox { right: 24px; bottom: 24px; width: 392px; height: 206px; padding: 16px 16px 22px; display: grid; align-content: start; gap: 16px; }
+.tb-callbox { right: 20px; bottom: 20px; width: 372px; height: 178px; padding: 14px 16px 16px; display: grid; align-content: start; gap: 14px; }
 .tb-ask { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .tb h1 { font: 600 22px/1.15 var(--sans); letter-spacing: -0.005em; }
 .tb h1 b { font-weight: 700; }
@@ -108,7 +115,7 @@
 .tb-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .tb-key {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 92px; border: 0; border-radius: 6px;
+  min-height: 84px; border: 0; border-radius: 6px;
   background: linear-gradient(#f4f3ef, var(--tb-key));
   color: #121316; cursor: pointer;
   box-shadow: 0 8px 0 var(--tb-key-edge), 0 14px 22px rgb(0 0 0 / 0.55), inset 0 1px 0 #fff;
@@ -135,10 +142,18 @@
 .tb-land-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
 .tb-tally { font: 500 13px var(--mono); color: var(--tb-soft); }
 .tb-land-actions { display: flex; gap: 8px; margin-left: auto; }
-.tb-note { font: 400 12px var(--mono); color: var(--tb-soft); }
+.tb-note { font: 400 12px/1.4 var(--mono); color: var(--tb-soft); }
+.tb-note .num { font-family: inherit; }
+
+/* the verdict: said on the table and in one line here */
+.tb-verdict { font: 600 26px/1.1 var(--sans); white-space: nowrap; letter-spacing: -0.01em; }
+.tb-verdict.is-right { color: #8bd49a; }  /* 10:1 on the panel */
+.tb-verdict.is-wrong { color: #f0c24f; }  /* 11:1 */
+.tb-verdict.is-pending { color: var(--tb-soft); font-size: 22px; }
+.is-phone .tb-verdict { font-size: 24px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tb-key, .tb-dim { transition: none; }
+  .tb-key, .tb-floor-dim, .tb-site, .tb-defenders, .tb-trails, .tb-leaders, .tb-tags { transition: none; }
 }
 
 /* phone: clock, then the flat map at its natural height, then the call; details below */

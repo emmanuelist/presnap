@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockAt, deathTime, positionAt, sitesOf, total, trailUntil } from "./tape";
+import { clockAt, deathTime, formatClock, positionAt, sitesOf, total, trailUntil } from "./tape";
 
 const track: [number, number, number][] = [
   [0, 0, 0],
@@ -58,5 +58,12 @@ describe("counts", () => {
   it("totals and orders sites", () => {
     expect(total({ B: 29, A: 14 })).toBe(43);
     expect(sitesOf({ B: 29, A: 14 })).toEqual(["A", "B"]);
+  });
+});
+
+describe("formatClock rounding", () => {
+  it("reads a stop at 19.98 s the same as the running clock does (1:20, not 1:21)", () => {
+    expect(formatClock(100 - 19.98)).toBe("1:20");
+    expect(formatClock(clockAt(19.98, 100, null).seconds)).toBe("1:20");
   });
 });

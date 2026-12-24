@@ -52,9 +52,10 @@ export function clockAt(t: number, roundClock: number, plant: { t: number } | nu
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** 75 -> "1:15", the way the in-game clock reads. */
+/** 75 -> "1:15", the way the in-game clock reads. Rounds to a tenth first, as the
+ *  running clock does, so the stop reads the same in the panel and in the text. */
 export function formatClock(seconds: number): string {
-  const s = Math.ceil(seconds - 1e-6);
+  const s = Math.ceil(round1(seconds) - 1e-6);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 

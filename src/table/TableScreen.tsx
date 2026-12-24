@@ -3,14 +3,16 @@ import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import type { Drill, MapData, Site, XY } from "../types";
 import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
 import { declutter, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
+import { landingAt, readOf, skips } from "./reveal";
 import { floorMask, renderSlab } from "./slab";
 import "./table.css";
 
-// The tactics table: one stage for the playing tape, the freeze, the
-// look-alike reveal and the round playing out. On desktop the camera looks
-// straight down while the tape plays, then tilts to the table at the freeze.
+// The tactics table: one stage for the playing tape, the freeze, the round
+// playing on, the verdict, the rewind and the similar rounds landing. On
+// desktop the camera looks straight down while the tape plays, then tilts to
+// the table at the freeze.
 
-export type TablePhase = "rolling" | "call" | "landing" | "reveal";
+export type TablePhase = "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing";
 
 interface Props {
   drill: Drill;
@@ -26,7 +28,7 @@ interface Props {
   onRewatch: () => void;
   onTogglePlay: () => void;
   onSpeed: (s: number) => void;
-  onWatchRound: () => void;
+  onDone: () => void;
 }
 
 const TRAIL_SECONDS = 5;
@@ -35,6 +37,7 @@ const CAMERA_MS = 800; // playing view -> table, under a second
 const TILT = 24;
 const LAND_TOTAL_MS = 4200; // every similar round lands inside this (brief: under 5 s)
 const PHONE_MAX = 700;
+const HIT_SCALE = 1.2; // the planted site's letter grows by this at the verdict (table.css .tb-site.is-hit)
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
@@ -215,18 +218,21 @@ export function TableScreen(props: Props) {
     // clear of every player at the freeze, and of every plant marker the reveal will land
     // (a marker carries a count label to its right, so it gets a wider berth)
     const plantR = (phone ? 34 : 40) / K;
+    // ...and of every living player at the verdict, when the planted site's letter lights up
+    const alive = (p: { id: string }, at: number) => (deathTime(drill.kills, p.id) ?? Infinity) > at;
     const avoid: ([number, number] | [number, number, number])[] = [
-      ...drill.players.flatMap((p) => {
-        const at = positionAt(drill.tracks[p.id] ?? [], drill.freezeAt);
+      ...[drill.freezeAt, props.revealUntil].flatMap((when) => drill.players.flatMap((p) => {
+        const at = alive(p, when) ? positionAt(drill.tracks[p.id] ?? [], when) : null;
         return at ? [at] : [];
-      }),
+      })),
       ...[...looks.map((l) => l.plant.at), drill.plant.at].map(([x, y]): [number, number, number] => [x, y, plantR]),
     ];
     return sites.map((s) => ({
       site: s.super as Site,
-      at: placeSiteLetter(mask, s.at, (letterPx * 0.36) / K, (letterPx * 0.42) / K, avoid, (puckR + 6) / K),
+      // sized as it will be when lit at the verdict (CSS scales the hit letter by HIT_SCALE)
+      at: placeSiteLetter(mask, s.at, (letterPx * 0.36 * HIT_SCALE) / K, (letterPx * 0.5 * HIT_SCALE) / K, avoid, (puckR + 6) / K),
     }));
-  }, [cams, sites, mask, drill, looks, letterPx, puckR, phone]);
+  }, [cams, sites, mask, drill, looks, letterPx, puckR, phone, props.revealUntil]);
 
   // keys follow the map: order by where each site sits on screen
   const keyOrder = useMemo(() => {
@@ -237,8 +243,7 @@ export function TableScreen(props: Props) {
   // ── the look-alike reveal: one round at a time, its five positions, then its real plant
   const [landMs, setLandMs] = useState(0);
   const [landRun, setLandRun] = useState(0); // bump to replay
-  const perRound = looks.length ? LAND_TOTAL_MS / looks.length : 0;
-  const landEnd = looks.length * perRound;
+  const landEnd = LAND_TOTAL_MS;
   const landStart = useRef(0); // the loop reads its start from here, so a skip can move it
   useEffect(() => {
     if (phase !== "landing") return;
@@ -258,17 +263,11 @@ export function TableScreen(props: Props) {
     landStart.current = performance.now() - landEnd - 1;
     setLandMs(landEnd);
   }, [landEnd]);
-  const landing = phase === "landing" || phase === "reveal";
-  const landed = phase === "reveal" ? looks.length : Math.min(looks.length, Math.floor(landMs / perRound + 1e-9) + (landMs > 0 ? 1 : 0));
-  const landDone = phase === "reveal" || landMs >= landEnd;
-  // within the round now landing: positions at 0, plant marker after 40% of its slot
-  const slotF = (i: number) => (phase === "reveal" ? 1 : Math.max(0, Math.min(1, (landMs - i * perRound) / perRound)));
-  const plantsShown = looks.filter((_, i) => slotF(i) >= 0.4);
-  const tally = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const l of plantsShown) c[l.site] = (c[l.site] ?? 0) + 1;
-    return c;
-  }, [plantsShown]);
+  const landing = phase === "landing";
+  const land = landingAt(landMs, looks.length, landEnd);
+  const landDone = landing && land.done;
+  const plantsShown = landing ? looks.filter((_, i) => land.planted(i)) : [];
+  const read = call ? readOf(call, drill.plant.site, looks) : null;
 
   // ── keyboard: A/B press the key; during the reveal any key skips, G replays
   const [down, setDown] = useState<Site | null>(null);
@@ -281,7 +280,8 @@ export function TableScreen(props: Props) {
   const replay = useCallback(() => { setLandMs(0); setLandRun((n) => n + 1); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // a held key repeats; a held A or B must not skip what follows the call
+      if (!skips(e)) return;
       const k = e.key.toLowerCase();
       if (phase === "call" && (k === "a" || k === "b")) {
         e.stopImmediatePropagation();
@@ -290,7 +290,7 @@ export function TableScreen(props: Props) {
         e.stopImmediatePropagation();
         if (k === "g") replay();
         else if (!landDone) skipLanding();
-        else if (k === " " || k === "enter") { e.preventDefault(); props.onWatchRound(); }
+        else if (k === " " || k === "enter") { e.preventDefault(); props.onDone(); }
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -344,23 +344,35 @@ export function TableScreen(props: Props) {
     return out;
   }, [cam, tags, screen, letters, letterPx, panels, map, calloutFont, size, puckR]);
 
-  // ── light: at the freeze everything but the attackers, their trails and the two sites dims
-  const focus = phase === "call" ? 1 : phase === "landing" ? 0.55 : 0;
+  // ── light, on the floor only: at the freeze everything but the attackers and the two
+  // sites dims; at the verdict, the light falls on the planted site
+  const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : 0;
   const spots = useMemo(() => {
     if (!cam) return [];
-    const r = phone ? 110 : 250;
-    return [
-      ...attackers.map((p) => ({ xy: screen.get(p.id)!, r })),
-      ...letters.map((l) => ({ xy: project(cam, l.at[0], l.at[1]), r: r * 0.85 })),
+    const r = (phone ? 110 : 250) / cam.K; // floor units
+    const hit = letters.find((l) => l.site === drill.plant.site);
+    if (phase === "verdict") return [
+      { xy: drill.plant.at, r: r * 1.1 },
+      ...(hit ? [{ xy: hit.at, r: r * 0.7 }] : []),
     ];
-  }, [cam, attackers, screen, letters, phone]);
+    return [
+      ...attackers.map((p) => ({ xy: p.at, r })),
+      ...letters.map((l) => ({ xy: l.at, r: r * 0.85 })),
+    ];
+  }, [cam, attackers, letters, phone, phase, drill]);
 
   const s = drill.source;
   const team = drill.attack.name.split(" ")[0];
-  const stopped = phase !== "rolling" && phase !== "reveal";
-  const clockLabel = stopped ? "Tape stopped" : clock.kind === "spike" ? "Spike" : phase === "reveal" ? "Rolling on" : "Round";
+  const stopped = phase === "call" || phase === "landing";
+  const clockLabel = stopped ? "Tape stopped" : phase === "rewind" ? "Rewinding" : clock.kind === "spike" ? "Spike" : phase === "reveal" ? "Rolling on" : "Round";
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
-  const plantShown = phase === "reveal" && t >= drill.plant.t;
+  const afterCall = phase === "reveal" || phase === "verdict" || phase === "rewind";
+  // the real plant stays marked from the moment it happens until the drill ends
+  const plantShown = landing || (afterCall && (phase === "rewind" || t >= drill.plant.t));
+  const answered = phase === "verdict" || phase === "rewind" || landing;
+  const planter = drill.players.find((p) => p.id === drill.plant.player)?.name ?? team;
+  const current = landing ? looks[land.current] : undefined;
+  const quiet = landing || phase === "rewind"; // tags, trails and defenders step back
 
   // plant markers that land on the same spot share one marker and a count
   const plantGroups = useMemo(() => {
@@ -369,7 +381,7 @@ export function TableScreen(props: Props) {
     plantsShown.forEach((l, i) => {
       const [x, y] = project(cam, l.plant.at[0], l.plant.at[1]);
       const g = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 8);
-      const newest = i === plantsShown.length - 1 && phase === "landing" && !landDone;
+      const newest = i === plantsShown.length - 1 && !landDone;
       if (g) { g.n++; g.newest ||= newest; } else groups.push({ x, y, site: l.site, n: 1, newest });
     });
     return groups;
@@ -389,7 +401,7 @@ export function TableScreen(props: Props) {
   const ticks = (
     <ol className="tb-ticks" aria-label={`Rounds that looked like this: ${plantsShown.length} of ${looks.length} shown`}>
       {looks.map((l, i) => {
-        const shown = slotF(i) >= 0.4;
+        const shown = land.planted(i);
         return (
           <li key={`${l.series}-${l.round}`} className={shown ? "is-in" : ""} title={shown ? `${l.opponent}, ${l.date}, round ${l.round}: ${l.site}` : undefined}>
             {shown ? l.site : ""}
@@ -399,8 +411,7 @@ export function TableScreen(props: Props) {
     </ol>
   );
 
-  const tallyText = keyOrder.map((site) => `${site} ${tally[site] ?? 0}`).join(" · ");
-  const majority = keyOrder.reduce((a, b) => ((tally[b] ?? 0) > (tally[a] ?? 0) ? b : a), keyOrder[0]);
+  const day = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
   const callPanel = (
     <>
@@ -430,24 +441,42 @@ export function TableScreen(props: Props) {
           {keys}
         </>
       )}
-      {landing && (
-        <div className="tb-land" aria-live="off">
+      {afterCall && (
+        <div className="tb-land">
           <p className="tb-eyebrow">You called <b>{call}</b></p>
+          {answered && read
+            ? <p className={`tb-verdict ${read.right ? "is-right" : "is-wrong"}`}>{read.headline}</p>
+            : <p className="tb-verdict is-pending">The round plays on</p>}
+          <p className="tb-note">
+            {phase === "rewind"
+              ? <>Back to <span className="num">{freezeClock}</span>. Could you have read it?</>
+              : answered
+                ? <>{planter} plants with <span className="num">{formatClock(drill.roundClock - drill.plant.t)}</span> left</>
+                : <>The real round, at <span className="num">{props.speed}×</span></>}
+          </p>
+        </div>
+      )}
+      {landing && read && (
+        <div className="tb-land">
+          <p className="tb-eyebrow">Could you have read it?</p>
           <h1>{landDone
-            ? <>Rounds like this went <b>{majority}</b> in <span className="num">{tally[majority] ?? 0} of {looks.length}</span></>
+            ? <>Rounds like this went <b>{read.majority}</b> in <span className="num">{read.agree} of {read.of}</span></>
             : <>Rounds that looked like this</>}</h1>
           {ticks}
           <div className="tb-land-foot">
-            {!landDone && <span className="num tb-tally">{tallyText}</span>}
-            {phase === "landing" && landDone && (
+            <span className="tb-note">
+              {landDone
+                ? <><span className="num">{read.of}</span> rounds from <span className="num">{read.matches}</span> earlier matches</>
+                : current ? <>v {current.opponent}, {day(current.date)}, round <span className="num">{current.round}</span></> : null}
+            </span>
+            {landDone && (
               <span className="tb-land-actions">
                 <button type="button" className="tb-btn" onClick={replay} aria-keyshortcuts="G">Replay{!phone && <kbd>G</kbd>}</button>
-                <button type="button" className="tb-btn is-primary" onClick={props.onWatchRound} aria-keyshortcuts="Space" autoFocus>
-                  Watch the round{!phone && <kbd>Space</kbd>}
+                <button type="button" className="tb-btn is-primary" onClick={props.onDone} aria-keyshortcuts="Space" autoFocus>
+                  Why{!phone && <kbd>Space</kbd>}
                 </button>
               </span>
             )}
-            {phase === "reveal" && <span className="tb-note">Playing to the plant at <span className="num">{props.speed}×</span></span>}
           </div>
         </div>
       )}
@@ -463,8 +492,10 @@ export function TableScreen(props: Props) {
           <>
             <div className="tb-floor" style={tiltStyle(cam)}>
               <img src={slab} alt="" style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K }} />
+              <FloorDim slab={slab} cam={cam} spots={spots} focus={focus} />
               {letters.map((l) => (
-                <span key={l.site} className="tb-site" style={{ left: cam.ox + l.at[0] * cam.K, top: cam.oy + l.at[1] * cam.K, fontSize: letterPx }}>
+                <span key={l.site} className={`tb-site${answered ? (l.site === drill.plant.site ? " is-hit" : " is-out") : ""}`}
+                  style={{ left: cam.ox + l.at[0] * cam.K, top: cam.oy + l.at[1] * cam.K, fontSize: letterPx }}>
                   {l.site}
                 </span>
               ))}
@@ -472,19 +503,8 @@ export function TableScreen(props: Props) {
             <svg className="tb-overlay" width={size.w} height={size.h} role="img"
               aria-label={`${drill.mapName}. ${drill.lookAtFreeze.map((p) => `${p.name} in ${p.where}`).join(", ")}.`}>
               <defs>
-                <radialGradient id="tb-spot">
-                  <stop offset="0.25" stopColor="#000" stopOpacity="1" />
-                  <stop offset="1" stopColor="#000" stopOpacity="0" />
-                </radialGradient>
-                <mask id="tb-dim-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={size.w} height={size.h}>
-                  <rect width={size.w} height={size.h} fill="#fff" />
-                  {spots.map((q, i) => (
-                    <ellipse key={i} cx={q.xy[0]} cy={q.xy[1]} rx={q.r} ry={q.r * 0.82} fill="url(#tb-spot)" />
-                  ))}
-                </mask>
                 <filter id="tb-contact" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
               </defs>
-              <rect className="tb-dim" width={size.w} height={size.h} mask="url(#tb-dim-mask)" style={{ opacity: focus }} />
               <g className="tb-callouts">
                 {callouts.map((c) => <text key={c.text} x={c.x} y={c.y}>{c.text}</text>)}
               </g>
@@ -492,35 +512,26 @@ export function TableScreen(props: Props) {
               {landing && (
                 <g className="tb-ghosts">
                   {looks.map((l, i) => {
-                    const f = slotF(i);
-                    if (f <= 0) return null;
-                    const current = phase === "landing" && !landDone && i === landed - 1;
-                    const pop = Math.min(1, f / 0.2);
+                    if (i === land.current || land.slot(i) <= 0) return null;
                     return (
-                      <g key={`${l.series}-${l.round}`} className={current ? "is-current" : ""} style={{ opacity: current ? pop : 0.55 }}>
+                      <g key={`${l.series}-${l.round}`}>
                         {l.positions.map(([wx, wy], k) => {
                           const [x, y] = project(cam, wx, wy);
-                          return <circle key={k} cx={x} cy={y} r={(phone ? 5 : 8) * (0.6 + 0.4 * pop)} />;
+                          return <circle key={k} cx={x} cy={y} r={phone ? 3 : 4.5} />;
                         })}
                       </g>
                     );
                   })}
-                  {plantGroups.map((g, i) => (
-                    <g key={i} transform={`translate(${g.x} ${g.y})`} className={`tb-plant${g.newest ? " is-new" : ""}`}>
-                      <rect x={-7} y={-7} width={14} height={14} transform="rotate(45)" />
-                      {g.n > 1 && <text x={15} y={1}>×{g.n}</text>}
-                    </g>
-                  ))}
                 </g>
               )}
 
-              <g className="tb-defenders">
+              <g className="tb-defenders" style={{ opacity: quiet ? 0.22 : 1 }}>
                 {pieces.filter((p) => p.side === "defend").map((p) => {
                   const [x, y] = screen.get(p.id)!;
                   return <circle key={p.id} cx={x} cy={y} r={puckR - 3} />;
                 })}
               </g>
-              <g className="tb-trails">
+              <g className="tb-trails" style={{ opacity: quiet ? 0 : 1 }}>
                 {attackers.map((p) => {
                   const pts = p.trail.map((q) => project(cam, q[0], q[1]));
                   return pts.slice(1).map((q, i) => (
@@ -529,7 +540,7 @@ export function TableScreen(props: Props) {
                   ));
                 })}
               </g>
-              <g className="tb-leaders">
+              <g className="tb-leaders" style={{ opacity: quiet ? 0 : 1 }}>
                 {tags.map((g) => {
                   const ex = Math.max(g.x, Math.min(g.px, g.x + g.w));
                   const ey = Math.max(g.y, Math.min(g.py, g.y + g.h));
@@ -552,13 +563,28 @@ export function TableScreen(props: Props) {
               </g>
               {plantShown && (() => {
                 const [x, y] = project(cam, drill.plant.at[0], drill.plant.at[1]);
+                const h = phone ? 7 : 9;
                 return (
                   <g className="tb-plant is-real" transform={`translate(${x} ${y})`}>
-                    <rect x={-8} y={-8} width={16} height={16} transform="rotate(45)" />
+                    <rect x={-h} y={-h} width={h * 2} height={h * 2} transform="rotate(45)" />
                   </g>
                 );
               })()}
-              <g className="tb-tags">
+              {landing && (
+                <g className="tb-ghosts">
+                  {current && <CurrentRound key={land.current} cam={cam} positions={current.positions} pop={Math.min(1, land.slot(land.current) / 0.2)} phone={phone} />}
+                  {plantGroups.map((g, i) => {
+                    const h = phone ? 7 : 10;
+                    return (
+                      <g key={i} transform={`translate(${g.x} ${g.y})`} className={`tb-plant${g.newest ? " is-new" : ""}`}>
+                        <rect x={-h} y={-h} width={h * 2} height={h * 2} transform="rotate(45)" />
+                        {g.n > 1 && <text x={h * 2 + 4} y={1}>{g.n}</text>}
+                      </g>
+                    );
+                  })}
+                </g>
+              )}
+              <g className="tb-tags" style={{ opacity: quiet ? 0 : 1 }}>
                 {tags.map((g) => {
                   const p = pieces.find((q) => q.id === g.id)!;
                   return (
@@ -598,7 +624,7 @@ export function TableScreen(props: Props) {
         </>
       )}
       <div className="sr-only" aria-live="polite">
-        {landing && landDone ? `Rounds that looked like this: ${tallyText}, of ${looks.length}.` : ""}
+        {landDone && read ? `Rounds like this went ${read.majority} in ${read.agree} of ${read.of}, from ${read.matches} earlier matches.` : ""}
       </div>
     </div>
   );
@@ -620,5 +646,56 @@ function ClockPanel({ ref, drill, time, label, stopped }: {
         {drill.mapName} · Map {s.game} · Round {s.round} · <b>{s.score.attack}–{s.score.defend}</b>
       </p>
     </section>
+  );
+}
+
+/** The round landing now: bright, above the real pieces, its five dots pushed apart so none hides. */
+function CurrentRound({ cam, positions, pop, phone }: { cam: Cam; positions: XY[]; pop: number; phone: boolean }) {
+  const r = phone ? 6 : 9;
+  const pts = declutter(positions.map(([x, y]) => project(cam, x, y)), r * 2 + 2, r * 1.5);
+  return (
+    <g className="is-current" style={{ opacity: pop }}>
+      {pts.map(([x, y], k) => <circle key={k} cx={x} cy={y} r={r * (1.6 - 0.6 * pop)} />)}
+    </g>
+  );
+}
+
+/**
+ * The dimming, drawn on the floor plane and cut to the slab's own shape, so the
+ * black around the table never carries a ring. Spots are in floor units.
+ */
+const DIM_PX = 1200;
+function FloorDim({ slab, cam, spots, focus }: { slab: string; cam: Cam; spots: { xy: XY; r: number }[]; focus: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const im = new Image();
+    im.onload = () => setImg(im);
+    im.src = slab;
+  }, [slab]);
+  const key = JSON.stringify(spots.map((q) => [q.xy[0].toFixed(3), q.xy[1].toFixed(3), q.r.toFixed(3)]));
+  useEffect(() => {
+    const c = ref.current?.getContext("2d");
+    if (!c || !img) return;
+    c.globalCompositeOperation = "source-over";
+    c.clearRect(0, 0, DIM_PX, DIM_PX);
+    c.fillStyle = "rgb(6 7 9 / 0.62)";
+    c.fillRect(0, 0, DIM_PX, DIM_PX);
+    c.globalCompositeOperation = "destination-in"; // keep it on the slab only
+    c.drawImage(img, 0, 0, DIM_PX, DIM_PX);
+    c.globalCompositeOperation = "destination-out"; // light where it matters
+    for (const q of spots) {
+      const [x, y, r] = [q.xy[0] * DIM_PX, q.xy[1] * DIM_PX, q.r * DIM_PX];
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0.25, "rgb(0 0 0 / 1)");
+      g.addColorStop(1, "rgb(0 0 0 / 0)");
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [img, key]);
+  return (
+    <canvas ref={ref} className="tb-floor-dim" width={DIM_PX} height={DIM_PX} aria-hidden="true"
+      style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K, opacity: focus }} />
   );
 }

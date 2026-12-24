@@ -4,13 +4,18 @@ import { Evidence } from "./Evidence";
 import { SplitBar } from "./SplitBar";
 import { TapeStrip } from "./TapeStrip";
 import { TableScreen } from "./table/TableScreen";
+import { revealSpeed } from "./table/reveal";
 import { clockAt, favourite, formatClock, pct, total } from "./tape";
 import { useTape } from "./useTape";
 import type { Drill, MapData, Site } from "./types";
 
-type Phase = "brief" | "rolling" | "call" | "landing" | "reveal" | "result";
-const REVEAL_SPEED = 4;
-const AFTER_PLANT = 2.5;
+// brief -> rolling -> call -> reveal (the real round plays on) -> verdict (on the
+// table, at the plant) -> rewind (back to the freeze) -> landing (the similar
+// rounds land) -> result
+type Phase = "brief" | "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing" | "result";
+const AFTER_PLANT = 0.4; // the planter's dot settles on the spot
+const VERDICT_MS = 2000;
+const REWIND_MS = 1000;
 
 type Loaded = { drill: Drill; map: MapData } | { error: string } | null;
 
@@ -80,7 +85,7 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
         setPhase("call");
         setAnnounce(`Tape stopped at ${formatClock(drill.roundClock - drill.freezeAt)}. Call the site: A or B.`);
       } else if (p === "reveal") {
-        setPhase("result");
+        setPhase("verdict");
         setAnnounce(`${drill.attack.name} planted ${drill.plant.site}.`);
       }
     },
@@ -90,6 +95,7 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
   const tape = useTape(onStop, start);
 
   const limit = phase === "result" ? drill.end : phase === "reveal" ? revealUntil : drill.freezeAt;
+  const speedOn = revealSpeed(drill.freezeAt, drill.plant.t);
 
   const roll = useCallback(() => {
     setPhase("rolling");
@@ -103,22 +109,49 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
     tape.play(drill.freezeAt, start);
   }, [drill.freezeAt, start, tape]);
 
-  // The call lands the similar rounds on the table first; the real round plays after.
+  // The call rolls the real round on at once, fast enough to reach the plant in about 8 s.
   const makeCall = useCallback(
     (s: Site) => {
       setCall(s);
-      setPhase("landing");
-      setAnnounce(`You called ${s}. Here are the rounds that looked like this one.`);
+      setPhase("reveal");
+      setAnnounce(`You called ${s}. The round plays on.`);
+      tape.setSpeed(speedOn);
+      tape.play(revealUntil, drill.freezeAt);
     },
-    [],
+    [drill.freezeAt, revealUntil, tape, speedOn],
   );
 
-  const watchRound = useCallback(() => {
-    setPhase("reveal");
-    setAnnounce("Rolling on to the plant.");
-    tape.setSpeed(REVEAL_SPEED);
-    tape.play(revealUntil, drill.freezeAt);
-  }, [drill.freezeAt, revealUntil, tape]);
+  // The verdict holds, then the tape runs back to the freeze for the similar rounds.
+  const { seek } = tape;
+  useEffect(() => {
+    if (phase === "verdict") {
+      const id = setTimeout(() => setPhase("rewind"), VERDICT_MS);
+      return () => clearTimeout(id);
+    }
+    if (phase !== "rewind") return;
+    const land = () => {
+      seek(drill.freezeAt);
+      setPhase("landing");
+      setAnnounce("Back at the freeze. The rounds that looked like this one land on the map.");
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return land();
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const f = Math.min(1, (now - t0) / REWIND_MS);
+      const e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      seek(revealUntil + (drill.freezeAt - revealUntil) * e);
+      if (f < 1) raf = requestAnimationFrame(step);
+      else land();
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, drill.freezeAt, revealUntil, seek]);
+
+  const showResult = useCallback(() => {
+    seek(revealUntil);
+    setPhase("result");
+  }, [seek, revealUntil]);
 
   const restart = useCallback(() => {
     tape.pause();
@@ -145,7 +178,7 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
   const togglePlay = useCallback(() => {
     if (tape.playing) return tape.pause();
     if (phase === "brief") return roll();
-    if (phase === "call" || phase === "landing") return;
+    if (phase !== "result" && phase !== "rolling") return;
     if (phase === "result") return tape.play(drill.end, tape.t >= drill.end ? start : undefined);
     tape.play(limit);
   }, [tape, phase, roll, limit, drill, start]);
@@ -170,7 +203,7 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, togglePlay, rewatch, showGhosts, ghosts]);
 
-  const clock = clockAt(tape.t, drill.roundClock, phase === "result" || phase === "reveal" ? drill.plant : null);
+  const clock = clockAt(tape.t, drill.roundClock, phase === "result" || phase === "reveal" || phase === "verdict" ? drill.plant : null);
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
   const s = drill.source;
   const mapLabel = useMemo(() => {
@@ -178,12 +211,12 @@ function DrillScreen({ drill, map }: { drill: Drill; map: MapData }) {
     return `Top-down map of ${drill.mapName}. ${drill.attack.name} attacking. At ${freezeClock}: ${look}.`;
   }, [drill, freezeClock]);
 
-  if (phase === "rolling" || phase === "call" || phase === "landing" || phase === "reveal")
+  if (phase !== "brief" && phase !== "result")
     return (
       <>
         <TableScreen drill={drill} map={map} phase={phase} t={tape.t} clock={clock} playing={tape.playing}
           speed={tape.speed} call={call} revealUntil={revealUntil} onCall={makeCall} onRewatch={rewatch}
-          onTogglePlay={togglePlay} onSpeed={tape.setSpeed} onWatchRound={watchRound} />
+          onTogglePlay={togglePlay} onSpeed={tape.setSpeed} onDone={showResult} />
         <div className="sr-only" aria-live="polite">{announce}</div>
       </>
     );
