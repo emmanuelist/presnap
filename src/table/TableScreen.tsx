@@ -514,6 +514,8 @@ export function TableScreen(props: Props) {
 
   return (
     <div className={`tb${phone ? " is-phone" : ""}`} data-phase={phase}>
+      {/* the name, quietly, before the tape rolls; never at the freeze */}
+      {phase === "brief" && <span className="tb-name">Presnap</span>}
       {phone && <ClockPanel ref={clockRef} drill={drill} time={formatClock(clock.seconds)} label={clockLabel} stopped={stopped} progress={props.progress} phone />}
       <div className="tb-stage" ref={stageRef}
         // a click on the table moves the reveal on a step, as a key press does

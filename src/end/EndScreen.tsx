@@ -134,6 +134,7 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
 
   return (
     <div className="tb en" data-ready={rows && quiet ? "1" : "0"}>
+      <span className="en-name-mark">Presnap</span>
       <header className="en-head">
         <h1>{title}</h1>
         <div className="en-scores">

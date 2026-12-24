@@ -1,12 +1,14 @@
 # Presnap
 
-Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each with the spot where its spike really went down. Every number comes only from matches played before the round, with the count beside it.
+Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. Every number comes only from matches played before the round, with the count beside it.
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** 55 drills from 17 of G2 Esports' matches on five maps, played in sessions of four to seven rounds. The opening session is G2 attacking MIBR on Split (VCT Americas Stage 1 2025 Playoffs, 3 May 2025, map 3): rounds 14, 16, 17, 19, 22 and 23, in the order they were played. Then G2 v Cloud9 on Ascent (17 August 2025, with you as Cloud9), G2 v MIBR on Ascent, and every other drill by map, in date order. Open a session with `?session=g2-cloud9-ascent-2025-08-17` or one round inside its session with `?drill=split-2775993-r17`. Local only: there is no hosted demo yet.
+**Status:** 874 drills from the 130 VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data, in 215 sessions of one to seven rounds, on all 11 maps. The opening sessions are three matches: G2 attacking MIBR on Split (3 May 2025, rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, rounds 2, 3, 5 and 8, with you as Cloud9) and NRG v Cloud9 on Lotus (29 August, rounds 15, 19, 20 and 23). Then every other match Cloud9 defended, one session per map, then every team's remaining drills by map. Open a session with `?session=g2-esports-v-cloud9-ascent-2025-08-17`, one round inside its session with `?drill=split-2775993-r23`, or the quiet sites page with `?quiet=ascent-A`. Local only: there is no hosted demo yet.
 
-**The match or the map is chosen by hand; the rounds never are.** Every round in the data that passes the drill rule (below) is a drill, and none was dropped for going the wrong way: Split round 17 went A after 6 of the 7 similar rounds went B, and it stays, as do the other five the similar rounds got wrong.
+**The match or the map is chosen by hand; the rounds never are.** Every round in the data that passes the drill rule (below) is a drill, and none was dropped for going the wrong way: Lotus round 19 went C after 7 of the 7 similar rounds went A, and it stays, as do the other 146 rounds the similar rounds got wrong.
+
+Dates are shown where the match was played (Los Angeles, or Toronto for Masters); the UTC start orders matches and decides what counts as earlier.
 
 ## What a drill is
 
@@ -20,9 +22,10 @@ All on one table, from the first screen to the last.
 5. **The round plays on** at once, fast enough to reach the plant within about 8 seconds. From here to the similar rounds, one fresh key press or a click on the table moves on a step (to the plant, the rewind, the landing); a held key never does.
 6. **Verdict.** At the plant, light falls on that site and its letter turns orange: "Good read. They planted B." or "They planted B." It holds for two seconds.
 7. **Rewind.** The tape runs back to the freeze in a second. "Could you have read it?"
-8. **Similar rounds land** on the frozen positions, one at a time, in ivory (orange is always the real five): their five positions, then a marker where that round's spike really went down, one tick per round. Under 5 seconds; any fresh key press skips it (a held key does not), `G` replays it.
-9. **Result.** The same table, with the evidence in a panel. The read is judged against the footage as well as the result: on round 17, calling B gets "They planted A. B was a fair read: 6 of the 7 similar rounds went B." The strongest clue comes first (the similar rounds, and whether they lean on one match), then whether anyone was on the A side, a player tell if one exists, and every earlier plant on the map. One line says how often the footage was right when it was this sure, and how often always guessing their more-planted site would have been. `Space` goes to the next round, `R` plays this one again.
-10. **Session over.** For now, a plain list: each round's score, your call, what they planted, and how long you took from the tape stopping to your key. Your calls are kept for the browser tab (sessionStorage), so a reload does not lose the session.
+8. **Similar rounds land** on the frozen positions, one at a time, in ivory (orange is always the real five): their five positions, then an ivory chip where that round's spike really went down. The real plant is an orange chip on top. Chips that land close together stack, so the height of a stack is the count. Under 5 seconds; any fresh key press skips it (a held key does not), `G` replays it.
+9. **Result.** The same table, with the quiet side lit and the evidence in a panel. The read is judged against the footage as well as the result: "They planted C. A was a fair read: 7 of the 7 similar rounds went A." First the similar rounds (which teams, and whether they lean on one match), then **Count them**: for each site, the earlier rounds with the same number of attackers there at the stop, and how many were planted there ("A, nobody there: planted A 2 of 46"; "B, 2 there: planted B 19 of 35"). One line says how often the footage was right when it was this sure. `Space` goes to the next round, `R` plays this one again.
+10. **The end of a match.** Every round of the session as a small table, and the one that teaches the most as a large one: the last round where the spike went to a quiet site, else the last round with a quiet side. Its table carries a chip for every earlier round, by any team, with the same site quiet ("44 of 46 went B before this match", "+3 in it"), the words for what happened, and how often that site was planted anyway compared with another. Your calls are kept for the browser tab (sessionStorage), so a reload does not lose the session.
+11. **Quiet sites, every map** (`?quiet=ascent-A`): when nobody attacks a site at the stop, how often they planted it anyway, for every map and site at six clock times, with the chosen map lit: every attacker in every such round, orange where they planted it anyway, and who held mid.
 
 ## Run it
 
@@ -48,43 +51,61 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 
 ## How the numbers are made
 
-**Evidence comes only from matches played before the round**: what a coach would really have had. "Before" is by full scheduled start time, because G2 played two matches on 3 May 2025.
+**Evidence comes only from matches played before the round**: what a coach would really have had. "Before" is by full scheduled start time, because some teams played two matches in a day.
 
-- **Pool:** G2 attack rounds on the drill's map with a G2 plant, from valid games (`meta/games.csv`, `session_valid`).
+- **Pool:** every team's attack rounds on the drill's map that ended in a plant, from the 130 matches (valid games only, `meta/games.csv`, `session_valid`). Each earlier round is frozen at its own stop.
 - **The stop:** the moment the feed recorded nearest 20 s after barrier drop (between 16 and 28 s) at which every living attacker has a real position sample within 0.75 s. No interpolated moment is ever the question.
-- **Earlier rounds:** pool rounds from earlier matches whose plant came at least 8 s after the stop, so the round was still open at that moment.
-- **Site:** the site callout nearest the plant position. **Region:** each player is placed at the nearest named callout.
-- **Similar rounds:** the 7 earlier rounds whose attacker positions at the stop are closest to this one (symmetric mean nearest-player distance). Each carries its real plant position from the feed. No path is ever drawn between a similar round's positions and its plant.
-- **The drill rule**, which never looks at the result: at least 6 of the 7 similar rounds agree, at least 15 earlier rounds from 3 matches, a buy phase of 25–35 s, at least four attackers alive at the stop, and the plant at least 8 s after it.
+- **A round counts** when the attackers planted, it has a stop, at least four attackers are alive there, and the plant came at least 8 s after it.
+- **Site:** the site callout nearest the plant position. **Region:** each player is placed at the nearest named callout. A site is **quiet** when no living attacker's nearest callout belongs to it.
+- **Similar rounds:** the 7 earlier rounds whose attacker positions at the stop are closest to this one (symmetric mean nearest-player distance), by any team.
+- **The drill rule**, which never looks at the result: at least 6 of the 7 similar rounds agree, at least 40 earlier rounds from 5 matches, a buy phase of 25–35 s, at least four attackers alive at the stop, and the plant at least 8 s after it.
 
 ### Does the method work, or did we pick rounds that make it look good?
 
-The pipeline scores the method on every testable G2 attack round in the data, not only the drills. A round is testable when it has at least 15 earlier rounds from 3 matches and its plant came at least 8 s after its stop.
+The pipeline scores the method on every testable attack round in the 130 matches, not only the drills. A round is testable when it passes the counting rules above and has at least 40 earlier rounds from 5 matches.
 
-| Rounds | The 7 most similar earlier rounds named the right site | Always guessing the site they had planted most |
-|---|---|---|
-| All testable G2 attack rounds (20 matches) | 160 of 269 (59%) | 115.5 (43%; 22 ties) |
-| When 6 or 7 of the 7 agree | 69 of 82 (84%) | 41 (50%; 10 ties) |
-| When 5 or fewer agree | 91 of 187 (49%): these are never drills | 74.5 (40%; 12 ties) |
-| Rounds the drill rule picks (17 matches) | 49 of 55 (89%) | 28 (51%; 8 ties) |
-| G2 v MIBR on Split, all 11 attack rounds | 8 of 11 | not quoted: 3 or 7, depending on which earlier plants count |
+| Rounds | The 7 similar rounds named the site | Count them | Always guessing the usual site |
+|---|---|---|---|
+| Every testable round (117 matches) | 2,048 of 3,059 (67%) | 2,093 | 1,460.5 (48%; 45 ties) |
+| When 6 or 7 of the 7 agree | 1,029 of 1,231 (84%) | 1,026 | 671.5 (55%; 15 ties) |
+| When 5 or fewer agree: never drills | 1,019 of 1,828 (56%) | 1,067 | 789 (43%; 30 ties) |
+| Rounds the drill rule picks (116 matches) | 727 of 874 (83%) | 724 | 486.5 (56%; 11 ties) |
 
-The favourite is the site with the most plants among the same earlier rounds the similar rounds are drawn from. When k sites tie for most and the real site is one of them, the round scores 1/k, which is where the halves come from.
+**Count them does just as well.** Counting earlier rounds with the same number of attackers on each site, and picking the site that was planted most often given that count, names the site about as often as the 7 similar rounds: 1,026 against 1,029 when they agree, 2,093 against 2,048 over every testable round. It needs no footage matching at all, which is why the result panel teaches it. The usual site is the one planted most among the same earlier rounds; when k sites tie and the real site is one of them, the round scores 1/k, which is where the halves come from.
 
-Limits: one team, one season of matches, and rounds from the same match are not independent of each other. The drill shows all ten players, as coaches' film does; in a match a defender sees or hears only some of them.
+Before this, the method was tested on G2 alone: 49 of 55 drills (89%) from 17 matches.
 
-### The opening session's numbers
+### Quiet sites
 
-| Round | Score | Stop | Earlier rounds | A side at the stop | 7 most similar | Planted |
-|---|---|---|---|---|---|---|
-| 14 | 6–7 | 21.96 s | A 14, B 14 | nobody: B 7 of 7 | B 7 | B, 54.6 s |
-| 16 | 8–7 | 19.95 s | A 14, B 15 | someone: A 14, B 8 | A 7 | A, 37.5 s |
-| 17 | 8–8 | 19.85 s | A 14, B 16 | someone: A 14, B 8 | B 6, A 1 | A, 82.6 s |
-| 19 | 9–9 | 19.98 s | A 14, B 15 | nobody: B 7 of 7 | B 7 | B, 49.1 s |
-| 22 | 11–10 | 19.83 s | A 14, B 16 | someone: A 14, B 8 | A 6, B 1 | A, 50.7 s |
-| 23 | 12–10 | 19.80 s | A 14, B 16 | nobody: B 8 of 8 | B 7 | B, 90.3 s |
+When a site was quiet at 1:20, the attackers still planted it in 648 of 3,589 rounds (18%), from 5 of 74 on Split A to 69 of 163 on Sunset B. Who holds mid matters on maps that have one: with nobody in mid the quiet site was planted 67 times in 882, with three or more there 248 in 692. Only rounds that ended in a plant count, and quiet means nobody was there, not that nobody was heard.
 
-All from 4 earlier matches. On paper G2 split evenly on Split. For round 19, 4 of the 7 similar rounds come from G2's previous match, against Evil Geniuses. Round 23 was map point (12–10), not match point; G2 won the series on the fourth map.
+### Limits
+
+- One season of one region plus one international event; 21 teams, and some have few rounds on some maps.
+- Rounds from the same match are not independent of each other, and the strongest teams supply the most rounds.
+- Only planted rounds: rounds the attackers lost or gave up before a plant are not in the pool, so these are shares of plants, not of rounds.
+- The drill shows all ten players, as coaches' film does; in a match a defender sees or hears only some of them. Quiet is positional, from event-timed samples.
+- Nothing says leaving a quiet site cost or saved a round: that was tested, and it doesn't hold.
+
+### The opening sessions' numbers
+
+| Match | Round | Stop | 7 similar | Planted | Count them at the stop |
+|---|---|---|---|---|---|
+| G2 v MIBR, Split | 14 | 21.96 s | B 6 of 7 | B | A nobody: 2 of 46 · B 3 there: 28 of 33 |
+| | 16 | 19.95 s | A 6 of 7 | A | A 4 or 5: 68 of 79 · B nobody: 15 of 82 |
+| | 19 | 19.98 s | B 7 of 7 | B | A nobody: 2 of 46 · B 2 there: 19 of 35 |
+| | 22 | 19.83 s | A 6 of 7 | A | A 2 there: 14 of 22 · B nobody: 15 of 82 |
+| | 23 | 19.80 s | B 6 of 7 | B | A nobody: 2 of 46 · B 2 there: 19 of 35 |
+| G2 v Cloud9, Ascent | 2 | 19.83 s | B 7 of 7 | B | A nobody: 35 of 122 · B 3 there: 19 of 25 |
+| | 3 | 22.63 s | A 6 of 7 | A | A 2 there: 29 of 36 · B nobody: 28 of 126 |
+| | 5 | 19.71 s | A 7 of 7 | A | A 3 there: 25 of 29 · B nobody: 28 of 126 |
+| | 8 | 18.72 s | A 7 of 7 | **B** | A 3 there: 25 of 29 · B nobody: 28 of 126 |
+| NRG v Cloud9, Lotus | 15 | 17.22 s | A 6 of 7 | A | A 4 or 5: 141 of 207 · B, C nobody: 79 of 473, 33 of 258 |
+| | 19 | 20.15 s | A 7 of 7 | **C** | as round 15 |
+| | 20 | 19.95 s | C 6 of 7 | **B** | C 3 there: 49 of 114 · A, B nobody: 36 of 233, 79 of 473 |
+| | 23 | 22.55 s | C 6 of 7 | C | C 4 or 5: 130 of 172 · A, B nobody: 36 of 233, 79 of 473 |
+
+Split's rounds draw on 265 earlier rounds from 24 matches, Ascent's on 289 from 29, Lotus's on 693 from 56. Round 23 on Split was map point (12–10).
 
 ### Data caveats found while building
 
@@ -92,7 +113,7 @@ All from 4 earlier matches. On paper G2 split evenly on Split. For round 19, 4 o
 - **The first seconds after barrier drop are unreliable.** The snapshot sent at barrier drop, and the event positions in the first ~5 s, put attackers past the lobbies sooner than anyone can run there. By ~10 s, depth matches running speed from spawn. So the tape starts at 1:30, and the snapshot is ignored.
 - About a quarter of rounds have a buy phase far longer than 29 s (timeouts, pauses). In at least one, players moved before the logged barrier drop, so drill rounds must have a normal-length buy phase.
 - In rounds with no plant, the round-won event comes exactly 100 s after barrier drop, which confirms the round clock. The round-end event comes about 7 s later.
-- **Plants cluster to the exact unit.** Of the 119 plants on Split in G2's matches (both teams), 24 sit within one unit of a single spot, a corner plant wedged against the same geometry. 12 of G2's own 65 Split plants are there, which is 12 of their 28 on B. So the reveal stacks markers and shows a count instead of scattering them.
+- **Plants cluster to the exact unit.** Many plants sit within one unit of a single spot, a default plant wedged against the same geometry. So chips stack instead of scattering, and each site letter has one fixed spot worked out from all 4,640 plants, clear of where the stacks rise.
 - **Players standing together.** When pieces would overlap on screen, they are pushed apart by a few pixels, or fanned onto the smallest ring that fits them. That is far less than the error of event-timed position samples, and a lone piece never moves.
 
 ## Sources

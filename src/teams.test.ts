@@ -18,3 +18,11 @@ describe("shortTeam", () => {
     expect(possessive("Sentinels")).toBe("Sentinels'");
   });
 });
+
+describe("siteList: the start panel's words", () => {
+  it("two sites and three", async () => {
+    const { siteList } = await import("./table/panels");
+    expect(siteList(["B", "A"])).toBe("A or B");
+    expect(siteList(["C", "B", "A"])).toBe("A, B or C");
+  });
+});

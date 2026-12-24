@@ -69,6 +69,9 @@ export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; orde
     <div className="tb-start">
       <p className="tb-eyebrow">You're {drill.defend.name}, defending</p>
       <h1>Read {team} before they commit.</h1>
+      <p className="tb-start-how">
+        They'll take the spike to {siteList(order)}. The tape stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span>, and you call it.
+      </p>
       <div className="tb-start-file">
         <SplitTicks counts={b.counts} order={order} label={`Every team's ${drill.mapName} plants in earlier matches`} />
         <p className="tb-note">
@@ -76,13 +79,18 @@ export function StartPanel({ drill, order, onRoll, phone }: { drill: Drill; orde
         </p>
       </div>
       <div className="tb-start-foot">
-        <span className="tb-note">Stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span></span>
         <button ref={go} type="button" className="tb-btn is-primary" onClick={onRoll} aria-keyshortcuts="Space">
           Roll tape{!phone && <kbd>Space</kbd>}
         </button>
       </div>
     </div>
   );
+}
+
+/** "A or B", "A, B or C", in letter order: for someone who has never seen the game. */
+export function siteList(sites: Site[]): string {
+  const s = [...sites].sort();
+  return s.length < 2 ? s.join("") : `${s.slice(0, -1).join(", ")} or ${s[s.length - 1]}`;
 }
 
 /** Every round after a session's first opens on its first moment with its score, then rolls by itself. */
@@ -94,7 +102,6 @@ export function NextPanel({ drill, onRoll, phone }: { drill: Drill; onRoll: () =
       <h1>Round <span className="num">{s.round}</span>, {shortTeam(drill.attack.name)} <span className="num">{s.score.attack}–{s.score.defend}</span> {drill.defend.name}</h1>
       <p className="tb-note">The tape rolls in a moment.</p>
       <div className="tb-start-foot">
-        <span className="tb-note">Stops at <span className="num">{formatClock(drill.roundClock - drill.freezeAt)}</span></span>
         <button type="button" className="tb-btn" onClick={onRoll} aria-keyshortcuts="Space">Roll now{!phone && <kbd>Space</kbd>}</button>
       </div>
     </div>

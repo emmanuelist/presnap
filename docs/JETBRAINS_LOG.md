@@ -179,3 +179,32 @@ The brief and plan for this job came from the second Claude Code session, which 
 - One Haven round, one Lotus round (a wrong call) and the first Cloud9 round, at 1440×900.
 - Pipeline tests (7: the tie rule, the session order) and app tests (38, including the three-site key order and the session links and records), and the typecheck.
 - **Seen in the data, not fixed:** one Lotus player appears as "Player 1" (no name in the feed).
+
+## 2026-12-24 (night): every team's evidence, the end of a match, quiet sites (job 2, part B)
+
+### JetBrains tools: what was used
+- **Host for the session:** the work ran in the same Air agent session inside WebStorm, committing step by step (B1 to B6, plus the review fixes and the local dates).
+- **Air's IDE tools:** asked by the other session what WebStorm thinks the project's content root is, I tried Air's `execute_tool` bridge (`air-ide tool call execute_tool`). Only the UI and app tools are exposed to this session; `search_file` and the project-model tools are not, so I could not answer from inside the IDE. I read `.idea/modules.xml` and `cloud9.iml` on disk and changed nothing.
+- **IDE browser:** not used. The checks need timed key presses through whole sessions, and the IDE tab stops animating when hidden, so they ran in Playwright, as before.
+- **Not mine:** WebStorm deletes and restores `.idea/jsLibraryMappings.xml` by itself. It is left out of every commit for now, as agreed.
+
+### What came from the second Claude session
+A second Claude session (the one writing the Devpost page) acted as designer and reviewer. From it came:
+- **The brief** for this part (`internal/JOB-2B.md`), the review of part A (`internal/REVIEW-2A.md`), and the later fixes: fixed site letters, "you" in blue, one row per site on the phone start, the end screen's button wording, and dates in local time.
+- **The pictures:** `end-split.png`, `end-ascent.png`, `end-1280.png`, `end-phone.png`, `quiet-ascent.png`, `quiet-1280.png`, `quiet-phone.png`, `letters-fixed.png`, and the throwaway mock-up code behind them. Their geometry and CSS values were taken; every hand-set position was replaced by a rule.
+- **The reference numbers** (`internal/reference/expected.json`) and the letter-spot rule (`letter_spots.mjs`). Every number this build produces was compared with them and matched; the totals are now written into the pipeline tests. Nothing from `internal/` is in any commit.
+
+### What was built
+- **B1:** the evidence is every team's planted attack rounds from the 130 matches, each frozen at its own stop. 874 drills in 215 sessions on 11 maps; testable 2,048 of 3,059, 6–7 agree 1,029 of 1,231, drills 727 of 874, Cloud9 defended 52 of 64.
+- **Review fixes:** one fixed spot per site letter, worked out in the pipeline from all 4,640 plants (within 0.004 of the reference); the old per-round letter search is gone. "You" is blue.
+- **B2:** the result panel's Count them rows and the light on the quiet side.
+- **B3:** chips in place of plant diamonds, stacked when close, tall stacks sliding apart.
+- **B4:** the end of a match, with the headline rules in a tested module (19 tests, including two hits and no quiet side).
+- **B5:** the quiet sites page, `?quiet=ascent-A`; all 144 table cells and the mid groups match the reference.
+- **B6:** the start panel's sentence for a newcomer, and a quiet Presnap name on the start, end and quiet sites screens.
+- **Dates:** shown in Los Angeles or Toronto time; 50 of the 130 matches had shown a day late in UTC.
+
+### Checked
+- In a browser at 1440×900, 1280×720, 1920×1080, 1024×768 and 390×844: the start, freeze and result, the end of all three opening matches, and quiet sites for Ascent, Haven and Bind (40 screens). No console errors, nothing past the window or its panel after two fixes found this way (the comparison rows at 1024, the left panel at 1440 and 1280).
+- A whole Lotus session by keys only with reduced motion on: no chip animates, the end screen's main button takes the focus and Space.
+- App tests (67), pipeline tests (13), the typecheck.
