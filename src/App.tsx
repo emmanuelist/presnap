@@ -7,10 +7,12 @@ import type { Method } from "./table/panels";
 import { TableScreen, type Progress } from "./table/TableScreen";
 import { EndScreen } from "./end/EndScreen";
 import { QuietPage } from "./quiet/QuietPage";
+import { StayEnd } from "./stay/StayEnd";
+import { addMine } from "./stay/mine";
 import { revealSpeed, skips } from "./table/reveal";
 import { clockAt, formatClock } from "./tape";
 import { useTape } from "./useTape";
-import { isStay, type AnyDrill, type Drill, type MapData, type Site } from "./types";
+import { isStay, type AnyDrill, type Drill, type MapData, type Site, type StayDrill } from "./types";
 
 // brief -> rolling -> call -> reveal (the real round plays on) -> verdict (on the
 // table, at the plant) -> rewind (back to the freeze) -> landing (the similar
@@ -81,6 +83,7 @@ function Drills() {
   const record = useCallback(
     (r: AnyRecord) => {
       if (!session) return;
+      if (isStayRecord(r)) addMine(r.drill, { stay: r.stay, group: r.group, session: session.id });
       setRecords((prev) => {
         const out = addRecord(prev, r);
         saveRecords(session.id, out);
@@ -153,7 +156,7 @@ function Drills() {
     );
   if (!round || !progress) return <Shell><p className="state">Loading the tape…</p></Shell>;
   if (ended && session && session.kind === "stay")
-    return <StayEndStub next={nextSession} onNext={startNext} />;
+    return <StayEnd rounds={ended.map((r) => ({ drill: r.drill as StayDrill, map: r.map }))} records={records.filter(isStayRecord)} next={nextSession} onNext={startNext} />;
   if (ended && session)
     return <EndScreen session={session} rounds={ended as EndRoundData[]} records={records.filter((r): r is RoundRecord => !isStayRecord(r))} next={nextSession} onNext={startNext} />;
   return (
@@ -163,11 +166,6 @@ function Drills() {
 }
 
 type EndRoundData = { drill: Drill; map: MapData };
-
-/** Until the stay-or-leave end screen exists: the next session. */
-function StayEndStub({ next, onNext }: { next: SessionInfo | null; onNext: () => void }) {
-  return <Shell><div className="state"><h1>End of the match</h1>{next && <button type="button" onClick={onNext}>Next</button>}</div></Shell>;
-}
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (

@@ -47,3 +47,73 @@
 .is-phone .st-cap { font-size: 28px; }
 .is-phone .st-go { position: sticky; bottom: 0; margin: 0 -12px -16px; padding: 12px; background: rgb(14 15 18 / 0.96); border-top: 1px solid var(--tb-hair); display: grid; grid-template-columns: auto 1fr; }
 .is-phone .st-go .tb-btn { min-height: 50px; }
+
+/* ── the end of a stay-or-leave match (internal/design/stay-end*.png) ── */
+/* doubled class: end.css loads after this file and its .tb.en rules must not win */
+.tb.en.st-end.st-end { grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr) auto; row-gap: 18px; padding: 32px 44px 28px; }
+.st-dl { display: flex; gap: 44px; margin: 0; padding-top: 4px; }
+.st-dl dt { font: 400 14px/1.3 var(--sans); color: var(--tb-soft); }
+.st-dl dd { margin: 6px 0 0; display: flex; gap: 16px; }
+.st-dl dd b { font: 600 19px/1 var(--sans); color: var(--tb-text); white-space: nowrap; }
+.st-dl dd .is-you, .st-tally .is-you { color: var(--tb-you); }
+.st-cols { display: grid; min-height: 0; }
+.st-cols section { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; padding: 0 20px; border-left: 1px solid var(--tb-hair); }
+.st-cols section:first-child { border: 0; padding-left: 0; }
+.st-cols section:last-child { padding-right: 0; }
+.st-cols h2 { font: 600 18px/1 var(--sans); color: var(--tb-text); text-align: center; margin: 0; }
+.st-none { place-self: center; font: 400 15px/1.4 var(--sans); color: var(--tb-mute); margin: 0; }
+.st-grid { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 10px 16px; min-height: 0; margin-top: 12px; }
+.st-end .st-grid figure { margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+.st-mini { position: relative; min-height: 0; }
+.st-end .st-grid figcaption { display: block; font: 400 14px/1.3 var(--sans); color: var(--tb-mute); text-align: center; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-end .st-grid figcaption b { font-weight: 600; color: var(--tb-you); }
+.st-end .st-grid figcaption em { font-style: normal; color: var(--tb-soft); }
+.st-end .st-grid figcaption em.is-hit { color: var(--tb-attack); }
+.st-chart { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--tb-hair); padding-top: 14px; }
+.st-chart > p { display: flex; justify-content: space-between; gap: 20px; font: 400 14px/1 var(--sans); color: var(--tb-soft); margin: 0; }
+.st-chart > p b { color: var(--tb-text); font-weight: 600; }
+.st-chart small { font: 400 14px/1 var(--sans); color: var(--tb-mute); }
+.st-plot { position: relative; min-height: 0; }
+.st-plot svg { position: absolute; inset: 0; overflow: visible; }
+.st-plot .grid { stroke: rgb(255 255 255 / 0.07); }
+.st-plot path { fill: none; stroke-width: 2.5; }
+.st-plot path.pros { stroke: var(--tb-key); }
+.st-plot path.you { stroke: var(--tb-you); }
+.st-plot g.pros circle { fill: var(--tb-key); }
+.st-plot g.you circle { fill: var(--tb-you); }
+.st-plot text { font: 600 18px var(--sans); fill: var(--tb-text); text-anchor: middle; paint-order: stroke; stroke: #0a0b0d; stroke-width: 5px; }
+.st-plot g.you text { fill: var(--tb-you); }
+.st-plot tspan { font: 400 14px var(--sans); fill: var(--tb-soft); }
+.st-endfoot { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--tb-hair); padding-top: 18px; }
+.st-endfoot p { font: 400 17px/1.4 var(--sans); color: var(--tb-soft); margin: 0; text-wrap: pretty; }
+.st-endfoot p b { color: var(--tb-text); font-weight: 600; }
+.st-endfoot .en-go { margin: 0; flex: none; align-items: center; }
+.st-end .en-go .tb-btn { min-height: 52px; font: 500 15px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--tb-text); }
+
+/* phone: the groups stack; two bars replace the chart */
+.tb.en.st-end.st-end.is-phone { position: static; display: flex; flex-direction: column; gap: 20px; padding: 22px 16px 26px; min-height: 100dvh; box-sizing: border-box; overflow: visible; }
+.st-end.is-phone .en-name-mark { position: static; margin-bottom: -10px; }
+.st-end.is-phone .en-head { display: grid; gap: 16px; }
+.st-end.is-phone h1 { font-size: 30px; }
+.st-tally { border-collapse: collapse; width: 100%; }
+.st-tally th { font: 400 15px/1.2 var(--sans); color: var(--tb-soft); text-align: left; padding: 9px 0; }
+.st-tally thead th { font-size: 13px; text-align: right; padding: 0 0 4px; }
+.st-tally thead th:nth-child(2), .st-tally td:nth-child(2) { color: var(--tb-you); }
+.st-tally td { font: 600 20px/1 var(--sans); color: var(--tb-text); text-align: right; width: 66px; }
+.st-tally tbody tr { border-top: 1px solid var(--tb-hair); }
+.st-group { border-top: 1px solid var(--tb-hair); padding-top: 16px; }
+.st-group h2 { font: 600 18px/1.2 var(--sans); color: var(--tb-text); margin: 0; }
+.st-group h2 small { font: 400 14px/1 var(--sans); color: var(--tb-mute); margin-left: 10px; }
+.st-end.is-phone .st-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 132px; gap: 14px 12px; }
+.st-end.is-phone .st-grid figcaption { font-size: 13px; }
+.st-bars { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+.st-bars li { display: grid; grid-template-columns: 84px 1fr 52px; align-items: center; gap: 10px; font: 400 14px/1 var(--sans); color: var(--tb-soft); }
+.st-bars i { height: 10px; background: rgb(255 255 255 / 0.09); display: block; }
+.st-bars b { display: block; height: 100%; background: var(--tb-key); }
+.st-bars em { font: 600 15px/1 var(--sans); font-style: normal; color: var(--tb-text); text-align: right; white-space: nowrap; }
+.st-bars .is-you b { background: var(--tb-you); }
+.st-bars .is-you em, .st-bars .is-you span { color: var(--tb-you); }
+.st-span { font: 400 14px/1.3 var(--sans); color: var(--tb-mute); margin: 0; }
+.st-end.is-phone .st-endfoot { display: grid; gap: 12px; }
+.st-end.is-phone .en-go { display: grid; gap: 10px; }
+.st-end.is-phone .en-go .en-main-btn { order: -1; }
