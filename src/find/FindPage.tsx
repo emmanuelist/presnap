@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MapData } from "../types";
 import { fit, pad, project, standY, tiltStyle, unproject, type Cam } from "../table/camera";
-import { floorBox, useSize } from "../table/measure";
+import { floorBox, textW, useSize } from "../table/measure";
 import { floorMask, liftOf } from "../table/slab";
 import { Ground } from "../table/Ground";
 import { ChipStacks, type PlacedStack } from "../table/Chips";
 import { agentName } from "../table/panels";
 import { Nav } from "../nav";
-import { expectWords, plural, sentence, writeAddress, type Finding, type Page, type XY } from "../scout/data";
+import { expectWords, plural, sentence, WORDS, writeAddress, type Finding, type Page, type XY } from "../scout/data";
 import { wedgeFor } from "../scout/wedge";
 import { answerWords, askWords, endWords, loadGuesses, metres, offWords, questions, saveGuesses, SPOT_ON } from "./find";
 import "../table/table.css";
@@ -221,12 +221,35 @@ function Table({ cam, map, phone, phase, q, qs, qi, ring, guesses, shown, step, 
   const wedge = phase === "answer" && q && shown >= 2 ? wedgeFor(q, at) : null;
   const main = phase === "answer" && q ? (() => { const [x, y] = at(q.at); return { x, y, top: y - q.before[0] * th - r * c }; })() : null;
   const R = r * 1.55;
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const hit = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const letters: Box[] = sites.map((s) => { const [x, y] = at(s.letter ?? s.at), g = cam.K * 0.045; return { x0: x - g, x1: x + g, y0: y - g * 1.1, y1: y + g * 0.9 }; });
+  const stackBox = (k: PlacedStack, m = 0): Box => ({ x0: k.x - r - m, x1: k.x + r + m, y0: k.y - k.chips.length * th - r * c - m, y1: k.y + r * c + m });
+  // a stack in front of a site letter steps back, never the letter (as on Opponents)
+  const covering = new Set(stacks.filter((k) => letters.some((b) => hit(stackBox(k), b))).map((k) => k.key));
   // what a label must not cover: the site letters, every stack, and the main stack's count
-  const solid = [
-    ...sites.map((s) => { const [x, y] = at(s.letter ?? s.at), g = cam.K * 0.045; return { x0: x - g, x1: x + g, y0: y - g * 1.1, y1: y + g * 0.9 }; }),
-    ...stacks.map((k) => ({ x0: k.x - r - 3, x1: k.x + r + 3, y0: k.y - k.chips.length * th - r * c - 3, y1: k.y + r * c + 3 })),
+  const solid: Box[] = [
+    ...letters,
+    ...stacks.map((k) => stackBox(k, 7)),
     ...(main ? [{ x0: main.x - 160, x1: main.x + 160, y0: main.top - 50, y1: main.top + 8 }] : []),
   ];
+  const font = (px: number) => `500 ${px}px "IBM Plex Sans Condensed", sans-serif`;
+
+  // the last screen: each stack says what it is ("smoke orb"), placed clear of letters, stacks and each other
+  const names = phase === "end" ? (() => {
+    const taken: Box[] = [];
+    return stacks.map((k, j) => {
+      const x = qs[j], text = WORDS[x.ability]?.[1] ?? x.official, w = textW(text, font(14)), h = 16;
+      const top = k.y - k.chips.length * th - r * c;
+      const tries: [number, number, "middle" | "start" | "end"][] = [
+        [k.x, top - 8, "middle"], [k.x + r + 8, top + 10, "start"], [k.x - r - 8, top + 10, "end"], [k.x, k.y + r * c + h + 4, "middle"]];
+      const boxOf = ([px, py, a]: (typeof tries)[0]): Box => { const x0 = a === "middle" ? px - w / 2 : a === "end" ? px - w : px; return { x0: x0 - 4, y0: py - h + 2, x1: x0 + w + 4, y1: py + 5 }; };
+      const others = [...letters, ...stacks.filter((o) => o !== k).map((o) => stackBox(o, 4)), ...taken];
+      const t = tries.find((tr) => { const b = boxOf(tr); return b.x0 > 0 && b.x1 < size.w && b.y0 > 0 && !others.some((o) => hit(b, o)); }) ?? tries[0];
+      taken.push(boxOf(t));
+      return <text key={k.key} className="fi-name" x={t[0]} y={t[1]} textAnchor={t[2]}>{text}</text>;
+    });
+  })() : null;
 
   const you = (g: XY, target: XY | null, k: string, label: boolean) => {
     const [x, y] = at(g), Ry = R * c;
@@ -239,12 +262,12 @@ function Table({ cam, map, phone, phase, q, qs, qi, ring, guesses, shown, step, 
     }
     const text = d === null ? "you" : d <= SPOT_ON ? "you, spot on" : `you, ${d} m off`;
     // above, below, right, left: the first place clear of the letters and the stacks, away from the line first
-    const w = text.length * (phone ? 6.6 : 7.6), h = phone ? 15 : 18;
+    const w = textW(text, font(15)), h = 18;
     const spots: [number, number, "middle" | "start" | "end"][] = [
       [x, y - Ry - 8, "middle"], [x, y + Ry + h + 1, "middle"], [x + R + 8, y + 5, "start"], [x - R - 8, y + 5, "end"]];
     if (below) spots.unshift(spots.splice(1, 1)[0]);
     const boxOf = ([px, py, a]: (typeof spots)[0]) => { const x0 = a === "middle" ? px - w / 2 : a === "end" ? px - w : px; return { x0: x0 - 3, y0: py - h + 3, x1: x0 + w + 3, y1: py + 5 }; };
-    const clear = (b: { x0: number; y0: number; x1: number; y1: number }) => !solid.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    const clear = (b: Box) => b.x0 > 0 && b.x1 < size.w && !solid.some((o) => hit(b, o));
     const [lx, ly, anchor] = spots.find((sp) => clear(boxOf(sp))) ?? spots[0];
     return (
       <g key={k} className="fi-you">
@@ -268,7 +291,9 @@ function Table({ cam, map, phone, phase, q, qs, qi, ring, guesses, shown, step, 
         style={{ cursor: phase === "ask" ? "crosshair" : undefined }}>
         <defs>{wedge && <radialGradient id="fi-beam" gradientUnits="userSpaceOnUse" cx={wedge.x} cy={wedge.y} r={wedge.R}><stop offset="0" stopColor="#f4f3ef" stopOpacity=".6" /><stop offset="1" stopColor="#f4f3ef" stopOpacity="0" /></radialGradient>}</defs>
         {wedge && <polygon className="fi-beam" fill="url(#fi-beam)" points={wedge.pts} />}
-        <ChipStacks stacks={stacks} r={r} th={th} c={c} stagger={phase === "answer"} count={false} stepMs={step} />
+        <ChipStacks stacks={stacks.filter((k) => !covering.has(k.key))} r={r} th={th} c={c} stagger={phase === "answer"} count={false} stepMs={step} />
+        {covering.size > 0 && <g className="sc-behind"><ChipStacks stacks={stacks.filter((k) => covering.has(k.key))} r={r} th={th} c={c} stagger={phase === "answer"} count={false} stepMs={step} /></g>}
+        {names}
         {main && shown >= 2 && q && (
           <g className="sc-tag fi-tag" textAnchor={main.x > size.w - 170 ? "end" : "start"}>
             <line x1={main.x} y1={main.top + 3} x2={main.x + (main.x > size.w - 170 ? -1 : 1) * (r + 10)} y2={main.top - 10} />

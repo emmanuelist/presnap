@@ -10,6 +10,7 @@
 .fi-you line { stroke: var(--tb-you); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .fi-you text { font: 500 15px var(--sans); fill: var(--tb-you); stroke: #0a0b0d; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 .fi-you { pointer-events: none; }
+.fi-name { font: 500 14px var(--sans); fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 
 .fi-who { min-width: 236px; border-left-color: var(--tb-key); z-index: 2; }
 .fi-who .tb-match { margin: 0; font-size: 20px; }
