@@ -283,3 +283,5 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ### Checked
 - On the built demo, Chromium at 1440×900 and 390×664 and WebKit at 1440×900 and 375×553: the three opening matches to their end screens, 13 pages each reloaded, no console errors, no 404s, no outside requests, no sideways scroll, and the question and keys inside the window at every call.
 - App tests (127), pipeline tests (45), the typecheck.
+- **Afterwards, the first screen on a far connection** (7a0d2e0): a small boot script starts the first round, its map and its pictures at once, and the four fonts the first screen uses are inside the CSS. The README gives both measurements and how each was taken.
+- **A fault in the test browser, not in Presnap:** in the WebKit that Playwright installs (webkit-2405), mouse clicks sometimes land in the wrong place. A click on the end screen's Next button failed on both the live build and the new one at 1440×900, although the button was under the pointer; the second session measured the error (an offset and a scale of about 1.11). Keys and touch work, so the WebKit checks use those.
