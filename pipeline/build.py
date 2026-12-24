@@ -686,7 +686,8 @@ def main() -> None:
     # quiet sites at six clock times (1:20 is the drill field itself)
     fields = {c: (F if c == "1:20" else field(rounds, series_index, clock_target(c))) for c in CLOCKS}
     quiet = quiet_table(fields)
-    quiet["caption"] = "130 matches: VCT Americas 2025, Masters Toronto"
+    # 130 matches provided; one (Paper Rex v Gen.G) has no valid game, so 129 have rounds
+    quiet["caption"] = f"{len({r.series for r in rounds})} matches: VCT Americas 2025, Masters Toronto"
     quiet["clocks"] = CLOCKS
     (out / "quiet.json").write_text(json.dumps(quiet, separators=(",", ":")))
     for name in sorted(F):

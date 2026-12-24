@@ -140,7 +140,7 @@ def parse_casts(args) -> list[dict]:
 
 
 def load_casts(refresh: bool = False) -> list[dict]:
-    """Every round of the 130 matches with its casts; cached outside the repo (about a minute to build)."""
+    """Every round of the 129 matches with usable rounds, with its casts; cached outside the repo (about a minute to build)."""
     cache = OUT / "cache" / "scout-casts.pkl"
     if cache.exists() and not refresh:
         return pickle.loads(cache.read_bytes())

@@ -335,7 +335,12 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
     ];
     if (half === "attacker" && !pick) for (const s of sites) { const [x, y] = at([(s.letter ?? s.at)[0], (s.letter ?? s.at)[1] + 0.062]); solid.push({ x0: x - 46, x1: x + 46, y0: y - 18, y1: y + 6 }); }
     const bounds = { x0: phone ? 2 : left, x1: w - 6, y0: phone ? 2 : 52, y1: h - 4 };
-    const taken: Rect2[] = [];
+    const taken: Rect2[] = [], lines: [number, number, number, number][] = [];
+    // a leader line through a label reads as pointing at it: sample along the line
+    const crosses = ([x1, y1, x2, y2]: [number, number, number, number], b: Rect2) => {
+      for (let t = 0.08; t <= 0.92; t += 0.06) { const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) return true; }
+      return false;
+    };
     const out = new Map<string, Tag>();
     const order = [...mains].sort((a, b) => (b.n + b.m) - (a.n + a.m));
     for (const k of order) {
@@ -348,18 +353,23 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
       let best: { tag: Tag; box: Rect2; cost: number } | null = null;
       for (let lift = 0; lift < 7 && !(best && best.cost === 0); lift++) {
         const base = stackTop + 4 - lift * (phone ? 26 : 38);
-        const cands: [Tag["anchor"], number, number][] = [["start", k.x + gap, base], ["end", k.x - gap, base], ["middle", k.x, stackTop - 14 - lift * (phone ? 26 : 38)]];
-        if (lift === 0) cands.push(["start", k.x + gap, k.y + H * 0.6], ["end", k.x - gap, k.y + H * 0.6]); // beside the base
-        for (const [anchor, x, y] of cands) {
+        const cands: [Tag["anchor"], number, number, boolean?][] = [["start", k.x + gap, base], ["end", k.x - gap, base], ["middle", k.x, stackTop - 14 - lift * (phone ? 26 : 38)]];
+        // beside the base; or under it, where it reads without a line
+        const under = k.y + r * c + H + 8;
+        if (lift === 0) cands.push(["start", k.x + gap, k.y + H * 0.6], ["end", k.x - gap, k.y + H * 0.6], ["middle", k.x, under, true], ["start", k.x - r, under, true], ["end", k.x + r, under, true]);
+        for (const [anchor, x, y, below] of cands) {
           const x0 = anchor === "start" ? x : anchor === "end" ? x - W : x - W / 2;
           const box = { x0, x1: x0 + W, y0: y - H, y1: y + 5 };
           const inside = box.x0 >= bounds.x0 && box.x1 <= bounds.x1 && box.y0 >= bounds.y0 && box.y1 <= bounds.y1;
-          const cost = (inside ? 0 : 1e6) + [...solid, ...taken].filter((q) => overlaps(box, q)).length * 100 + lift;
-          if (!best || cost < best.cost) best = { tag: { x, y, anchor, top: stackTop, lx: anchor === "start" ? x - 4 : anchor === "end" ? x + 4 : x, ly: anchor === "middle" ? y + 4 : y - (phone ? 14 : 18), line: anchor !== "middle" || lift > 0 }, box, cost };
+          const lx = anchor === "start" ? x - 4 : anchor === "end" ? x + 4 : x, ly = anchor === "middle" ? y + 4 : y - (phone ? 14 : 18);
+          const line = !below && (anchor !== "middle" || lift > 0), seg: [number, number, number, number] = [k.x, stackTop + 2, lx, ly];
+          const cost = (inside ? 0 : 1e6) + [...solid, ...taken].filter((q) => overlaps(box, q)).length * 100 + lift
+            + (line ? taken.filter((q) => crosses(seg, q)).length * 100 : 0) + lines.filter((l) => crosses(l, box)).length * 100;
+          if (!best || cost < best.cost) best = { tag: { x, y, anchor, top: stackTop, lx, ly, line }, box, cost };
           if (cost === lift && inside) break;
         }
       }
-      if (best) { taken.push(best.box); out.set(k.key, best.tag); }
+      if (best) { taken.push(best.box); out.set(k.key, best.tag); if (best.tag.line) lines.push([k.x, best.tag.top + 2, best.tag.lx, best.tag.ly]); }
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

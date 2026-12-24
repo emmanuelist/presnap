@@ -145,7 +145,7 @@ export function StayEnd({ rounds, records, next, onNext }: Props) {
             ))}
           </div>
           <section className="st-chart" aria-label="How often the defender nearest the quiet site stayed">
-            <p><span>How often the defender nearest the quiet site <b>stayed</b></span><small>Pros: 130 matches, maps with a mid{span ? ` · ${span}` : ""}</small></p>
+            <p><span>How often the defender nearest the quiet site <b>stayed</b></span><small>Pros: 129 matches, maps with a mid{span ? ` · ${span}` : ""}</small></p>
             {pros && <Chart pros={pros} you={you} fr={fr} />}
           </section>
           {foot}

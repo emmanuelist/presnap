@@ -52,7 +52,7 @@ def load_rounds(team_id: str = TEAM, refresh: bool = False):
     return rounds
 
 
-TOP_EVENTS = ("VCT", "VALORANT Masters")  # VCT Americas 2025 and Masters Toronto: 130 matches
+TOP_EVENTS = ("VCT", "VALORANT Masters")  # VCT Americas 2025 and Masters Toronto: 130 matches provided, 129 with usable rounds
 
 
 def top_series() -> list[dict]:

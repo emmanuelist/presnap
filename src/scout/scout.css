@@ -146,6 +146,8 @@
   .sc-tabs { margin-top: 14px; }
   .sc-tabs button { min-height: 44px; padding: 0 0 2px; font-size: 15px; }
   .sc-map { order: 2; position: relative; inset: auto; height: 310px; margin: 2px 0 0; overflow: hidden; flex: none; }
+  /* the box cuts the drawn table: fade its last rows into the page instead of a hard edge */
+  .sc-map { mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
   .sc-cols { order: 3; margin-top: 10px; }
   .sc-panel > ol { order: 4; overflow: visible; }
   .sc-site { order: 5; }

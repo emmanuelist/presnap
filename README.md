@@ -4,7 +4,7 @@ Rehearse an opponent's real VALORANT rounds. Two drills, on the same table. In *
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** from the 130 VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data: 874 call-the-site drills in 215 sessions on all 11 maps, and 1,687 stay-or-leave drills in 449 sessions on the eight maps with a mid. The opening is three matches: G2 attacking MIBR on Split (3 May 2025, call the site: rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, stay or leave as Cloud9: rounds 2, 3, 4, 5, 8, 11 and 12) and NRG v Cloud9 on Lotus (29 August, call the site as Cloud9: rounds 15, 19, 20 and 23). After that, the **library** (`?library`) holds every drill.
+**Status:** from the VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data (130 provided; 129 have usable rounds, because Paper Rex v Gen.G has no valid game, so every count below says 129): 874 call-the-site drills in 215 sessions on all 11 maps, and 1,687 stay-or-leave drills in 449 sessions on the eight maps with a mid. The opening is three matches: G2 attacking MIBR on Split (3 May 2025, call the site: rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, stay or leave as Cloud9: rounds 2, 3, 4, 5, 8, 11 and 12) and NRG v Cloud9 on Lotus (29 August, call the site as Cloud9: rounds 15, 19, 20 and 23). After that, the **library** (`?library`) holds every drill.
 
 Every screen has an address, so a link opens one session (`?session=g2-esports-v-cloud9-ascent-2025-08-17`), one round (`?drill=split-2775993-r23`), a library cell (`?library=stay&cell=g2-esports.ascent`) or a quiet sites cell (`?quiet=ascent-A`), and a reload keeps you there. Local only: there is no hosted demo yet.
 
@@ -76,7 +76,7 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 
 **Evidence comes only from matches played before the round**: what a coach would really have had. "Before" is by full scheduled start time, because some teams played two matches in a day.
 
-- **Pool:** every team's attack rounds on the drill's map that ended in a plant, from the 130 matches (valid games only, `meta/games.csv`, `session_valid`). Each earlier round is frozen at its own stop.
+- **Pool:** every team's attack rounds on the drill's map that ended in a plant, from the 129 matches (valid games only, `meta/games.csv`, `session_valid`). Each earlier round is frozen at its own stop.
 - **The stop:** the moment the feed recorded nearest 20 s after barrier drop (between 16 and 28 s) at which every living attacker has a real position sample within 0.75 s. No interpolated moment is ever the question.
 - **A round counts** when the attackers planted, it has a stop, at least four attackers are alive there, and the plant came at least 8 s after it.
 - **Site:** the site callout nearest the plant position. **Region:** each player is placed at the nearest named callout. A site is **quiet** when no living attacker's nearest callout belongs to it.
@@ -85,7 +85,7 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 
 ### Does the method work, or did we pick rounds that make it look good?
 
-The pipeline scores the method on every testable attack round in the 130 matches, not only the drills. A round is testable when it passes the counting rules above and has at least 40 earlier rounds from 5 matches.
+The pipeline scores the method on every testable attack round in the 129 matches, not only the drills. A round is testable when it passes the counting rules above and has at least 40 earlier rounds from 5 matches.
 
 | Rounds | The 7 similar rounds named the site | Count them | Always guessing the usual site |
 |---|---|---|---|
