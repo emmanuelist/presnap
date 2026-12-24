@@ -6,6 +6,7 @@ import {
 import type { Method } from "./table/panels";
 import { TableScreen, type Progress } from "./table/TableScreen";
 import { EndScreen } from "./end/EndScreen";
+import { QuietPage } from "./quiet/QuietPage";
 import { revealSpeed, skips } from "./table/reveal";
 import { clockAt, formatClock } from "./tape";
 import { useTape } from "./useTape";
@@ -30,6 +31,19 @@ const get = async <T,>(path: string): Promise<T> => {
 };
 
 export function App() {
+  // ?quiet=ascent-A: the quiet sites page, which needs no drill
+  const quietPage = useMemo(() => new URLSearchParams(window.location.search).has("quiet"), []);
+  return quietPage ? <QuietRoute /> : <Drills />;
+}
+
+function QuietRoute() {
+  const [sessions, setSessions] = useState<SessionInfo[]>([]);
+  useEffect(() => { get<Index>("/derived/index.json").then((ix) => setSessions(ix.sessions)).catch(() => {}); }, []);
+  const getMap = useCallback((name: string) => get<MapData>(`/derived/map-${name}.json`), []);
+  return <QuietPage sessions={sessions} getMap={getMap} />;
+}
+
+function Drills() {
   const fetchRound = useMemo(() => makeCache(get), []);
   const [index, setIndex] = useState<Index | null>(null);
   const [session, setSession] = useState<SessionInfo | null>(null);

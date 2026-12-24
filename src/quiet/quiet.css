@@ -1,0 +1,98 @@
+/* Quiet sites, every map (internal/design/quiet-*.png) */
+.qs-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.qs-map { position: absolute; inset: 0; }
+.qs-left { left: 20px; top: 20px; bottom: 20px; width: 400px; padding: 14px 18px 26px; display: flex; flex-direction: column; overflow: hidden; }
+.qs-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.qs-name { flex: none; font: 600 13px/1 var(--sans); letter-spacing: 0.02em; color: var(--tb-mute); text-decoration: none; }
+.qs-name:hover { color: var(--tb-text); }
+.qs-name:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 3px; }
+.qs-when { font: 400 12px/1.3 var(--sans); color: var(--tb-soft); margin: 0; text-align: right; }
+.qs h1 { font: 600 32px/1.06 var(--sans); letter-spacing: -0.01em; color: var(--tb-text); margin: 12px 0 0; }
+.qs-sub { font: 400 15px/1.4 var(--sans); color: var(--tb-soft); margin: 10px 0 0; }
+
+.qs-lens { display: flex; justify-content: space-between; margin-top: 18px; border-bottom: 1px solid var(--tb-hair); }
+.qs-lens button { background: none; border: 0; padding: 6px 0 9px; font: 500 14px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--tb-soft); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.qs-lens button[aria-pressed="true"] { color: var(--tb-text); box-shadow: inset 0 -2px 0 var(--tb-text); }
+.qs-lens button:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
+
+/* the table never runs past the panel: fixed layout, the width of the panel */
+.qs table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin-top: 8px; }
+.qs thead th { font: 500 12px/1 var(--mono); color: var(--tb-mute); padding: 4px 0 4px; text-align: center; }
+.qs thead th:first-child { width: 74px; }
+.qs tbody th { text-align: left; font: 500 15px/1 var(--sans); color: var(--tb-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs td { padding: 0; height: 39px; }
+.qs td button { width: 100%; height: 100%; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 2px; display: grid; align-content: center; justify-items: start; gap: 3px; padding: 0 9px; cursor: pointer; color: #fff; overflow: hidden; }
+.qs td button b { font: 600 17px/1 var(--sans); }
+.qs td button i { font: 400 11px/1 var(--mono); font-style: normal; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; white-space: nowrap; }
+.qs td button[aria-pressed="true"] { outline: 2px solid var(--tb-key); outline-offset: 0; }
+.qs td button:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 1px; }
+
+.qs-foot { margin-top: auto; display: grid; gap: 12px; padding-top: 10px; }
+.qs-foot p { font: 400 12px/1.4 var(--sans); color: var(--tb-mute); margin: 0; }
+.qs-go {
+  min-height: 54px; border: 0; border-radius: 4px; cursor: pointer; white-space: nowrap;
+  background: linear-gradient(#f4f3ef, var(--tb-key)); color: #121316; font: 600 18px/1 var(--sans);
+  box-shadow: 0 8px 0 var(--tb-key-edge), 0 12px 20px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff;
+}
+.qs-go:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--tb-key-edge), inset 0 1px 0 #fff; }
+.qs-go:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 5px; }
+
+.qs-why { left: 440px; right: 20px; bottom: 20px; padding: 18px 18px 20px; }
+.qs-why p { font: 400 12px/1.3 var(--sans); color: var(--tb-soft); margin: 0; }
+.qs-why p b { color: var(--tb-text); font-weight: 600; }
+.qs-why p .is-hit { float: right; color: var(--tb-attack); }
+.qs-why .qs-nomid { margin-top: 6px; color: var(--tb-mute); }
+.qs-why ol { display: flex; gap: 26px; list-style: none; margin: 14px 0 0; padding: 0; }
+.qs-why li { display: grid; gap: 10px; min-width: 0; }
+.qs-ticks { display: flex; gap: 2px; height: 26px; }
+.qs-ticks i { flex: 1; min-width: 0; border-radius: 1px; background: rgb(236 235 230 / 0.36); }
+.qs-ticks i.is-hit { background: var(--tb-attack); }
+.qs-group { display: grid; gap: 4px; font: 400 15px/1.2 var(--sans); color: var(--tb-text); }
+.qs-group small { font: 500 14px/1.3 var(--mono); color: var(--tb-soft); }
+
+.qs-letter { color: rgb(242 242 238 / 0.5); }
+.qs-letter.is-on { color: rgb(242 242 238 / 0.95); }
+.qs-dots circle { fill: rgb(236 235 230 / 0.42); }
+.qs-dots.is-hit circle { fill: var(--tb-attack); stroke: #2a0f05; stroke-width: 0.8; }
+.qs-label text { font: 500 16px var(--sans); fill: var(--tb-soft); text-anchor: middle; stroke: #0a0b0d; stroke-width: 5px; paint-order: stroke; }
+.qs-label .n { font: 600 42px var(--sans); fill: var(--tb-attack); letter-spacing: -0.02em; }
+.qs-label .n tspan { font: 500 20px var(--sans); fill: var(--tb-soft); letter-spacing: 0; }
+
+/* short screens: the heading on one line and the cells read across */
+@media (max-height: 800px) and (min-width: 761px) {
+  .qs h1 { font-size: 26px; margin-top: 4px; }
+  .qs h1 br { display: none; }
+  .qs-sub { margin-top: 6px; font-size: 14px; }
+  .qs-lens { margin-top: 10px; }
+  .qs td { height: 31px; }
+  .qs td button { grid-auto-flow: column; justify-content: space-between; align-items: baseline; padding: 0 6px; }
+  .qs td button b { font-size: 15px; }
+  .qs td button i { font-size: 9.5px; }
+  .qs-foot { gap: 8px; }
+  .qs-go { min-height: 44px; }
+  .qs-left { padding-top: 12px; padding-bottom: 18px; }
+}
+
+/* phone: the words, the clock, the map, who has mid, the table, then the button */
+@media (max-width: 760px) {
+  .tb.qs { position: static; min-height: 100dvh; overflow: visible; }
+  .qs-stage { position: static; display: flex; flex-direction: column; padding: 18px 16px 24px; overflow: visible; }
+  .qs-left { display: contents; }
+  .qs-top { order: 0; }
+  .qs h1 { order: 1; font-size: 30px; }
+  .qs-sub { order: 1; }
+  .qs-lens { order: 2; margin-top: 16px; }
+  .qs-map { order: 3; position: relative; inset: auto; height: 250px; margin: 6px -16px 0; overflow: hidden; }
+  .qs-why { order: 4; position: static; width: auto; margin-top: 6px; padding: 14px 14px 16px; }
+  .qs table { order: 5; margin: 14px 0 0; }
+  .qs-foot { order: 6; margin-top: 16px; }
+  .qs-why p .is-hit { float: none; display: block; margin-top: 4px; }
+  .qs-why ol { display: grid; gap: 12px; margin-top: 12px; }
+  .qs-why li { display: grid; gap: 5px; flex: none !important; }
+  /* one column width for every group, so a group of 24 is shorter than a group of 71 */
+  .qs-ticks { order: 2; height: 14px; gap: 1px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  .qs-group { order: 1; display: flex; justify-content: space-between; font-size: 13px; }
+  .qs-label .n { font-size: 28px; }
+  .qs-label .n tspan { font-size: 15px; }
+  .qs-label text { font-size: 13px; }
+}
