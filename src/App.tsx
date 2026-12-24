@@ -8,6 +8,7 @@ import { TableScreen, type Progress } from "./table/TableScreen";
 import { EndScreen } from "./end/EndScreen";
 import { QuietPage } from "./quiet/QuietPage";
 import { StayEnd } from "./stay/StayEnd";
+import { Library } from "./library/Library";
 import { addMine } from "./stay/mine";
 import { revealSpeed, skips } from "./table/reveal";
 import { clockAt, formatClock } from "./tape";
@@ -34,8 +35,19 @@ const get = async <T,>(path: string): Promise<T> => {
 
 export function App() {
   // ?quiet=ascent-A: the quiet sites page, which needs no drill
-  const quietPage = useMemo(() => new URLSearchParams(window.location.search).has("quiet"), []);
-  return quietPage ? <QuietRoute /> : <Drills />;
+  const q = useMemo(() => new URLSearchParams(window.location.search), []);
+  // ?library: every drill by opponent and map
+  if (q.has("library")) return <LibraryRoute />;
+  return q.has("quiet") ? <QuietRoute /> : <Drills />;
+}
+
+function LibraryRoute() {
+  const [ix, setIx] = useState<Index | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { get<Index>("/derived/index.json").then(setIx).catch((e: Error) => setError(e.message)); }, []);
+  if (error) return <Shell><p className="state state-error" role="alert">No drill data found. Run <code>npm run data</code>, then reload.</p></Shell>;
+  if (!ix) return <Shell><p className="state">Loading the library…</p></Shell>;
+  return <Library entries={ix.drills} sessions={ix.sessions} />;
 }
 
 function QuietRoute() {

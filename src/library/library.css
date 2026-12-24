@@ -1,0 +1,69 @@
+/* The library (internal/design/library*.png). Every tick is one real round. */
+.tb.lb { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 28px 44px 24px; row-gap: 16px; }
+.lb header { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.tb.lb h1 { font: 600 36px/1.05 var(--sans); letter-spacing: -0.015em; margin: 0; }
+.lb-legend { font: 400 15px/1.3 var(--sans); color: var(--tb-soft); margin: 9px 0 0; }
+.lb-legend b { font-weight: 500; color: var(--tb-you); }
+.lb-legend button { background: none; border: 0; border-bottom: 1px solid rgb(143 198 236 / 0.5); padding: 2px 0; margin-left: 8px; font: inherit; color: var(--tb-soft); cursor: pointer; }
+.lb-legend button:hover { color: var(--tb-text); }
+.lb nav { display: flex; gap: 26px; }
+.lb nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; min-height: 44px; font: 500 16px/1 var(--sans); color: var(--tb-soft); cursor: pointer; }
+.lb nav button[aria-pressed="true"] { color: var(--tb-text); border-color: var(--tb-key); }
+.lb nav small { font: 500 13px/1 var(--mono); color: var(--tb-mute); margin-left: 5px; }
+.lb button:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
+
+/* the table scrolls inside its own area when the window is short; the footer never covers it */
+.lb-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3a3d43 transparent; }
+.lb table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.lb thead th { position: sticky; top: 0; z-index: 1; background: var(--tb-bg, #0a0b0d); font: 500 13px/1 var(--sans); color: var(--tb-mute); text-align: left; padding: 0 0 8px 8px; }
+.lb thead th:first-child { width: 132px; }
+.lb tbody tr { border-top: 1px solid rgb(255 255 255 / 0.07); }
+.lb tbody th { text-align: left; font: 500 15px/1 var(--sans); color: var(--tb-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.lb tbody th small { font: 400 12px/1 var(--mono); color: var(--tb-mute); margin-left: 8px; }
+.lb td { padding: 2px 0; }
+.lb td button { width: 100%; min-height: 26px; background: none; border: 0; border-radius: 2px; padding: 3px 8px; display: flex; flex-wrap: wrap; align-content: center; gap: 2px; cursor: pointer; }
+.lb td button:hover { background: rgb(255 255 255 / 0.05); }
+.lb td button[aria-pressed="true"] { background: rgb(255 255 255 / 0.07); outline: 2px solid var(--tb-key); outline-offset: -1px; }
+.lb td button:focus-visible { outline: 2px solid var(--tb-you); outline-offset: -1px; }
+.lb td i, .lb-map i { width: 5px; height: 10px; background: rgb(236 235 230 / 0.4); }
+.lb.is-stay td button { gap: 2px 1px; }
+.lb.is-stay td i { width: 3px; height: 9px; }
+.lb i.c9 { background: rgb(143 198 236 / 0.85); }
+.lb i.on { background: var(--tb-key); }
+.lb i.c9.on { background: #bfe3fa; }
+.lb i.off { background: none; box-shadow: inset 0 0 0 1px rgb(236 235 230 / 0.75); }
+
+.lb-foot { display: flex; justify-content: flex-end; align-items: center; gap: 26px; border-top: 1px solid var(--tb-hair); padding-top: 14px; }
+.lb-foot p { font: 400 16px/1.2 var(--sans); color: var(--tb-soft); margin: 0; }
+.lb-foot p b { color: var(--tb-text); font-weight: 600; margin-right: 6px; }
+.tb.lb .lb-go { min-height: 48px; padding: 0 40px; font: 600 18px/1 var(--sans); }
+.lb-go:disabled { opacity: 0.4; cursor: default; }
+
+@media (max-height: 800px) and (min-width: 761px) {
+  .tb.lb { padding: 20px 44px 16px; row-gap: 12px; }
+  .tb.lb h1 { font-size: 30px; }
+  .lb-legend { margin-top: 6px; font-size: 14px; }
+  .lb td button { min-height: 22px; }
+  .lb-foot { padding-top: 10px; }
+  .tb.lb .lb-go { min-height: 42px; }
+}
+
+/* phone: a list of opponents, one open at a time; Rehearse stays at the bottom */
+.tb.lb.is-phone { position: static; display: block; padding: 22px 16px 104px; min-height: 100dvh; box-sizing: border-box; }
+.tb.lb.is-phone h1 { font-size: 30px; line-height: 1.12; }
+.lb.is-phone nav { margin: 18px 0 0; gap: 22px; border-bottom: 1px solid var(--tb-hair); }
+.lb.is-phone .lb-legend { margin: 14px 0 8px; font-size: 14px; line-height: 1.5; }
+.lb.is-phone ul { list-style: none; margin: 0; padding: 0; }
+.lb.is-phone > ul > li { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.lb-team, .lb-map { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 500 17px/1 var(--sans); color: var(--tb-text); }
+.lb-team small { font: 500 14px/1 var(--mono); color: var(--tb-mute); }
+.lb-team:focus-visible, .lb-map:focus-visible { outline: 2px solid var(--tb-you); outline-offset: -2px; }
+.lb.is-phone ul ul { padding: 0 0 12px; }
+.lb-map { display: grid; grid-template-columns: 78px 1fr; min-height: 44px; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); font: 400 15px/1 var(--sans); color: var(--tb-soft); border: 1px solid transparent; border-radius: 3px; }
+.lb-map[aria-pressed="true"] { border-color: var(--tb-key); color: var(--tb-text); background: rgb(255 255 255 / 0.05); }
+.lb-map em { display: flex; flex-wrap: wrap; gap: 3px 2px; }
+.lb-map i { width: 7px; height: 13px; }
+.lb.is-stay .lb-map i { width: 4px; height: 12px; }
+.lb.is-phone .lb-foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 16px 18px; justify-content: space-between; gap: 14px; background: #0e0f12; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.lb.is-phone .lb-foot p { font-size: 14px; line-height: 1.35; }
+.lb.is-phone .lb-go { min-height: 52px; width: 150px; padding: 0; }
