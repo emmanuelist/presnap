@@ -21,7 +21,7 @@ async function load(): Promise<{ drill: Drill; map: MapData }> {
     return r.json() as Promise<T>;
   };
   // The pipeline's drill order is the play order; the first one opens unless
-  // the link names a drill (?drill=g2-ascent-01).
+  // the link names a drill (?drill=g2-ascent-r12).
   const index = await get<{ drills: { id: string }[] }>("/derived/index.json");
   const asked = new URLSearchParams(window.location.search).get("drill");
   const id = index.drills.find((d) => d.id === asked)?.id ?? index.drills[0].id;

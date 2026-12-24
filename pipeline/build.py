@@ -17,40 +17,33 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from grid import Round, read_csv  # noqa: E402
+from grid import Round, read_csv, ts  # noqa: E402
 from parse import TEAM, load_rounds  # noqa: E402
 from paths import DATA, OUT  # noqa: E402
 
-# A drill is a real round, a freeze moment and the habit it tests. The round
-# was chosen because three independent signals agree on it (see README):
-# the rule below, look-alike rounds from other matches, and a player tell.
+# A drill is a real round and the moment the tape stops. The match is picked
+# by hand; its rounds are not. Every round listed here passes the drill rule
+# (see `selection` below), and none was dropped for going the wrong way.
+MIBR_SPLIT = "2775993"  # G2 v MIBR, VCT Americas Stage 1 2025 Playoffs, map 3
 DRILLS = [
-    {
-        "id": "g2-split-01",
-        "team": TEAM,
-        "map": "split",
-        "series": "2775993",  # G2 v MIBR, VCT Americas Stage 1 2025 Playoffs, map 3
-        "round": 19,
-        # 1:20 on the round clock. Not 1:15: that falls in a 4.6 s gap between samples.
-        "freeze_at": 20.0,
-        "tell_player": None,
-    },
-    {
-        "id": "g2-ascent-01",
-        "team": TEAM,
-        "map": "ascent",
-        "series": "2775994",  # G2 v Sentinels, VCT Americas Stage 1 2025 Playoffs
-        "round": 12,
-        "freeze_at": 25.0,  # seconds after barrier drop: 1:15 on the round clock
-        "tell_player": "valyn",
-    },
+    *({"id": f"g2-split-r{n}", "team": TEAM, "map": "split", "series": MIBR_SPLIT, "round": n,
+       "session": "g2-mibr-split", "tell_player": None} for n in (14, 16, 17, 19, 22, 23)),
+    # a second map, kept for checking the screens off Split
+    {"id": "g2-ascent-r12", "team": TEAM, "map": "ascent", "series": "2775994",  # G2 v Sentinels
+     "round": 12, "session": None, "tell_player": "valyn"},
 ]
+DEBUG_RATIOS = False
 ROUND_CLOCK = 100.0  # VALORANT action phase, seconds
 # GRID positions in the first seconds after barrier drop arrive ahead of the
 # clock: attackers show up past the lobbies sooner than anyone can run there.
 # By ~10 s the depth matches running speed from spawn, so the tape starts here.
 TAPE_START = 10.0
 LOOKALIKES = 7
+# The tape stops on a moment the feed recorded, as close to STOP_TARGET after
+# barrier drop as it can, where every living attacker has a real position.
+STOP_TARGET, STOP_WINDOW, STOP_NEAR = 20.0, (16.0, 28.0), 0.75
+# The drill rule. It never looks at how the round ended.
+RULE = {"agree": 6, "earlier_rounds": 15, "earlier_matches": 3, "buy": (25, 35), "alive": 4, "plant_after": 8}
 GRID_CELLS = 192
 FINE_CELLS = 384  # sharper traffic texture for the freeze screen's slab
 
@@ -185,6 +178,34 @@ def nobody_a_side(look: list[dict]) -> bool:
     return not any(p["super"] == "A" for p in look)
 
 
+def alive_attackers(r: Round, team: str, t: float) -> list[str]:
+    return [pid for pid, p in r.players.items() if p.team == team and not dead_by(r, pid, t)]
+
+
+def choose_stop(r: Round, team: str) -> float:
+    """The recorded moment nearest STOP_TARGET at which every living attacker
+    has a real position sample within STOP_NEAR seconds."""
+    lo, hi = STOP_WINDOW
+    att = [pid for pid, p in r.players.items() if p.team == team]
+    times = sorted({s[0] for pid in att for s in r.tracks.get(pid, []) if lo <= s[0] <= hi})
+
+    def covered(t: float) -> bool:
+        return all(any(abs(s[0] - t) <= STOP_NEAR for s in r.tracks.get(pid, []))
+                   for pid in alive_attackers(r, team, t))
+
+    ok = [t for t in times if covered(t)]
+    if not ok:
+        raise SystemExit(f"no recorded stop for {r.series} r{r.number} in {lo:.0f}-{hi:.0f} s")
+    return min(ok, key=lambda t: abs(t - STOP_TARGET))
+
+
+def earlier_series(series_index: dict, series: str) -> set[str]:
+    """Matches scheduled before this one, by full start time: G2 played two
+    matches on 3 May 2025, so the date alone can't tell them apart."""
+    start = ts(series_index[series]["scheduled_start"])
+    return {k for k, v in series_index.items() if ts(v["scheduled_start"]) < start}
+
+
 # ── drill ───────────────────────────────────────────────────────────────────
 
 def fix_names(rounds: list[Round]) -> None:
@@ -220,7 +241,7 @@ def round_label(r: Round, series_index: dict, team: str) -> dict:
 
 
 def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
-    team, T = cfg["team"], cfg["freeze_at"]
+    team = cfg["team"]
     m = map_meta(cfg["map"])
     frame, reg = Frame(m), Regions(m)
     on_map = [r for r in rounds if r.map == cfg["map"]]
@@ -232,16 +253,19 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     assert r.sides.get(team) == "attacker" and r.plant, "drill round must be an attack round with a plant"
     # A long freeze can mean the feed logged barrier drop late; drills use
     # only rounds whose buy phase has the normal length.
-    assert r.freeze is not None and 25 <= r.freeze <= 35, f"drill round freeze was {r.freeze}s"
+    T = choose_stop(r, team)
     look = attackers_at(r, team, T, reg)
     site = reg.site(r.plant["at"])
 
-    # Evidence is computed on OTHER matches only, never the drill's own series.
-    others = [x for x in pool if x.series != r.series and x.plant["t"] >= T + 8]
+    # Evidence comes only from matches played before this one: what a coach
+    # would really have had. A round counts if its plant came at least
+    # RULE["plant_after"] s after the stop, so it was still open at that moment.
+    before = earlier_series(series_index, r.series)
+    others = [x for x in pool if x.series in before and x.plant["t"] >= T + RULE["plant_after"]]
     looks = {id(x): attackers_at(x, team, T, reg) for x in others}
     others = [x for x in others if looks[id(x)]]
 
-    base_pool = [x for x in pool if x.series != r.series]
+    base_pool = [x for x in pool if x.series in before]
     base = Counter(x.site for x in base_pool)
     rule_yes = Counter(x.site for x in others if nobody_a_side(looks[id(x)]))
     rule_no = Counter(x.site for x in others if not nobody_a_side(looks[id(x)]))
@@ -262,6 +286,21 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
         },
         "distance": round(chamfer(look, looks[id(x)])),
     } for x in near]
+
+    near_sites = Counter(x.site for x in near)
+    agree = near_sites.most_common(1)[0][1] if near else 0
+    checks = {
+        "agree": agree >= RULE["agree"],
+        "earlierRounds": len(others) >= RULE["earlier_rounds"] and len({x.series for x in others}) >= RULE["earlier_matches"],
+        "buy": r.freeze is not None and RULE["buy"][0] <= r.freeze <= RULE["buy"][1],
+        "alive": len(look) >= RULE["alive"],
+        "plantAfter": r.plant["t"] >= T + RULE["plant_after"],
+    }
+    if not all(checks.values()):
+        raise SystemExit(f"{cfg['id']} fails the drill rule: {checks}")
+    selection = {"passes": True, "checks": checks, "agree": agree, "of": len(near), "rule": RULE,
+                 "earlierMatches": len({x.series for x in others}),
+                 "byMatch": dict(Counter(x.series for x in near))}
 
     tell_name = cfg.get("tell_player")
     tell_now = next((p for p in look if p["name"] == tell_name), None)
@@ -299,12 +338,13 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     series_games = [g for g in read_csv(DATA / "meta" / "games.csv") if g["series_id"] == r.series and g["session_valid"] == "True"]
     game_no = next((int(g["game_number"]) for g in series_games if g["game_id"] == r.game), None)
 
-    for p in look:
+    for p in look if DEBUG_RATIOS else []:
         da = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] == "A")
         dmb = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] in ("Mid", "B"))
         print(f"   {p['name']:8} {p['super']} {p['region']:10} nearest A {da:5.0f}  nearest Mid/B {dmb:5.0f}  ratio {da / max(dmb, 1):.1f}")
     return {
         "id": cfg["id"],
+        "session": cfg.get("session"),
         "map": cfg["map"],
         "mapName": m["displayName"],
         "attack": {"id": team, "name": display_team(r.team_names[team])},
@@ -338,10 +378,13 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
             },
             "lookalikes": lookalikes,
             "tell": tell,
+            "earlier": sorted(before & {x.series for x in pool}, key=lambda k: series_index[k]["scheduled_start"]),
         },
+        "selection": selection,
         "method": {
             "pool": f"{r.team_names[team]} attack rounds on {m['displayName']} with a plant, from valid games in {len({x.series for x in pool})} series",
-            "excluded": "rounds with no plant; the drill's own match is left out of every count",
+            "excluded": "rounds with no plant; only matches scheduled before this one count, and only rounds whose plant came at least 8 s after the stop",
+            "stop": f"the recorded moment nearest {STOP_TARGET:.0f} s after barrier drop ({STOP_WINDOW[0]:.0f}-{STOP_WINDOW[1]:.0f} s) at which every living attacker has a real position within {STOP_NEAR} s",
             "site": "the site callout nearest the plant position",
             "regions": "each player is placed at the nearest named callout",
             "positions": "GRID samples positions when events happen (about once a second, sometimes several seconds apart); dots move in straight lines between samples",
@@ -386,12 +429,17 @@ def main() -> None:
     for cfg in DRILLS:
         d = build_drill(cfg, rounds, series_index)
         (out / f"drill-{d['id']}.json").write_text(json.dumps(d, separators=(",", ":")))
-        index.append({"id": d["id"], "map": d["map"], "attack": d["attack"]["name"], "defend": d["defend"]["name"],
+        index.append({"id": d["id"], "session": d["session"], "map": d["map"], "attack": d["attack"]["name"], "defend": d["defend"]["name"],
                       "round": d["source"]["round"], "date": d["source"]["date"]})
-        ev = d["evidence"]
-        print(f"drill {d['id']}: {d['attack']['name']} v {d['defend']['name']} r{d['source']['round']} -> {d['plant']['site']}"
-              f" | rule {ev['rule']['yes']} / {ev['rule']['no']} | lookalikes {Counter(x['site'] for x in ev['lookalikes'])}"
-              f" | tell {ev['tell']}")
+        ev, rule = d["evidence"], d["evidence"]["rule"]
+        earlier = Counter(rule["yes"]) + Counter(rule["no"])
+        side = rule["yes"] if rule["applies"] else rule["no"]
+        print(f"{d['id']:14} {d['source']['score']['attack']}-{d['source']['score']['defend']}  stop {d['freezeAt']:.2f}"
+              f"  earlier A {earlier.get('A', 0)} B {earlier.get('B', 0)} ({rule['series']} matches)"
+              f"  {'nobody' if rule['applies'] else 'someone'} on A: {dict(sorted(side.items()))}"
+              f"  similar {dict(Counter(x['site'] for x in ev['lookalikes']).most_common())}"
+              f"  planted {d['plant']['site']} {d['plant']['t']:.1f}  tell {ev['tell']}"
+              f"  by match {d['selection']['byMatch']}")
     (out / "index.json").write_text(json.dumps({"drills": index}, separators=(",", ":")))
     print(f"wrote {len(maps)} map(s), {len(index)} drill(s) -> {out}")
 

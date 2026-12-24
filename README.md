@@ -4,7 +4,7 @@ Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map an
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** two drills, both G2 Esports attacking. The opener is Split v MIBR (VCT Americas Stage 1 2025 Playoffs, map 3, round 19, 9–9). The second is Ascent v Sentinels (round 12). Open a drill directly with `?drill=g2-ascent-01`. Local only: there is no hosted demo yet.
+**Status:** two drills, both G2 Esports attacking. The opener is Split v MIBR (VCT Americas Stage 1 2025 Playoffs, map 3, round 19, 9–9). The second is Ascent v Sentinels (round 12). Open a drill directly with `?drill=g2-ascent-r12`. Local only: there is no hosted demo yet.
 
 **Drills are hand-picked.** Each round is chosen by hand for a normal buy phase and a fair read (see "Choosing the round"), not drawn at random.
 

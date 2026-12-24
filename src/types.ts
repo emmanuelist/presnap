@@ -24,6 +24,8 @@ export interface RoundLabel {
 
 export interface Drill {
   id: string;
+  /** the set of drills this one is played in, in round order */
+  session: string | null;
   map: string;
   mapName: string;
   attack: { id: string; name: string };
@@ -58,6 +60,17 @@ export interface Drill {
     /** nearest first; positions are that round's attackers at the same moment */
     lookalikes: (RoundLabel & { site: Site; positions: XY[]; plant: { at: XY; t: number }; distance: number })[];
     tell: { player: string; where: string; counts: Counts } | null;
+    /** series ids of the earlier matches the counts come from, oldest first */
+    earlier: string[];
+  };
+  /** the drill rule, which never looks at the result */
+  selection: {
+    passes: boolean;
+    checks: Record<string, boolean>;
+    agree: number;
+    of: number;
+    earlierMatches: number;
+    byMatch: Record<string, number>;
   };
   method: Record<string, string>;
 }
