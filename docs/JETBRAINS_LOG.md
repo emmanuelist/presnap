@@ -10,7 +10,7 @@ A running record of what WebStorm and JetBrains Air were used for while building
 
 ### WebStorm
 - **Project model.** WebStorm created the project's `.idea/` (a `WEB_MODULE`, `cloud9.iml`, `modules.xml`) when the folder was opened, at 11:29. `.idea/` is committed as evidence. Only per-user files (`workspace.xml`, `shelf/`, usage statistics) are ignored.
-- **Host for the session.** Everything below ran inside WebStorm. `air-ide whoami` reported `product: WS`, `build: 263.9005.87`, `agent: claude`, project `/Users/emmanuelist/Documents/hackathons/cloud9`.
+- **Host for the session.** Everything below ran inside WebStorm. `air-ide whoami` reported `product: WS`, `build: 263.9005.87`, `agent: claude`, project: the project folder.
 
 ### JetBrains Air
 - **Agent session.** The whole build ran as one Air agent session (Claude Code as the agent). In that session the agent:
