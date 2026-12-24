@@ -33,28 +33,41 @@ function derived(): Plugin {
   };
 }
 
-// Static hosts that read a _headers file (Netlify, Cloudflare Pages): hashed files forever, the data briefly.
-const HEADERS = `/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-/derived/*
-  Cache-Control: public, max-age=600
-/*
-  X-Robots-Tag: noindex
-  Referrer-Policy: no-referrer
-`;
+// Only our own files: no outside requests, ever. Inline styles are React's style attributes; data: fonts are the small ones Vite inlines into the CSS.
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+  + "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+// Hashed files forever, the data briefly; not indexed until we submit. The same rules for both kinds of host:
+// _headers (Netlify, Cloudflare Pages) and vercel.json (Vercel, which doesn't read _headers).
+const RULES: [string, string, [string, string][]][] = [
+  ["/assets/*", "/assets/(.*)", [["Cache-Control", "public, max-age=31536000, immutable"]]],
+  ["/derived/*", "/derived/(.*)", [["Cache-Control", "public, max-age=600"]]],
+  ["/*", "/(.*)", [["X-Robots-Tag", "noindex"], ["Referrer-Policy", "no-referrer"], ["X-Content-Type-Options", "nosniff"], ["Content-Security-Policy", CSP]]],
+];
+const HEADERS = RULES.map(([path, , hs]) => `${path}\n${hs.map(([k, v]) => `  ${k}: ${v}`).join("\n")}\n`).join("");
+const VERCEL = { headers: RULES.map(([, source, hs]) => ({ source, headers: hs.map(([key, value]) => ({ key, value })) })) };
+// shared links need the picture's full address: VITE_SITE_URL, required when building to publish (npm run build:publish)
+const SITE = (process.env.VITE_SITE_URL ?? "").replace(/\/+$/, "");
+const PUBLISH = process.env.PRESNAP_PUBLISH === "1";
 
 function demo(): Plugin {
   let outDir = "dist-demo";
   return {
     name: "presnap-demo",
     apply: "build",
-    configResolved(c) { outDir = c.build.outDir; },
-    // not indexed until we submit
-    transformIndexHtml: (html) => html.replace("</head>", `    <meta name="robots" content="noindex, nofollow" />\n  </head>`),
+    configResolved(c) {
+      outDir = c.build.outDir;
+      if (PUBLISH && !/^https:\/\//.test(SITE)) throw new Error("build:publish needs VITE_SITE_URL, the site's full https address, for the picture shared links show");
+    },
+    // not indexed until we submit; our own files only; the share picture's full address when the site is known
+    transformIndexHtml: (html) => html
+      .replace("</head>", `    <meta name="robots" content="noindex, nofollow" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP.replace(/; frame-ancestors 'none'/, "")}" />\n  </head>`)
+      .replace('content="/derived/og.png"', `content="${SITE}/derived/og.png"`)
+      .replace("</title>", SITE ? `</title>\n    <meta property="og:url" content="${SITE}/" />` : "</title>"),
     closeBundle() {
       if (!existsSync(resolve(OUT, "index.json"))) throw new Error(`no demo data at ${OUT}: run npm run demo:data first`);
       cpSync(OUT, resolve(outDir, "derived"), { recursive: true });
       writeFileSync(resolve(outDir, "_headers"), HEADERS);
+      writeFileSync(resolve(outDir, "vercel.json"), JSON.stringify(VERCEL, null, 2) + "\n");
     },
   };
 }

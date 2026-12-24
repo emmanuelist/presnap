@@ -119,7 +119,7 @@ export function Library({ entries, sessions, demo }: Props) {
   const legend = (
     <>{note}<p className="lb-legend">
       Every tick is a real round. <b>Blue: {FOCUS} was defending.</b>{" "}
-      <button type="button" aria-pressed={only} onClick={() => setOnly(!only)}>{only ? "Show every round" : `Show only those ${lib.focus}`}</button>
+      {(only || lib.focus < lib.total) && <button type="button" aria-pressed={only} onClick={() => setOnly(!only)}>{only ? "Show every round" : `Show only those ${lib.focus}`}</button>}
     </p></>
   );
   const foot = (

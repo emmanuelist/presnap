@@ -13,6 +13,7 @@
     "demo:data": "python3 -I pipeline/demo.py",
     "build:demo": "tsc -b && VITE_DEMO=1 vite build",
     "preview:demo": "VITE_DEMO=1 vite preview",
+    "build:publish": "PRESNAP_PUBLISH=1 npm run build:demo",
     "test": "vitest run",
     "test:pipeline": "python3 -I -m unittest discover -s pipeline -p 'test_*.py'",
     "typecheck": "tsc -b"

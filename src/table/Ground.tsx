@@ -10,12 +10,14 @@ import { floorPicture, pictureBox } from "./slab";
 export function Ground({ map, cam, filter }: { map: Pick<MapData, "map" | "ground">; cam: Cam; filter?: string }) {
   const shown = tiltShown(cam.tilt);
   const [flatReady, setFlatReady] = useState(false);
+  // a picture that fails to load (a dropped connection) tries once more
+  const again = (e: React.SyntheticEvent<HTMLImageElement>) => { const im = e.currentTarget; if (!im.dataset.again) { im.dataset.again = "1"; im.src = `${im.src}?again`; } };
   const style = { ...pictureBox(map, cam).place, filter };
   return (
     <>
-      {shown < 1 && <img src={floorPicture(map, "flat")} alt="" decoding="async" onLoad={() => setFlatReady(true)} style={style} />}
+      {shown < 1 && <img src={floorPicture(map, "flat")} alt="" decoding="async" onLoad={() => setFlatReady(true)} onError={again} style={style} />}
       {(shown > 0 || flatReady) && (
-        <img src={floorPicture(map, "tilt")} alt="" decoding="async" fetchPriority={shown > 0 ? "high" : "low"} style={{ ...style, opacity: shown }} />
+        <img src={floorPicture(map, "tilt")} alt="" decoding="async" fetchPriority={shown > 0 ? "high" : "low"} onError={again} style={{ ...style, opacity: shown }} />
       )}
     </>
   );

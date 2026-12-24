@@ -320,3 +320,5 @@
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--tb-bg); border-top: 1px solid var(--tb-hair);
 }
 .tb.is-phone[data-phase="call"] .tb-key { min-height: 76px; height: 76px; }
+
+a.tb-btn, a.tb-key { text-decoration: none; }

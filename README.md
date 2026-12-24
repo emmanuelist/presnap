@@ -124,9 +124,10 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 npm run demo:data     # a small part of ../presnap-derived/derived -> ../presnap-derived/demo
 npm run build:demo    # the app plus that folder at /derived -> dist-demo/ (VITE_DEMO=1)
 npm run preview:demo  # http://localhost:5198
+VITE_SITE_URL=https://… npm run build:publish   # the same, with the share picture's full address (refuses without it)
 ```
 
-The demo holds the opening match (G2 v MIBR on Split), every round Cloud9 defended (64 call the site, 111 stay or leave), the 54 Opponents nights before Cloud9's matches and of Cloud9's own, quiet sites for all 11 maps, and the "Players repeat" chart. Season totals stay the full ones (874 and 1,687 drills, 340 nights), because they describe the method. The quiet-sites dots carry no match or date and sit on a half-metre grid, so no match can be rebuilt from them; their counts were made from the full rows first. An address the demo doesn't hold opens a short page that says so. It makes no outside requests: no analytics, no cookies, fonts served with the site. `pipeline/test_demo.py` checks the folder. `dist-demo/` is never committed.
+The demo holds the opening match (G2 v MIBR on Split), every round Cloud9 defended (64 call the site, 111 stay or leave), the 54 Opponents nights before Cloud9's matches and of Cloud9's own, quiet sites for all 11 maps, and the "Players repeat" chart. Season totals stay the full ones (874 and 1,687 drills, 340 nights), because they describe the method. The quiet-sites dots carry no match or date and sit on a half-metre grid, so no match can be rebuilt from them; their counts were made from the full rows first. An address the demo doesn't hold opens a short page that says so. It makes no outside requests: no analytics, no cookies, fonts served with the site, and a content security policy that allows only its own files. The build writes its headers (long cache for hashed files, short for the data, noindex until we submit) both as `_headers` and as `vercel.json`. `pipeline/test_demo.py` checks the folder. `dist-demo/` is never committed.
 
 ## How the numbers are made
 

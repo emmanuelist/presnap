@@ -7,6 +7,8 @@ import { LitFloor } from "../table/LitFloor";
 import { floorBox, textW, useSize } from "../table/measure";
 import { liftOf } from "../table/slab";
 import { standY } from "../table/camera";
+import { DEMO } from "../demo";
+import { NotHere } from "../NotHere";
 import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type QuietRow } from "./data";
 import "../table/table.css";
 import "./quiet.css";
@@ -37,7 +39,15 @@ export function parseQuiet(search: string, table: QuietIndex["table"]): [string,
 
 type Props = { sessions: SessionInfo[]; getMap: (name: string) => Promise<MapData> };
 
+/** Whether ?quiet= names a map and site there is (an empty value is the first map, as the navigation links it). */
+export function knownQuiet(search: string, table: QuietIndex["table"]): boolean {
+  const v = new URLSearchParams(search).get("quiet") ?? "";
+  const [m, s] = v.split("-");
+  return v === "" || !!table[m]?.[s];
+}
+
 export function QuietPage({ sessions, getMap }: Props) {
+  const [missing, setMissing] = useState(false);
   const [quiet, setQuiet] = useState<QuietIndex | null>(null);
   const [sel, setSel] = useState<[string, Site] | null>(null);
   const [clk, setClk] = useState("1:20");
@@ -45,14 +55,18 @@ export function QuietPage({ sessions, getMap }: Props) {
   const [rows, setRows] = useState<QuietRow[] | null>(null);
 
   useEffect(() => {
-    loadQuiet().then((q) => { setQuiet(q); setSel(parseQuiet(window.location.search, q.table)); });
+    loadQuiet().then((q) => {
+      // the demo answers an address it doesn't hold with a page that says so (an empty ?quiet= is the first map)
+      if (DEMO && !knownQuiet(window.location.search, q.table)) return setMissing(true);
+      setQuiet(q); setSel(parseQuiet(window.location.search, q.table));
+    }).catch(() => setMissing(true));
   }, []);
   const mapName = sel?.[0];
   useEffect(() => {
     if (!mapName) return;
     let live = true;
     setRows(null);
-    Promise.all([getMap(mapName), loadQuietRows(mapName)]).then(([m, r]) => { if (live) { setMap(m); setRows(r.clocks[clk] ?? []); } });
+    Promise.all([getMap(mapName), loadQuietRows(mapName)]).then(([m, r]) => { if (live) { setMap(m); setRows(r.clocks[clk] ?? []); } }).catch(() => {});
     return () => { live = false; };
   }, [mapName, clk, getMap]);
 
@@ -98,6 +112,7 @@ export function QuietPage({ sessions, getMap }: Props) {
 
   // the map box is there from the first frame: its size is watched from mount
   // the same element before and after loading (and the same key), so useSize keeps measuring it
+  if (missing) return <NotHere />;
   if (!quiet || !sel) return <div className="tb qs" data-ready="0"><Nav here="quiet" /><div key="stage" className="qs-stage"><div className="qs-map" ref={ref} /></div></div>;
   const [m, site] = sel;
   const table = quiet.table;

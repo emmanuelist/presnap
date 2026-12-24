@@ -142,7 +142,7 @@ export function EndScreen({ session, rounds, records, next, onNext }: EndProps) 
   const others = ers.map((_, i) => i).filter((i) => i !== hi);
 
   return (
-    <div className="tb en" data-ready={rows && quiet ? "1" : "0"}>
+    <div className="tb en" data-ready={(DEMO ? pre : rows) && quiet ? "1" : "0"}>
       <Nav here="rehearse" />
       <header className="en-head">
         <h1>{title}</h1>

@@ -47,7 +47,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   useEffect(() => {
     if (!page) return;
     let live = true;
-    getMap(page.map).then((m) => { if (live) setMap(m); });
+    getMap(page.map).then((m) => { if (live) setMap(m); }).catch(() => {});
     return () => { live = false; };
   }, [page, getMap]);
   useEffect(() => { loadQuiet().then(setQuiet).catch(() => setQuiet(null)); }, []);

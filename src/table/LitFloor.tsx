@@ -8,7 +8,13 @@ import { floorMaskUrl, pictureBox, viewFor } from "./slab";
 const PX = 1000;
 const images = new Map<string, Promise<HTMLImageElement>>();
 const load = (src: string) => {
-  if (!images.has(src)) images.set(src, new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.src = src; }));
+  // a mask that fails to load tries once more, then the floor simply stays unlit
+  if (!images.has(src)) images.set(src, new Promise((ok, no) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => { im.onerror = () => no(new Error(src)); im.src = `${src}?again`; };
+    im.src = src;
+  }));
   return images.get(src)!;
 };
 
@@ -36,7 +42,7 @@ export function LitFloor({ map, cam, lit, dark = 0.55, half }: {
       c.globalCompositeOperation = "destination-in"; // on the slab only
       c.drawImage(im, 0, 0, PX, PX);
       c.globalCompositeOperation = "source-over";
-    });
+    }).catch(() => {});
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, mask, key, dark, half]);
