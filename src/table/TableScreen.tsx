@@ -17,6 +17,7 @@ import { didWord } from "../stay/story";
 import { clock as spokenClock } from "../end/story";
 import { floorBox, textW, useSize } from "./measure";
 import "./table.css";
+import { NameMark } from "../name";
 
 // The tactics table: one stage for the whole drill. The start, the playing
 // tape, the freeze, the round playing on, the verdict, the rewind, the similar
@@ -597,7 +598,7 @@ export function TableScreen(props: Props) {
   return (
     <div className={`tb${phone ? " is-phone" : ""}`} data-phase={phase}>
       {/* the name, quietly, before the tape rolls; never at the freeze */}
-      {phase === "brief" && <span className="tb-name">Presnap</span>}
+      {phase === "brief" && <NameMark className="tb-name" />}
       {phone && <ClockPanel ref={clockRef} drill={drill} time={formatClock(clock.seconds)} label={clockLabel} stopped={stopped} progress={props.progress} phone />}
       <div className="tb-stage" ref={stageRef}
         // a click on the table moves the reveal on a step, as a key press does

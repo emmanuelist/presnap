@@ -10,6 +10,7 @@ import { QuietPage } from "./quiet/QuietPage";
 import { StayEnd } from "./stay/StayEnd";
 import { Library } from "./library/Library";
 import { addMine } from "./stay/mine";
+import { markPlayed } from "./name";
 import { revealSpeed, skips } from "./table/reveal";
 import { clockAt, formatClock } from "./tape";
 import { useTape } from "./useTape";
@@ -81,10 +82,19 @@ function Drills() {
       setRecords(played);
       setRound(first);
       // a session already played to the end opens on its summary (unless a link names a round)
-      if (!new URLSearchParams(window.location.search).has("drill") && start.session.drills.every((id) => played.some((r) => r.drill === id)))
+      if (!new URLSearchParams(window.location.search).has("drill") && start.session.drills.every((id) => played.some((r) => r.drill === id))) {
+        markPlayed();
         setEnded(await Promise.all(start.session.drills.map((id) => fetchRound(id))));
+      }
     })().catch((e: Error) => setError(e.message));
   }, [fetchRound]);
+
+  // every screen has an address: the round while it plays, the session at its end (a reload keeps you there)
+  useEffect(() => {
+    if (!session) return;
+    const q = ended ? `?session=${session.id}` : `?drill=${session.drills[at]}`;
+    if (window.location.search !== q) window.history.replaceState(null, "", q);
+  }, [session, at, ended]);
 
   // the next round loads during this one, so there is never a loading screen between rounds
   useEffect(() => {
@@ -107,6 +117,7 @@ function Drills() {
 
   const end = useCallback(async () => {
     if (!session) return;
+    markPlayed();
     setEnded(await Promise.all(session.drills.map((id) => fetchRound(id))));
   }, [session, fetchRound]);
 

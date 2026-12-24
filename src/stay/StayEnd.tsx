@@ -18,6 +18,7 @@ import { GROUP_NAMES } from "./story";
 import "../table/table.css";
 import "../end/end.css";
 import "./stay.css";
+import { NameMark } from "../name";
 
 const TILT = 40;
 const PHONE_MAX = 760;
@@ -111,7 +112,7 @@ export function StayEnd({ rounds, records, next, onNext }: Props) {
 
   return (
     <div ref={ref} className={`tb en st-end${phone ? " is-phone" : ""}`} data-ready={pros ? "1" : "0"}>
-      <span className="en-name-mark">Presnap</span>
+      <NameMark className="en-name-mark" />
       <header className="en-head">
         <h1>{title}</h1>
         {tally}

@@ -15,6 +15,7 @@ import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type Quie
 import { aside, comparison, countSite, headline, heroIndex, mapPoint, type Cell, type EndRound } from "./story";
 import "../table/table.css";
 import "./end.css";
+import { NameMark } from "../name";
 
 // The end of a match: every round of the session as a small table, the round that
 // teaches the most as a large one, and the words for what happened.
@@ -134,7 +135,7 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
 
   return (
     <div className="tb en" data-ready={rows && quiet ? "1" : "0"}>
-      <span className="en-name-mark">Presnap</span>
+      <NameMark className="en-name-mark" />
       <header className="en-head">
         <h1>{title}</h1>
         <div className="en-scores">
