@@ -34,6 +34,15 @@ export function Evidence({ drill, call, freezeClock, ghosts, onGhosts, onRestart
   const ruleCounts = ev.rule.applies ? ev.rule.yes : ev.rule.no;
   const ruleSite: Site = ev.rule.applies ? "B" : "A";
   const ruleN = ev.rule.applies ? ruleYes : ruleNo;
+  // Small samples are said out loud, with how much one match carries.
+  const byMatch = new Map<string, { n: number; opponent: string }>();
+  for (const m of ev.rule.matches) {
+    const e = byMatch.get(m.series) ?? { n: 0, opponent: m.opponent };
+    e.n++;
+    byMatch.set(m.series, e);
+  }
+  const top = [...byMatch.values()].sort((a, b) => b.n - a.n)[0];
+  const small = ruleN < 15 && top;
   const look = ev.lookalikes;
   const lookHits = look.filter((r) => r.site === site).length;
   const tellN = ev.tell ? total(ev.tell.counts) : 0;
@@ -71,6 +80,12 @@ export function Evidence({ drill, call, freezeClock, ghosts, onGhosts, onRestart
             <span className="muted">({pct(ruleCounts[ruleSite] ?? 0, ruleN)})</span>.
           </p>
           <SplitBar counts={ruleCounts} mark={site} />
+          {small && (
+            <p className="caveat">
+              {ruleN} rounds is a small sample
+              {top.n > 1 ? `, and ${top.n} of them come from one match against ${top.opponent}` : ""}.
+            </p>
+          )}
           <p className="aside">
             {ev.rule.applies
               ? `With anyone A-side: A in ${ev.rule.no.A ?? 0} of ${ruleNo}.`

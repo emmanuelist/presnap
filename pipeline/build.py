@@ -8,6 +8,7 @@ repo. The web app's dev server reads it from there; nothing lands in git.
 from __future__ import annotations
 
 import base64
+import re
 import json
 import math
 import sys
@@ -25,6 +26,16 @@ from paths import DATA, OUT  # noqa: E402
 # the rule below, look-alike rounds from other matches, and a player tell.
 DRILLS = [
     {
+        "id": "g2-split-01",
+        "team": TEAM,
+        "map": "split",
+        "series": "2775993",  # G2 v MIBR, VCT Americas Stage 1 2025 Playoffs, map 3
+        "round": 19,
+        # 1:20 on the round clock. Not 1:15: that falls in a 4.6 s gap between samples.
+        "freeze_at": 20.0,
+        "tell_player": None,
+    },
+    {
         "id": "g2-ascent-01",
         "team": TEAM,
         "map": "ascent",
@@ -41,6 +52,7 @@ ROUND_CLOCK = 100.0  # VALORANT action phase, seconds
 TAPE_START = 10.0
 LOOKALIKES = 7
 GRID_CELLS = 192
+FINE_CELLS = 384  # sharper traffic texture for the freeze screen's slab
 
 CALLOUTS_URL = "https://valorant-api.com/v1/maps"
 
@@ -195,10 +207,15 @@ def outcome(r: Round, team: str) -> dict:
     return {"winner": r.winner, "attackersWon": r.winner == team, "how": how, "end": r.end}
 
 
+def display_team(name: str) -> str:
+    """The feed numbers some teams as broadcast ("MIBR (1)"); show the team's name."""
+    return re.sub(r" \(\d+\)$", "", name)
+
+
 def round_label(r: Round, series_index: dict, team: str) -> dict:
     s = series_index[r.series]
     opp = next(t for t in r.sides if t != team)
-    return {"series": r.series, "round": r.number, "opponent": r.team_names.get(opp, opp),
+    return {"series": r.series, "round": r.number, "opponent": display_team(r.team_names.get(opp, opp)),
             "event": s["event"], "stage": s["stage"], "date": s["scheduled_start"][:10]}
 
 
@@ -229,17 +246,27 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     rule_yes = Counter(x.site for x in others if nobody_a_side(looks[id(x)]))
     rule_no = Counter(x.site for x in others if not nobody_a_side(looks[id(x)]))
 
+    applies = nobody_a_side(look)
+    rule_rounds = [{**round_label(x, series_index, team), "site": x.site}
+                   for x in others if nobody_a_side(looks[id(x)]) == applies]
+
     near = sorted(others, key=lambda x: chamfer(look, looks[id(x)]))[:LOOKALIKES]
     lookalikes = [{
         **round_label(x, series_index, team),
         "site": x.site,
         "positions": [[*map(lambda v: round(v, 4), frame(p["x"], p["y"]))] for p in looks[id(x)]],
+        # where that round's spike really went down (the reveal lands a marker here)
+        "plant": {
+            "at": [*map(lambda v: round(v, 4), frame(*x.plant["at"]))],
+            "t": round(x.plant["t"], 2),
+        },
+        "distance": round(chamfer(look, looks[id(x)])),
     } for x in near]
 
-    tell_name = cfg["tell_player"]
+    tell_name = cfg.get("tell_player")
     tell_now = next((p for p in look if p["name"] == tell_name), None)
     tell = None
-    if tell_now:
+    if tell_name and tell_now:
         c = Counter()
         for x in others:
             q = next((p for p in looks[id(x)] if p["name"] == tell_name), None)
@@ -272,12 +299,16 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     series_games = [g for g in read_csv(DATA / "meta" / "games.csv") if g["series_id"] == r.series and g["session_valid"] == "True"]
     game_no = next((int(g["game_number"]) for g in series_games if g["game_id"] == r.game), None)
 
+    for p in look:
+        da = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] == "A")
+        dmb = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] in ("Mid", "B"))
+        print(f"   {p['name']:8} {p['super']} {p['region']:10} nearest A {da:5.0f}  nearest Mid/B {dmb:5.0f}  ratio {da / max(dmb, 1):.1f}")
     return {
         "id": cfg["id"],
         "map": cfg["map"],
         "mapName": m["displayName"],
-        "attack": {"id": team, "name": r.team_names[team]},
-        "defend": {"id": opp, "name": r.team_names[opp]},
+        "attack": {"id": team, "name": display_team(r.team_names[team])},
+        "defend": {"id": opp, "name": display_team(r.team_names[opp])},
         "source": {**round_label(r, series_index, team), "game": game_no,
                    "score": {"attack": r.score_before.get(team, 0), "defend": r.score_before.get(opp, 0)},
                    "loadout": {"attack": r.loadout.get(team, 0), "defend": r.loadout.get(opp, 0)}},
@@ -298,7 +329,8 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
             "baseRate": {"counts": dict(base), "rounds": len(base_pool), "series": len({x.series for x in base_pool})},
             "rule": {
                 "id": "nobody-a-side",
-                "applies": nobody_a_side(look),
+                "applies": applies,
+                "matches": rule_rounds,  # every round counted on the side that applies
                 "yes": dict(rule_yes),
                 "no": dict(rule_no),
                 "rounds": len(others),
@@ -323,6 +355,7 @@ def build_map(name: str, rounds: list[Round]) -> dict:
     frame = Frame(m)
     on_map = [r for r in rounds if r.map == name]
     hits, samples = walkable_grid(on_map, frame)
+    fine, _ = walkable_grid(on_map, frame, FINE_CELLS)
     sites, callouts = [], []
     for c in m["callouts"]:
         u, v = frame(c["location"]["x"], c["location"]["y"])
@@ -332,6 +365,7 @@ def build_map(name: str, rounds: list[Round]) -> dict:
         "map": name,
         "name": m["displayName"],
         "grid": {"n": GRID_CELLS, "data": encode_grid(hits, GRID_CELLS)},
+        "fine": {"n": FINE_CELLS, "data": encode_grid(fine, FINE_CELLS)},
         "sites": sites,
         "callouts": callouts,
         "provenance": {"samples": samples, "rounds": len(on_map), "series": len({r.series for r in on_map}),

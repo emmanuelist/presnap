@@ -380,6 +380,7 @@ kbd {
 .signal h3 { font: 600 15px/1.2 var(--sans); color: var(--text); }
 .signal b { font-weight: 600; color: var(--text); }
 .signal .aside { font-size: 13px; color: var(--muted); }
+.signal .caveat { font-size: 13px; color: var(--soft); padding-left: 10px; border-left: 2px solid var(--line-2); }
 .toggle {
   justify-self: start;
   display: inline-flex; align-items: center; gap: 8px;

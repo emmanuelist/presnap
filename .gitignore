@@ -31,3 +31,6 @@ __pycache__/
 
 # Browser automation artefacts
 .playwright-mcp/
+
+# Superseded design notes: never committed (replaced by internal/DESIGN-BRIEF.md)
+see.md

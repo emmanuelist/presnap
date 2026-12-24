@@ -46,8 +46,17 @@ export interface Drill {
   lookAtFreeze: { name: string; where: string }[];
   evidence: {
     baseRate: { counts: Counts; rounds: number; series: number };
-    rule: { id: string; applies: boolean; yes: Counts; no: Counts; rounds: number; series: number };
-    lookalikes: (RoundLabel & { site: Site; positions: XY[] })[];
+    rule: {
+      id: string;
+      applies: boolean;
+      yes: Counts;
+      no: Counts;
+      rounds: number;
+      series: number;
+      matches: (RoundLabel & { site: Site })[];
+    };
+    /** nearest first; positions are that round's attackers at the same moment */
+    lookalikes: (RoundLabel & { site: Site; positions: XY[]; plant: { at: XY; t: number }; distance: number })[];
     tell: { player: string; where: string; counts: Counts } | null;
   };
   method: Record<string, string>;
@@ -57,6 +66,8 @@ export interface MapData {
   map: string;
   name: string;
   grid: { n: number; data: string };
+  /** finer traffic grid for the slab (optional: older map files lack it) */
+  fine?: { n: number; data: string };
   sites: { super: string; region: string; at: XY }[];
   callouts: { super: string; region: string; at: XY }[];
   provenance: { samples: number; rounds: number; series: number; callouts: string };

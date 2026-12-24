@@ -1,21 +1,24 @@
 # Presnap
 
-Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map and stops before the attack commits. You call the site. Then the round plays out, and the evidence behind the read appears: counted on the opponent's other matches, with the sample size on every number.
+Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map and stops before the attack commits. You call the site. Then the rounds that looked like this one land on the table, each with the spot where its spike really went down, and the real round plays out. Every number is counted on the opponent's other matches, with the sample size beside it.
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** one complete drill (G2 Esports attacking Ascent v Sentinels, VCT Americas Stage 1 2025 Playoffs, round 12). Local only: there is no hosted demo yet.
+**Status:** two drills, both G2 Esports attacking. The opener is Split v MIBR (VCT Americas Stage 1 2025 Playoffs, map 3, round 19, 9–9). The second is Ascent v Sentinels (round 12). Open a drill directly with `?drill=g2-ascent-01`. Local only: there is no hosted demo yet.
+
+**Drills are hand-picked.** Each round is chosen by hand for a normal buy phase and a fair read (see "Choosing the round"), not drawn at random.
 
 ## What a drill is
 
 1. **Brief.** The real round (event, date, map, score, loadouts) and the opponent's base rate on this map ("they plant A 53 of 96, so always guessing A is right 55% of the time").
-2. **Tape.** The round plays from 1:30 on the round clock. Attackers leave trails, utility casts pulse and deaths are marked.
-3. **Presnap.** The tape stops at 1:15. Nothing after the stop line is shown, not even kill ticks on the timeline.
-4. **Call.** A or B (keys `A` / `B`).
-5. **Reveal.** The round plays on to the plant and the result. The panel then shows what gave it away at the freeze:
-   - **a habit:** "with anyone A-side at 1:15, G2 planted A in 34 of 40"
-   - **a player tell:** "valyn in A Main at 1:15: A in 10 of 11"
-   - **look-alike rounds:** the 7 closest G2 setups at 1:15 from other matches, listed and overlaid on the map (`G`)
+2. **Tape.** The round plays from 1:30 on the round clock, seen straight down. Attackers leave short trails.
+3. **Presnap.** The tape stops (1:20 on Split). The camera tilts to the table in under a second, and everything except the attackers and the two sites dims. Both sites stay in view throughout.
+4. **Call.** B or A, in map order: the B key is on the left because B is on the left of the map (keys `A` / `B`).
+5. **Similar rounds land.** The 7 closest G2 setups from other matches land one at a time: their five positions, then a marker where that round's spike was really planted. One tick per round, counted as they land. Under 5 seconds; any key skips it, `G` replays it.
+6. **The real round** plays on to the plant. Then the result shows what gave it away at the freeze:
+   - **a habit:** "nobody on the A side at 1:20: G2 planted B in 9 of 9", with a note when the sample is small or leans on one match
+   - **a player tell**, when one exists: "valyn in A Main at 1:15: A in 10 of 11" (Ascent)
+   - **the look-alike rounds**, listed
 
    Every count leaves out the drill's own match.
 
@@ -42,10 +45,10 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 
 ## How the numbers are made
 
-- **Pool:** G2 attack rounds on Ascent with a plant, from valid games (`meta/games.csv`, `session_valid`). Rounds with no plant are excluded.
+- **Pool:** G2 attack rounds on the drill's map with a plant, from valid games (`meta/games.csv`, `session_valid`). Rounds with no plant are excluded.
 - **Site:** the site callout nearest the plant position. **Region:** each player is placed at the nearest named callout.
 - **Habit and tell:** counts over rounds from other matches, at the same freeze time.
-- **Look-alikes:** the rounds whose attacker positions at the freeze are closest to this one (symmetric mean nearest-player distance), from other matches.
+- **Look-alikes:** the rounds whose attacker positions at the freeze are closest to this one (symmetric mean nearest-player distance), from other matches. Each carries its real plant position from the feed. No path is ever drawn between a look-alike's positions and its plant.
 - **Choosing the round:** a drill round must be a normal-length buy phase (25–35 s, see below), and the habit, the tell and most look-alikes must all agree with what happened. That makes it a fair test of a real read, not a gotcha. It also means drill rounds are chosen, not random.
 
 ### Data caveats found while building
@@ -54,6 +57,8 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 - **The first seconds after barrier drop are unreliable.** The snapshot sent at barrier drop, and the event positions in the first ~5 s, put attackers past the lobbies sooner than anyone can run there. By ~10 s, depth matches running speed from spawn. So the tape starts at 1:30, and the snapshot is ignored.
 - About a quarter of rounds have a buy phase far longer than 29 s (timeouts, pauses). In at least one, players moved before the logged barrier drop, so drill rounds must have a normal-length buy phase.
 - In rounds with no plant, the round-won event comes exactly 100 s after barrier drop, which confirms the round clock. The round-end event comes about 7 s later.
+- **Plants cluster to the exact unit.** 24 of G2's 119 Split plants share one spot (a corner plant, wedged against the same geometry). So the reveal stacks markers and shows a count (×7) instead of scattering them.
+- **Players standing together.** When pieces would overlap on screen, they are pushed apart by a few pixels, or fanned onto the smallest ring that fits them. That is far less than the error of event-timed position samples, and a lone piece never moves.
 
 ## Sources
 
