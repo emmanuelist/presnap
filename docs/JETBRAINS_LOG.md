@@ -264,3 +264,22 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 - In a browser at 1440×900, 1280×720, 1920×1080, 1024×768 and 390×844: Opponents for NRG, Leviatán, Sentinels and G2 on Haven, a Cloud9 page and an all-footage page; the chart; the rehearsal through to its end, by mouse, touch and keys only, with reduced motion on the phone. No console errors.
 - All 11 maps at the start and the freeze on desktop and phone; with the lift, 98.7 to 99.5% of player samples land on the drawn block (95.8 to 99.5% without); the quietest floor is at least 2.19:1 against the table; first picture in 205 to 400 ms; frames during the tilt under 34 ms.
 - App tests (120), pipeline tests, the typecheck.
+
+## 2026-12-24 (night): the online demo, a static site (job 5 and its review)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (59823de, fe940a1).
+- **IDE browser:** not used. Each pass plays the three opening matches by keys and reloads 13 pages at several sizes, in Chromium and in WebKit, so it ran in Playwright scripts.
+- **Not mine:** `.idea/jsLibraryMappings.xml` is still left out of every commit.
+
+### What came from the second Claude session
+- **The brief** (`internal/JOB-5.md`) and the review (`internal/REVIEW-5.md`, four must-fixes and eight smaller items), and its own check of the build in both browsers, which found the font blocked by the content security policy at the same time as the pass here did. It published the demo; this session did not. Nothing from `internal/` is in any commit.
+
+### What was built
+- **The demo folder** (`pipeline/demo.py`, `npm run demo:data`): the opening match, every round Cloud9 defended, the Opponents nights before Cloud9's matches, quiet sites with their dots snapped to a half-metre grid and carrying no match or date, and an end-of-match file per session so no full rows ship. `pipeline/test_demo.py` checks it against an allowlist.
+- **The demo build** (`VITE_DEMO=1`, `npm run build:demo`, `build:publish`): a short page for any address the demo doesn't hold, the library's note on what is in it, a content security policy that allows only the site's own files, and the headers as `_headers` and `vercel.json`.
+- **The review's fixes:** the phone map fitted to the room above the keys, the keys as a bar at the bottom, the stay end screen clear of the navigation, the Opponents address kept on reload, retries for a picture that fails, and the credit line.
+
+### Checked
+- On the built demo, Chromium at 1440×900 and 390×664 and WebKit at 1440×900 and 375×553: the three opening matches to their end screens, 13 pages each reloaded, no console errors, no 404s, no outside requests, no sideways scroll, and the question and keys inside the window at every call.
+- App tests (127), pipeline tests (45), the typecheck.
