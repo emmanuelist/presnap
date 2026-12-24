@@ -4,15 +4,24 @@ import { boxOf } from "./camera";
 import { floorMask } from "./slab";
 import type { MapData } from "../types";
 
-/** The size of an element, kept up to date. */
+/** The size of an element, kept up to date. If React swaps the element for a new one (a sibling added before
+ *  it, say), the observer moves to the new one: checked after every render, so the size never sticks at 0. */
 export function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const watched = useRef<{ el: T; ro: ResizeObserver } | null>(null);
   useLayoutEffect(() => {
+    const el = ref.current;
+    if (watched.current?.el === el) return;
+    watched.current?.ro.disconnect();
+    watched.current = null;
+    if (!el) return;
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(ref.current!);
-    return () => ro.disconnect();
-  }, []);
+    ro.observe(el);
+    watched.current = { el, ro };
+  });
+  // on unmount forget the element too (StrictMode unmounts and remounts once): the next check watches it afresh
+  useLayoutEffect(() => () => { watched.current?.ro.disconnect(); watched.current = null; }, []);
   return [ref, size] as const;
 }
 
