@@ -208,3 +208,27 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 - In a browser at 1440×900, 1280×720, 1920×1080, 1024×768 and 390×844: the start, freeze and result, the end of all three opening matches, and quiet sites for Ascent, Haven and Bind (40 screens). No console errors, nothing past the window or its panel after two fixes found this way (the comparison rows at 1024, the left panel at 1440 and 1280).
 - A whole Lotus session by keys only with reduced motion on: no chip animates, the end screen's main button takes the focus and Space.
 - App tests (67), pipeline tests (13), the typecheck.
+
+## 2026-12-24 (late): stay or leave, and the library (job 3)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing step by step (C1 to C6).
+- **IDE browser:** not used, for the same reason as before: the checks play whole sessions with timed key presses. They ran in Playwright.
+- **Not mine:** `.idea/jsLibraryMappings.xml` is still left out of every commit.
+
+### What came from the second Claude session
+- **The brief** (`internal/JOB-3.md`), the pictures (`stay-*.png`, `library*.png`) and the throwaway mock-up code behind them, rewritten here with every hand-set value replaced by a rule.
+- **The reference numbers** (`internal/reference/expected-stay.json`). Every total, the Cloud9 totals and all seven Ascent rounds match; they are now in the pipeline tests. Nothing from `internal/` is in any commit.
+
+### What was built
+- **C1:** the stay-or-leave rounds in the pipeline: 1,687 drills in 449 sessions on eight maps, 111 as Cloud9, and the counts by mid, earlier matches only.
+- **C2, C3:** the question and the answer on the table: the quiet site lit, mid half-lit and counted, "you" in blue, `S` and `L`, the verdict, the four sentences that weigh the choice.
+- **C4:** the end of a stay-or-leave match: rounds by mid group, the headline rules, the two costly endings for you and the real team, the chart against the pros.
+- **C5:** the library, both tabs, with the Cloud9 filter, played ticks, arrow keys, and a phone list.
+- **C6:** the opening order (Split, Ascent as stay or leave, Lotus), the end buttons, an address for every screen, and the Presnap name leading to the library once a match is played.
+
+### Checked
+- In a browser at 1440×900, 1280×720, 1920×1080, 1024×768 and 390×844: the question, verdict and answer for Ascent round 8 and a Haven round where the defender was killed, the end of a session of eight (MIBR v Cloud9 on Pearl), and both library tabs (45 screens). No console errors.
+- The opening chain: the Split end names "Next: Ascent, as Cloud9", Space opens it, and a reload mid-round keeps the round.
+- Keys only with reduced motion: Enter in the library rehearses, three rounds by `S`/`L` and Space, nothing animates.
+- App tests (94), pipeline tests (22), the typecheck.

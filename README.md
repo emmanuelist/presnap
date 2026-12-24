@@ -1,10 +1,12 @@
 # Presnap
 
-Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. Every number comes only from matches played before the round, with the count beside it.
+Rehearse an opponent's real VALORANT rounds. Two drills, on the same table. In **Call the site**, the tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. In **Stay or leave**, you are the defender nearest a site nobody is attacking: stay and guard it, or leave and help the others? Then you see what they did, and how often they came to an empty site, by how many held mid. Every number comes only from matches played before the round, with the count beside it.
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** 874 drills from the 130 VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data, in 215 sessions of one to seven rounds, on all 11 maps. The opening sessions are three matches: G2 attacking MIBR on Split (3 May 2025, rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, rounds 2, 3, 5 and 8, with you as Cloud9) and NRG v Cloud9 on Lotus (29 August, rounds 15, 19, 20 and 23). Then every other match Cloud9 defended, one session per map, then every team's remaining drills by map. Open a session with `?session=g2-esports-v-cloud9-ascent-2025-08-17`, one round inside its session with `?drill=split-2775993-r23`, or the quiet sites page with `?quiet=ascent-A`. Local only: there is no hosted demo yet.
+**Status:** from the 130 VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data: 874 call-the-site drills in 215 sessions on all 11 maps, and 1,687 stay-or-leave drills in 449 sessions on the eight maps with a mid. The opening is three matches: G2 attacking MIBR on Split (3 May 2025, call the site: rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, stay or leave as Cloud9: rounds 2, 3, 4, 5, 8, 11 and 12) and NRG v Cloud9 on Lotus (29 August, call the site as Cloud9: rounds 15, 19, 20 and 23). After that, the **library** (`?library`) holds every drill.
+
+Every screen has an address, so a link opens one session (`?session=g2-esports-v-cloud9-ascent-2025-08-17`), one round (`?drill=split-2775993-r23`), a library cell (`?library=stay&cell=g2-esports.ascent`) or a quiet sites cell (`?quiet=ascent-A`), and a reload keeps you there. Local only: there is no hosted demo yet.
 
 **The match or the map is chosen by hand; the rounds never are.** Every round in the data that passes the drill rule (below) is a drill, and none was dropped for going the wrong way: Lotus round 19 went C after 7 of the 7 similar rounds went A, and it stays, as do the other 146 rounds the similar rounds got wrong.
 
@@ -26,6 +28,27 @@ All on one table, from the first screen to the last.
 9. **Result.** The same table, with the quiet side lit and the evidence in a panel. The read is judged against the footage as well as the result: "They planted C. A was a fair read: 7 of the 7 similar rounds went A." First the similar rounds (which teams, and whether they lean on one match), then **Count them**: for each site, the earlier rounds with the same number of attackers there at the stop, and how many were planted there ("A, nobody there: planted A 2 of 46"; "B, 2 there: planted B 19 of 35"). One line says how often the footage was right when it was this sure. `Space` goes to the next round, `R` plays this one again.
 10. **The end of a match.** Every round of the session as a small table, and the one that teaches the most as a large one: the last round where the spike went to a quiet site, else the last round with a quiet side. Its table carries a chip for every earlier round, by any team, with the same site quiet ("44 of 46 went B before this match", "+3 in it"), the words for what happened, and how often that site was planted anyway compared with another. Your calls are kept for the browser tab (sessionStorage), so a reload does not lose the session.
 11. **Quiet sites, every map** (`?quiet=ascent-A`): when nobody attacks a site at the stop, how often they planted it anyway, for every map and site at six clock times, with the chosen map lit: every attacker in every such round, orange where they planted it anyway, and who held mid.
+12. **The library** (`?library`): "874 rounds. Pick an opponent." Every tick is one real round: rows are the attacking teams, most rounds first, columns are maps, and ticks run in date order. Blue ticks are rounds Cloud9 defended, and "Show only those 64" keeps just those. Played rounds are at full strength, and a wrong call is an outline. Pick a cell ("G2 on Ascent, 24 rounds, 8 matches") and Rehearse opens the session of its first round you haven't played. Arrow keys move between cells, `Enter` rehearses. On a phone it is a list of opponents. The Presnap name leads here once you have played a match.
+
+## Stay or leave
+
+The same table, a different question, asked of the defender.
+
+1. **Start.** "Nobody is near your site. Stay and guard it, or leave and help the others?" You are the defender nearest a site no attacker is near, in blue.
+2. **Ask.** The tape stops near 1:20. The quiet site is lit, mid is half-lit with how many attackers are in it. "Nobody's here. Stay or leave?" `S` stays, `L` leaves; `R` rewatches.
+3. **Verdict.** The round plays on to the plant: "They came." in orange, or "Nobody came."
+4. **The answer.** What the real defender did in the next 15 s ("OXY stayed. G2 planted B with 0:05 left, and Cloud9 defused it and won the round."), and how often that site was planted when it was this quiet, split by how many attackers held mid: "Quiet B on Ascent: one or two in mid, 4 of 38." Below it, how often the nearest defender stayed, in the same groups. Earlier matches only.
+5. **The end of a match.** Every round as a small table under its mid group, a headline from your choices ("They had mid. You left."), a count of the two costly endings (you left and they came; you stayed and nobody came) for you and for the real team, and a chart of how often you stayed by mid against the pros. The main button opens Quiet sites at the last round where they came.
+
+**How the rounds are picked:** every planted attack round on a map with a mid that has a stop (as above), at least four attackers alive, no plant in the first 8 s after it, and a quiet site with a defender on it. The defender asked is the one nearest that site's callout; when two sites are quiet, the one with fewer defenders, then the letter. **Stayed** means that defender's nearest callout is still on that site 15 s after the stop (or at the plant, if sooner); a defender killed before then counts as neither.
+
+| Attackers in mid at the stop | They planted the quiet site (1,687 drill rounds) | The nearest defender stayed (pros) | Cloud9 stayed |
+|---|---|---|---|
+| Nobody | 46 of 624 | 461 of 948 (49%) | 38 of 73 |
+| One or two | 115 of 591 | 619 of 880 (70%) | 44 of 63 |
+| Three or more | 177 of 472 | 735 of 882 (83%) | 53 of 59 |
+
+The more attackers hold mid, the more often the quiet site is hit, and the more often the pros stay. 222 drill rounds have two quiet sides; in 59 the defender was killed before the 15 s were up. "Stayed" is positional, from event-timed samples, and nothing here says staying won or lost a round.
 
 ## Run it
 
@@ -88,6 +111,9 @@ When a site was quiet at 1:20, the attackers still planted it in 648 of 3,589 ro
 - Nothing says leaving a quiet site cost or saved a round: that was tested, and it doesn't hold.
 
 ### The opening sessions' numbers
+
+Call the site. The Ascent rounds below are now a library session; the opening plays Ascent as stay or leave.
+
 
 | Match | Round | Stop | 7 similar | Planted | Count them at the stop |
 |---|---|---|---|---|---|
