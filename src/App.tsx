@@ -9,6 +9,8 @@ import { EndScreen } from "./end/EndScreen";
 import { QuietPage } from "./quiet/QuietPage";
 import { StayEnd } from "./stay/StayEnd";
 import { Library } from "./library/Library";
+import { ScoutPage } from "./scout/ScoutPage";
+import { loadIndex as loadScoutIndex, type ScoutIndex } from "./scout/data";
 import { addMine } from "./stay/mine";
 import { markPlayed } from "./name";
 import { revealSpeed, skips } from "./table/reveal";
@@ -39,7 +41,22 @@ export function App() {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // ?library: every drill by opponent and map
   if (q.has("library")) return <LibraryRoute />;
+  if (q.has("scout")) return <ScoutRoute />;
   return q.has("quiet") ? <QuietRoute /> : <Drills />;
+}
+
+function ScoutRoute() {
+  const [ix, setIx] = useState<ScoutIndex | null>(null);
+  const [repeats, setRepeats] = useState<Record<string, { nextMatch: [number, number] }> | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    loadScoutIndex().then(setIx).catch(() => setError(true));
+    get<Record<string, { nextMatch: [number, number] }>>("/derived/repeats.json").then(setRepeats).catch(() => setRepeats(null));
+  }, []);
+  const getMap = useCallback((name: string) => get<MapData>(`/derived/map-${name}.json`), []);
+  if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
+  if (!ix) return <Shell><p className="state">Loading the opponents…</p></Shell>;
+  return <ScoutPage index={ix} getMap={getMap} repeats={repeats} />;
 }
 
 function LibraryRoute() {
