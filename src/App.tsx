@@ -57,7 +57,9 @@ function Drills() {
   // the pipeline sets the play order; a link may name a session or a round (?session=, ?drill=)
   useEffect(() => {
     (async () => {
-      const ix = await get<Index>("/derived/index.json");
+      const all = await get<Index>("/derived/index.json");
+      // stay or leave plays from its own screen, which comes next; until then only call the site
+      const ix = { ...all, sessions: all.sessions.filter((x) => x.kind !== "stay") };
       const start = pickStart(ix.sessions, window.location.search, (id) => loadRecords(id).length);
       const first = await fetchRound(start.session.drills[start.index]);
       setIndex(ix);

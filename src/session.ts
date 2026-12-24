@@ -5,8 +5,9 @@ import type { Drill, MapData, Site } from "./types";
 
 export interface SessionInfo {
   id: string;
-  /** match: one match on one map (chosen by hand, or a match Cloud9 defended); team: one team's rounds on a map */
-  kind: "match" | "team";
+  /** match: one match on one map (chosen by hand, or a match Cloud9 defended); team: one team's rounds on a map;
+   *  stay: one team's attack on one map in one match, for the stay-or-leave drill */
+  kind: "match" | "team" | "stay";
   map: string;
   attack: string;
   defend?: string;
@@ -20,6 +21,8 @@ export interface SessionInfo {
 
 export interface IndexEntry {
   id: string;
+  /** which question the round asks: call the site, or stay or leave */
+  kind: "call" | "stay";
   session: string;
   map: string;
   attack: string;

@@ -46,13 +46,15 @@ STOP_TARGET, STOP_WINDOW, STOP_NEAR = 20.0, (16.0, 28.0), 0.75
 ALIVE, PLANT_AFTER = 4, 8.0
 # The drill rule. It never looks at how the round ended.
 RULE = {"agree": 6, "earlier_rounds": 40, "earlier_matches": 5, "buy": (25, 35), "alive": ALIVE, "plant_after": PLANT_AFTER}
-# Sessions: the first three are matches chosen by hand (the rounds never are).
-# (attacking team, defending team, map, scheduled date in UTC)
+# Sessions: the opening three are matches chosen by hand (the rounds never are).
+# (attacking team, defending team, map, local date). Call the site on Split, stay or leave on
+# Ascent as Cloud9, call the site on Lotus as Cloud9. Ascent's call-the-site session is not in
+# the opening: after the stay session it would give its answers away.
 FIRST_SESSIONS = [
     ("G2 Esports", "MIBR", "split", "2025-05-03"),
-    ("G2 Esports", "Cloud9", "ascent", "2025-08-17"),
     ("NRG", "Cloud9", "lotus", "2025-08-29"),
 ]
+FIRST_STAY = ("G2 Esports", "Cloud9", "ascent", "2025-08-17")
 FOCUS_DEFENDER = "Cloud9"  # then every other match this team defended, in date order
 SESSION_MAX = 7
 GRID_CELLS = 192
@@ -366,28 +368,17 @@ def team_name(r: Round, team: str) -> str:
     return display_team(r.team_names.get(team, team))
 
 
-def build_drill(row: dict, series_index: dict, did: str, session: str | None) -> dict:
-    x, r, team = row["x"], row["x"]["r"], row["team"]
-    m = map_meta(row["map"])
+def round_file(r: Round, team: str, T: float, look: list[dict], sites: list[str], start: str,
+               series_index: dict, did: str, session: str | None) -> dict:
+    """What every drill's file carries, whichever question it asks: the tape, the stop, the plant,
+    the result, and where everyone was at the stop."""
+    m = map_meta(r.map)
     frame, reg = Frame(m), Regions(m)
-    T, look, site, sites = x["T"], x["look"], x["site"], row["sites"]
-    e, near = row["earlier"], row["near"]
     opp = next(t for t in r.sides if t != team)
+    c = Counter(p["super"] for p in look)
 
     def pt(xy):
         return [round(v, 4) for v in frame(*xy)] if xy else None
-
-    lookalikes = [{
-        **round_label(y["r"], series_index, y["team"]),
-        "attack": team_name(y["r"], y["team"]),
-        "site": y["site"],
-        # each earlier round is frozen at its own recorded stop
-        "stop": round(y["T"], 2),
-        "positions": [pt((p["x"], p["y"])) for p in y["look"]],
-        # where that round's spike really went down (the reveal lands a chip here)
-        "plant": {"at": pt(y["r"].plant["at"]), "t": round(y["r"].plant["t"], 2)},
-        "distance": round(chamfer(x["P"], y["P"])),
-    } for y in near]
 
     # where everyone is at the stop: living attackers by side, the quiet sites,
     # and the defenders on each side by name
@@ -399,24 +390,10 @@ def build_drill(row: dict, series_index: dict, did: str, session: str | None) ->
         if q:
             defenders[reg.of(q[1], q[2])[0]].append(p.name)
     at_stop = {
-        "there": {q: x["c"].get(q, 0) for q in [*sites, "Mid"]},
-        "quiet": [q for q in sites if not x["c"].get(q)],
+        "there": {q: c.get(q, 0) for q in [*sites, "Mid"]},
+        "quiet": [q for q in sites if not c.get(q)],
         "defenders": {k: sorted(v) for k, v in sorted(defenders.items())},
     }
-
-    checks = {
-        "agree": row["agree"] >= RULE["agree"],
-        "earlierRounds": len(e) >= RULE["earlier_rounds"] and len({y["series"] for y in e}) >= RULE["earlier_matches"],
-        "buy": bool(x["buy"]) and RULE["buy"][0] <= x["buy"] <= RULE["buy"][1],
-        "alive": len(look) >= RULE["alive"],
-        "plantAfter": r.plant["t"] >= T + RULE["plant_after"],
-    }
-    assert all(checks.values()), f"{did} fails the drill rule: {checks}"
-    selection = {"passes": True, "checks": checks, "agree": row["agree"], "of": len(near), "rule": RULE,
-                 "earlierRounds": len(e), "earlierMatches": len({y["series"] for y in e}),
-                 "matches": len({y["series"] for y in near}), "own": sum(y["team"] == team for y in near),
-                 "byMatch": dict(Counter(y["series"] for y in near))}
-
     players = [{"id": pid, "name": p.name, "agent": p.agent, "team": p.team,
                 "side": "attack" if r.sides.get(p.team) == "attacker" else "defend"} for pid, p in r.players.items()]
     end = r.end or max(tr[-1][0] for tr in r.tracks.values())
@@ -434,16 +411,14 @@ def build_drill(row: dict, series_index: dict, did: str, session: str | None) ->
         return [[round(t, 2), *pt((x_, y_))] for t, x_, y_ in head + after]
 
     game_no = next((int(g["game_number"]) for g in GAMES.get(r.series, []) if g["game_id"] == r.game), None)
-    base = Counter(y["site"] for y in e)
-
     return {
         "id": did,
         "session": session,
-        "map": row["map"],
+        "map": r.map,
         "mapName": m["displayName"],
         "attack": {"id": team, "name": team_name(r, team)},
         "defend": {"id": opp, "name": team_name(r, opp)},
-        "source": {**round_label(r, series_index, team), "game": game_no, "start": x["start"],
+        "source": {**round_label(r, series_index, team), "game": game_no, "start": start,
                    "score": {"attack": r.score_before.get(team, 0), "defend": r.score_before.get(opp, 0)},
                    "loadout": {"attack": r.loadout.get(team, 0), "defend": r.loadout.get(opp, 0)}},
         "tapeStart": TAPE_START,
@@ -456,10 +431,52 @@ def build_drill(row: dict, series_index: dict, did: str, session: str | None) ->
                   for k in r.kills if "victim" in k],
         "abilities": [{"t": a["t"], "player": a["player"], "ability": a["ability"], "at": pt(a["at"])}
                       for a in r.abilities if a["at"] and TAPE_START <= a["t"] <= end],
-        "plant": {"t": r.plant["t"], "player": r.plant["player"], "site": site, "at": pt(r.plant["at"])},
+        "plant": {"t": r.plant["t"], "player": r.plant["player"], "site": reg.site(r.plant["at"]), "at": pt(r.plant["at"])},
         "outcome": outcome(r, team),
         "lookAtFreeze": [{"name": p["name"], "where": f'{p["super"]} {p["region"]}'} for p in look],
         "atStop": at_stop,
+    }
+
+
+def build_drill(row: dict, series_index: dict, did: str, session: str | None) -> dict:
+    x, r, team = row["x"], row["x"]["r"], row["team"]
+    m = map_meta(row["map"])
+    frame = Frame(m)
+    T, look, sites = x["T"], x["look"], row["sites"]
+    e, near = row["earlier"], row["near"]
+
+    def pt(xy):
+        return [round(v, 4) for v in frame(*xy)] if xy else None
+
+    lookalikes = [{
+        **round_label(y["r"], series_index, y["team"]),
+        "attack": team_name(y["r"], y["team"]),
+        "site": y["site"],
+        # each earlier round is frozen at its own recorded stop
+        "stop": round(y["T"], 2),
+        "positions": [pt((p["x"], p["y"])) for p in y["look"]],
+        # where that round's spike really went down (the reveal lands a chip here)
+        "plant": {"at": pt(y["r"].plant["at"]), "t": round(y["r"].plant["t"], 2)},
+        "distance": round(chamfer(x["P"], y["P"])),
+    } for y in near]
+
+    checks = {
+        "agree": row["agree"] >= RULE["agree"],
+        "earlierRounds": len(e) >= RULE["earlier_rounds"] and len({y["series"] for y in e}) >= RULE["earlier_matches"],
+        "buy": bool(x["buy"]) and RULE["buy"][0] <= x["buy"] <= RULE["buy"][1],
+        "alive": len(look) >= RULE["alive"],
+        "plantAfter": r.plant["t"] >= T + RULE["plant_after"],
+    }
+    assert all(checks.values()), f"{did} fails the drill rule: {checks}"
+    selection = {"passes": True, "checks": checks, "agree": row["agree"], "of": len(near), "rule": RULE,
+                 "earlierRounds": len(e), "earlierMatches": len({y["series"] for y in e}),
+                 "matches": len({y["series"] for y in near}), "own": sum(y["team"] == team for y in near),
+                 "byMatch": dict(Counter(y["series"] for y in near))}
+
+    base = Counter(y["site"] for y in e)
+
+    return {
+        **round_file(r, team, T, look, sites, x["start"], series_index, did, session),
         "evidence": {
             # every team's earlier plants on this map that can be evidence
             "baseRate": {"counts": dict(base), "rounds": len(e), "series": len({y["series"] for y in e})},
@@ -532,6 +549,13 @@ def make_sessions(drills: list[dict]) -> list[dict]:
     return out
 
 
+def play_order(call: list[dict], stay: list[dict]) -> list[dict]:
+    """The opening: call the site (Split), stay or leave (Ascent), call the site (Lotus). Then every
+    other call-the-site session, then every other stay-or-leave session, each in its own order."""
+    k = len(FIRST_SESSIONS)
+    return [call[0], stay[0], *call[1:k], *call[k:], *stay[1:]]
+
+
 def build_map(name: str, rounds: list[Round]) -> dict:
     m = map_meta(name)
     frame = Frame(m)
@@ -565,6 +589,21 @@ def build_map(name: str, rounds: list[Round]) -> dict:
 
 # ── quiet sites ─────────────────────────────────────────────────────────────
 # A site is quiet at the stop when no living attacker's nearest callout belongs to it.
+
+_MAPS: dict[str, dict] = {}
+
+
+def map_file(name: str, rounds: list[Round]) -> dict:
+    """The map's file, built once per run."""
+    if name not in _MAPS:
+        _MAPS[name] = build_map(name, [r for r in rounds if r.map == name])
+    return _MAPS[name]
+
+
+def letter_spots_of(name: str, rounds: list[Round]) -> dict[str, list[float]]:
+    """Each site's fixed letter spot on this map (screen units), from the map's file."""
+    return {s["super"]: s["letter"] for s in map_file(name, rounds)["sites"]}
+
 
 CLOCKS = ["1:30", "1:20", "1:10", "1:00", "0:50", "0:40"]
 
@@ -636,6 +675,14 @@ def main() -> None:
         x["defend"] = team_name(r, next(t for t in r.sides if t != x["team"]))
     sessions = make_sessions(drills)
 
+    # the second drill, stay or leave: one quiet side per planted round on a map with a mid
+    import stay as S
+    guards = S.guard_rows(rounds, series_index)
+    letters = {name: {q: spot[0:2] for q, spot in letter_spots_of(name, rounds).items()} for name in S.maps_with_mid(guards)}
+    picks = S.pick_rounds(guards, letters)
+    stay_sessions = S.stay_sessions(picks, FOCUS_DEFENDER, FIRST_STAY)
+    print(f"  stay      {len(picks)} rounds in {len(stay_sessions)} sessions, {sum(x['defend'] == FOCUS_DEFENDER for x in picks)} as {FOCUS_DEFENDER}")
+
     # quiet sites at six clock times (1:20 is the drill field itself)
     fields = {c: (F if c == "1:20" else field(rounds, series_index, clock_target(c))) for c in CLOCKS}
     quiet = quiet_table(fields)
@@ -647,8 +694,7 @@ def main() -> None:
 
     # every map, with the floor from every team's movement in every match
     for name in sorted(F):
-        on_map = [r for r in rounds if r.map == name]
-        (out / f"map-{name}.json").write_text(json.dumps(build_map(name, on_map), separators=(",", ":")))
+        (out / f"map-{name}.json").write_text(json.dumps(map_file(name, rounds), separators=(",", ":")))
 
     index, keep = [], set()
     for ss in sessions:
@@ -660,10 +706,37 @@ def main() -> None:
             (out / name).write_text(json.dumps(d, separators=(",", ":")))
             keep.add(name)
             ids.append(did)
-            index.append({"id": did, "session": ss["id"], "map": d["map"], "attack": d["attack"]["name"],
+            index.append({"id": did, "kind": "call", "session": ss["id"], "map": d["map"], "attack": d["attack"]["name"],
                           "defend": d["defend"]["name"], "round": d["source"]["round"], "date": d["source"]["date"],
                           "score": d["source"]["score"], "right": row["right"]})
         ss["drills"] = ids
+    for ss in stay_sessions:
+        ids = []
+        for x in ss["drills"]:
+            did = f"stay-{x['map']}-{x['series']}-r{x['n']}"
+            d = {**round_file(x["r"], x["a"], x["T"], x["look"], sorted(Regions(map_meta(x["map"])).sites), x["start"],
+                              series_index, did, ss["id"]),
+                 "stay": S.stay_block(x, F[x["map"]], guards)}
+            name = f"drill-{did}.json"
+            (out / name).write_text(json.dumps(d, separators=(",", ":")))
+            keep.add(name)
+            ids.append(did)
+            index.append({"id": did, "kind": "stay", "session": ss["id"], "map": d["map"], "attack": d["attack"]["name"],
+                          "defend": d["defend"]["name"], "round": d["source"]["round"], "date": d["source"]["date"],
+                          "score": d["source"]["score"]})
+        ss["drills"] = ids
+        del ss["start"]
+    sessions = play_order(sessions, stay_sessions)
+    # what the pros did, for the end of a stay-or-leave match: every quiet site with a defender, maps with a mid
+    on_mid = [x for x in guards if x["map"] in letters]
+    (out / "stay.json").write_text(json.dumps({
+        "groups": list(S.GROUPS),
+        "pros": S.by_mid(on_mid, lambda x: x["stayed"]),
+        "cloud9": S.by_mid([x for x in on_mid if x["defend"] == FOCUS_DEFENDER], lambda x: x["stayed"]),
+        "rounds": len(picks), "sessions": len(stay_sessions), "maps": sorted(letters),
+        "came": S.by_mid(picks, lambda x: x["site"] == x["q"]), "stayed": S.by_mid(picks, lambda x: x["stayed"]),
+        "died": sum(x["stayed"] is None for x in picks),
+    }, separators=(",", ":")))
     for f in out.glob("drill-*.json"):  # drills from an older build
         if f.name not in keep:
             f.unlink()

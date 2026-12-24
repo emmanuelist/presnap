@@ -4,7 +4,8 @@ from collections import Counter
 
 import json
 
-from build import favourite_score, local_day, make_sessions
+from build import favourite_score, local_day, make_sessions, play_order
+import stay as S
 from paths import OUT
 
 
@@ -46,13 +47,13 @@ class Sessions(unittest.TestCase):
         self.s = make_sessions(self.drills)
 
     def test_hand_picked_matches_first_and_public(self):
-        self.assertEqual([x["id"] for x in self.s[:3]], [
-            "g2-esports-v-mibr-split-2025-05-03", "g2-esports-v-cloud9-ascent-2025-08-17", "nrg-v-cloud9-lotus-2025-08-29"])
+        self.assertEqual([x["id"] for x in self.s[:2]], ["g2-esports-v-mibr-split-2025-05-03", "nrg-v-cloud9-lotus-2025-08-29"])
         self.assertEqual([x["round"] for x in self.s[0]["drills"]], [14, 16, 19, 22, 23])
-        self.assertEqual([x["public"] for x in self.s], [True, True, True] + [False] * (len(self.s) - 3))
+        self.assertEqual([x["public"] for x in self.s], [True, True] + [False] * (len(self.s) - 2))
 
     def test_then_every_other_match_the_focus_team_defended_in_date_order(self):
-        self.assertEqual([(x["defend"], x["map"]) for x in self.s[3:5]], [("Cloud9", "bind"), ("Cloud9", "haven")])
+        # Ascent as Cloud9 is no longer in the opening: the stay-or-leave session would give it away
+        self.assertEqual([(x["defend"], x["map"]) for x in self.s[2:5]], [("Cloud9", "bind"), ("Cloud9", "haven"), ("Cloud9", "ascent")])
 
     def test_then_by_attacking_team_and_map_in_near_equal_parts(self):
         rest = self.s[5:]
@@ -63,6 +64,58 @@ class Sessions(unittest.TestCase):
 
     def test_every_drill_once(self):
         self.assertEqual(sum(len(x["drills"]) for x in self.s), len(self.drills))
+
+    def test_play_order_puts_stay_or_leave_second(self):
+        stay = [{"id": "stay-a"}, {"id": "stay-b"}]
+        self.assertEqual([x["id"] for x in play_order(self.s, stay)][:4],
+                         ["g2-esports-v-mibr-split-2025-05-03", "stay-a", "nrg-v-cloud9-lotus-2025-08-29", self.s[2]["id"]])
+        self.assertEqual(play_order(self.s, stay)[-1]["id"], "stay-b")
+
+
+def guard(q, here, mid=0, n=1, start="2025-05-01T00:00:00Z", attack="G2 Esports", defend="Cloud9", name="ascent", stayed=True, site="A"):
+    return {"map": name, "series": "s" + start, "n": n, "start": start, "day": start[:10], "attack": attack, "defend": defend,
+            "q": q, "here": here, "mid": mid, "stayed": stayed, "planted": True, "site": site}
+
+
+class StayRules(unittest.TestCase):
+    LET = {"ascent": {"A": [0.7, 0.4], "B": [0.2, 0.4]}, "haven": {"A": [0.8, 0.3], "B": [0.5, 0.4], "C": [0.15, 0.4]}}
+
+    def test_two_quiet_sides_fewer_defenders_first(self):
+        p = S.pick_rounds([guard("A", 1, mid=1), guard("B", 2, mid=1)], self.LET)
+        self.assertEqual([x["q"] for x in p], ["A"])
+
+    def test_two_quiet_sides_tied_take_the_letter_further_left(self):
+        # on Ascent B is drawn left of A; on Haven, C left of B
+        self.assertEqual(S.pick_rounds([guard("A", 2, mid=1), guard("B", 2, mid=1)], self.LET)[0]["q"], "B")
+        self.assertEqual(S.pick_rounds([guard("B", 1, mid=1, name="haven"), guard("C", 1, mid=1, name="haven")], self.LET)[0]["q"], "C")
+
+    def test_only_planted_rounds_on_maps_with_a_mid(self):
+        rows = [guard("A", 1, mid=1), dict(guard("B", 1, n=2), planted=False), guard("A", 1, name="bind", n=3)]
+        self.assertEqual([x["n"] for x in S.pick_rounds(rows, {**self.LET, "bind": {"A": [0.5, 0.5]}})], [1])
+
+    def test_did_and_mid_groups(self):
+        self.assertEqual([S.did(guard("A", 1, stayed=v)) for v in (True, False, None)], ["stayed", "left", "died"])
+        rows = [guard("A", 1, mid=m, stayed=v) for m, v in ((0, True), (0, False), (2, True), (3, None), (4, False))]
+        # a defender who died is in neither count
+        self.assertEqual(S.by_mid(rows, lambda x: x["stayed"]), [[1, 2], [1, 1], [0, 1]])
+
+    def test_sessions_one_match_and_map_split_evenly_past_eight(self):
+        rows = [guard("A", 1, n=n, attack="Sentinels", defend="LOUD") for n in range(1, 12)]
+        rows += [guard("B", 1, n=n, start="2025-08-17T21:00:00Z") for n in (8, 2, 3)]
+        ss = S.stay_sessions(rows, "Cloud9", ("G2 Esports", "Cloud9", "ascent", "2025-08-17"))
+        self.assertEqual([s["id"] for s in ss], ["stay-g2-esports-v-cloud9-ascent-2025-08-17",
+                                                "stay-sentinels-v-loud-ascent-2025-05-01-1", "stay-sentinels-v-loud-ascent-2025-05-01-2"])
+        self.assertEqual([len(s["drills"]) for s in ss], [3, 6, 5])
+        self.assertEqual([x["n"] for x in ss[0]["drills"]], [2, 3, 8])
+        self.assertEqual([s["public"] for s in ss], [True, False, False])
+
+    def test_counts_use_earlier_matches_only(self):
+        x = guard("B", 1, start="2025-06-01T00:00:00Z")
+        field = [{"start": "2025-05-01T00:00:00Z", "series": "a", "c": {"Mid": 2}, "site": "B"},
+                 {"start": "2025-05-01T00:00:00Z", "series": "a", "c": {"B": 1}, "site": "B"},
+                 {"start": "2025-07-01T00:00:00Z", "series": "b", "c": {}, "site": "B"}]
+        got = S.came_by_mid(x, field)
+        self.assertEqual((got["all"], got["byMid"], got["matches"]), ([1, 1], [[0, 0], [1, 1], [0, 0]], 1))
 
 
 class LocalDates(unittest.TestCase):
@@ -126,6 +179,37 @@ class BuiltTotals(unittest.TestCase):
                 mid[g][1] += v[1]
         self.assertEqual(mid, {"none": [67, 882], "one or two": [149, 786], "three or more": [248, 692]})
         self.assertEqual(sorted({k.split()[0] for k in q["table"]} - {k.split()[0] for k in q["byMid"]}), ["bind", "fracture", "lotus"])
+
+    def test_stay_totals(self):
+        """Stay or leave: what the nearest defender did, and the drill rounds."""
+        st = json.loads((OUT / "derived" / "stay.json").read_text())
+        self.assertEqual(st["pros"], [[461, 948], [619, 880], [735, 882]])
+        self.assertEqual(st["cloud9"], [[38, 73], [44, 63], [53, 59]])
+        self.assertEqual((st["rounds"], st["sessions"], st["died"]), (1687, 449, 59))
+        self.assertEqual(st["came"], [[46, 624], [115, 591], [177, 472]])
+        self.assertEqual(st["stayed"], [[293, 604], [409, 577], [371, 447]])
+        self.assertEqual(st["maps"], ["abyss", "ascent", "corrode", "haven", "icebox", "pearl", "split", "sunset"])
+        ix = json.loads((OUT / "derived" / "index.json").read_text())
+        stay = [d for d in ix["drills"] if d.get("kind") == "stay"]
+        self.assertEqual((len(stay), sum(d["defend"] == "Cloud9" for d in stay)), (1687, 111))
+        self.assertEqual([s["id"] for s in ix["sessions"][:3]], [
+            "g2-esports-v-mibr-split-2025-05-03", "stay-g2-esports-v-cloud9-ascent-2025-08-17", "nrg-v-cloud9-lotus-2025-08-29"])
+
+    def test_the_seven_ascent_rounds(self):
+        """G2 v Cloud9 on Ascent: who you are, what they did, mid, and both counts."""
+        A, B = ([[2, 22], [8, 36], [25, 64]], [[17, 33], [37, 47], [102, 107]]), ([[0, 10], [4, 38], [24, 78]], [[3, 15], [31, 54], [85, 111]])
+        want = {2: ("A", "Xeppaa", 4, "stayed", 1, "B", A), 3: ("B", "mitch", 2, "stayed", 3, "A", B),
+                4: ("A", "v1c", 2, "stayed", 1, "B", A), 5: ("B", "Xeppaa", 2, "left", 2, "A", B),
+                8: ("B", "OXY", 1, "stayed", 1, "B", B), 11: ("B", "Xeppaa", 1, "stayed", 4, "B", B),
+                12: ("A", "Xeppaa", 2, "stayed", 4, "A", A)}
+        for n, (q, you, here, did, mid, site, (came, pros)) in want.items():
+            d = json.loads((OUT / "derived" / f"drill-stay-ascent-2819704-r{n}.json").read_text())
+            s = d["stay"]
+            self.assertEqual((s["site"], s["you"]["name"], s["here"], s["did"], s["mid"], d["plant"]["site"], s["byMid"], s["prosByMid"]),
+                             (q, you, here, did, mid, site, came, pros), n)
+            self.assertEqual(d["session"], "stay-g2-esports-v-cloud9-ascent-2025-08-17")
+        r8 = json.loads((OUT / "derived" / "drill-stay-ascent-2819704-r8.json").read_text())
+        self.assertEqual((r8["outcome"]["how"], round(100 - r8["plant"]["t"]), r8["source"]["score"]), ("defused", 5, {"attack": 4, "defend": 3}))
 
 
 if __name__ == "__main__":
