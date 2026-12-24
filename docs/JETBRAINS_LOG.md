@@ -141,3 +141,41 @@ The brief and plan for this job came from the second Claude Code session, which 
 - 1440×900 and 390×844 on all six Split rounds and Ascent 12, with right and wrong calls, and both calls on round 17.
 - An in-browser geometry check at the start, the freeze, the verdict and the result found no player off screen, under a panel or tag, under a site letter, or overlapping another.
 - Unit tests and the typecheck pass.
+
+## 2026-12-24 (evening): seven fixes, then every drill and sessions (job 2, part A)
+
+### JetBrains tools: what was used
+- **Shared run configurations:** a fifth one, `Pipeline tests` (`npm run test:pipeline`, Python `unittest`), committed beside the other four. I still have not confirmed from here that they show in WebStorm's Run menu.
+- **IDE browser:** not used for this part. Every check needed timed key presses across six rounds in a row, and the IDE tab stops animating when it is hidden, so the session runs went through Playwright.
+- **IDE problem check:** still not reachable from this session.
+
+### The fixes
+1. **The favourite baseline, settled.** It is the site with the most plants among the same earlier rounds; a tie of k sites scores 1/k. The build gives 115.5 of 269 (22 ties), 41 of 82 (10), 74.5 of 187 (12) and 28 of 55 (8), the expected figures exactly. It goes in the README table and the result panel's last line. No favourite is quoted for the 11 MIBR rounds.
+2. Round 17's heading reads "What the footage said" when the similar rounds pointed away from the plant.
+3. Name tags keep clear of plant markers and their counts (round 23 at 1920×1080, round 19 at 1024×768: none overlap).
+4. On the phone's result screen the focused button no longer scrolls the page (`focus({ preventScroll: true })` in place of `autoFocus`), and name tags are hidden there.
+5. Both loadouts in the desktop clock panel: "Loadout 18,500 v 2,000" on round 14.
+6. One fresh key press or a click on the table moves the reveal on a step: plant, rewind, landing. A held key still never does.
+7. The playing view's margin comes from the panels' measured size, not 300 px a side. The 1024×768 start map went to 881 px.
+
+### Every drill, in sessions
+- The pipeline now builds every round the drill rule picks: **55 drills from 17 matches, 49 read right by the similar rounds**, matching the brief's list match by match. Each drill is checked against the backtest's own verdict for that round as it is built.
+- **Sessions, in play order:** G2 v MIBR on Split (6), G2 v Cloud9 on Ascent (4, you defend as Cloud9), G2 v MIBR on Ascent (5), then Haven (6 and 5), Ascent (7 and 6), Split (7), Lotus (5) and Pearl (4). `?session=` and `?drill=` open them.
+- **Three sites:** Haven and Lotus get three keys and three letters in map order (C, B, A from the left on both, as drawn), and evidence rows for every site. The "nobody on the A side" clue is left off those two maps.
+- **Between rounds:**
+  - The clock panel shows "Round 2 of 6" as ticks: filled when read right, outlined when not.
+  - On the result, `Space` is Next round, `R` is Again, and Play on is a quiet text button.
+  - The next round is fetched during the current one. It opens on its first moment with its score and rolls by itself after 1.5 s.
+  - Each call, whether it was right, and the time from the tape stopping to the key are kept in sessionStorage.
+  - After the last round there is a plain list, as asked.
+- **Caught while checking:** the first switch between rounds froze the page for 1.4 s. A CPU profile in the browser showed two causes:
+  - the 2400 px floor texture was redrawn for every round
+  - the site letter search ran millions of floor lookups on the phone, where no spot is wholly on floor
+
+  The texture and the floor mask are now cached per map, and the letter search steps by a third of the letter's size, refining around the best spot when it must. The next round now appears in about 20 ms, with no long task.
+
+### Checked
+- **All six MIBR rounds in a row by keyboard only**, at 1440×900 (calls alternating with and against the footage), at 1366×768 (with the skip keys) and at 390×844 (both). Every round passed a geometry check at the start, freeze, verdict and result. No player was off screen, under a panel or tag, or under a letter, and no tag covered a plant marker. The stored records matched the calls.
+- One Haven round, one Lotus round (a wrong call) and the first Cloud9 round, at 1440×900.
+- Pipeline tests (7: the tie rule, the session order) and app tests (38, including the three-site key order and the session links and records), and the typecheck.
+- **Seen in the data, not fixed:** one Lotus player appears as "Player 1" (no name in the feed).

@@ -4,23 +4,25 @@ Rehearse an opponent's real VALORANT rounds. The tape plays on a top-down map an
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
-**Status:** the opening session is G2 Esports attacking MIBR on Split (VCT Americas Stage 1 2025 Playoffs, 3 May 2025, map 3): rounds 14, 16, 17, 19, 22 and 23, in the order they were played. A seventh drill, Ascent v Sentinels round 12, checks a second map. Open one directly with `?drill=g2-split-r23` or `?drill=g2-ascent-r12`. Local only: there is no hosted demo yet.
+**Status:** 55 drills from 17 of G2 Esports' matches on five maps, played in sessions of four to seven rounds. The opening session is G2 attacking MIBR on Split (VCT Americas Stage 1 2025 Playoffs, 3 May 2025, map 3): rounds 14, 16, 17, 19, 22 and 23, in the order they were played. Then G2 v Cloud9 on Ascent (17 August 2025, with you as Cloud9), G2 v MIBR on Ascent, and every other drill by map, in date order. Open a session with `?session=g2-cloud9-ascent-2025-08-17` or one round inside its session with `?drill=split-2775993-r17`. Local only: there is no hosted demo yet.
 
-**The match is chosen by hand; its rounds are not.** Every round that passes the drill rule (below) is in, and none was dropped for going the wrong way: round 17 went A after 6 of the 7 similar rounds went B, and it stays.
+**The match or the map is chosen by hand; the rounds never are.** Every round in the data that passes the drill rule (below) is a drill, and none was dropped for going the wrong way: Split round 17 went A after 6 of the 7 similar rounds went B, and it stays, as do the other five the similar rounds got wrong.
 
 ## What a drill is
 
 All on one table, from the first screen to the last.
 
 1. **Start.** The map is already on the table, with one short panel: who you are, who you face, the score, and how the opponent split between the sites in earlier matches (one tick per plant).
+   Every later round in a session skips this panel: it opens on its first moment with its score, and rolls by itself after a second and a half (`Space` rolls it at once). The clock panel shows where you are, one tick per round, filled when you read it.
 2. **Tape.** The round plays from 1:30 on the round clock, seen straight down. Attackers leave short trails.
-3. **Presnap.** The tape stops near 1:20, on a moment the feed recorded. The camera tilts to the table in under a second, and the floor dims everywhere except the attackers and the two sites.
-4. **Call.** B or A, in map order: the B key is on the left because B is on the left of the map (keys `A` / `B`).
-5. **The round plays on** at once, fast enough to reach the plant within about 8 seconds.
+3. **Presnap.** The tape stops near 1:20, on a moment the feed recorded. The camera tilts to the table in under a second, and the floor dims everywhere except the attackers and the sites.
+4. **Call.** The keys follow the map, left to right: on Split the B key is on the left because B is on the left of the map. Haven and Lotus have three sites and three keys (`A` / `B` / `C`).
+5. **The round plays on** at once, fast enough to reach the plant within about 8 seconds. From here to the similar rounds, one fresh key press or a click on the table moves on a step (to the plant, the rewind, the landing); a held key never does.
 6. **Verdict.** At the plant, light falls on that site and its letter turns orange: "Good read. They planted B." or "They planted B." It holds for two seconds.
 7. **Rewind.** The tape runs back to the freeze in a second. "Could you have read it?"
 8. **Similar rounds land** on the frozen positions, one at a time, in ivory (orange is always the real five): their five positions, then a marker where that round's spike really went down, one tick per round. Under 5 seconds; any fresh key press skips it (a held key does not), `G` replays it.
-9. **Result.** The same table, with the evidence in a panel. The read is judged against the footage as well as the result: on round 17, calling B gets "They planted A. B was a fair read: 6 of the 7 similar rounds went B." The strongest clue comes first (the similar rounds, and whether they lean on one match), then whether anyone was on the A side, a player tell if one exists, and every earlier plant on the map. One line says how often the footage was right when it was this sure.
+9. **Result.** The same table, with the evidence in a panel. The read is judged against the footage as well as the result: on round 17, calling B gets "They planted A. B was a fair read: 6 of the 7 similar rounds went B." The strongest clue comes first (the similar rounds, and whether they lean on one match), then whether anyone was on the A side, a player tell if one exists, and every earlier plant on the map. One line says how often the footage was right when it was this sure, and how often always guessing their more-planted site would have been. `Space` goes to the next round, `R` plays this one again.
+10. **Session over.** For now, a plain list: each round's score, your call, what they planted, and how long you took from the tape stopping to your key. Your calls are kept for the browser tab (sessionStorage), so a reload does not lose the session.
 
 ## Run it
 
@@ -39,6 +41,7 @@ hackathons/
 npm install
 npm run data   # parse feeds -> ../presnap-derived (override with STL_DATA_DIR, PRESNAP_OUT_DIR)
 npm run dev    # http://127.0.0.1:5199
+npm test && npm run test:pipeline && npm run typecheck
 ```
 
 The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing derived from GRID data is ever written inside the repo.
@@ -58,15 +61,17 @@ The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing de
 
 The pipeline scores the method on every testable G2 attack round in the data, not only the drills. A round is testable when it has at least 15 earlier rounds from 3 matches and its plant came at least 8 s after its stop.
 
-| Rounds | The 7 most similar earlier rounds named the right site |
-|---|---|
-| All testable G2 attack rounds (20 matches) | 160 of 269 (59%) |
-| When 6 or 7 of the 7 agree | 69 of 82 (84%) |
-| When 5 or fewer agree | 91 of 187 (49%): no better than a coin flip, so these are never drills |
-| Rounds the drill rule picks (17 matches) | 49 of 55 (89%) |
-| G2 v MIBR on Split, all 11 attack rounds | 8 of 11 |
+| Rounds | The 7 most similar earlier rounds named the right site | Always guessing the site they had planted most |
+|---|---|---|
+| All testable G2 attack rounds (20 matches) | 160 of 269 (59%) | 115.5 (43%; 22 ties) |
+| When 6 or 7 of the 7 agree | 69 of 82 (84%) | 41 (50%; 10 ties) |
+| When 5 or fewer agree | 91 of 187 (49%): these are never drills | 74.5 (40%; 12 ties) |
+| Rounds the drill rule picks (17 matches) | 49 of 55 (89%) | 28 (51%; 8 ties) |
+| G2 v MIBR on Split, all 11 attack rounds | 8 of 11 | not quoted: 3 or 7, depending on which earlier plants count |
 
-Limits: one team, one season of matches, and rounds from the same match are not independent of each other.
+The favourite is the site with the most plants among the same earlier rounds the similar rounds are drawn from. When k sites tie for most and the real site is one of them, the round scores 1/k, which is where the halves come from.
+
+Limits: one team, one season of matches, and rounds from the same match are not independent of each other. The drill shows all ten players, as coaches' film does; in a match a defender sees or hears only some of them.
 
 ### The opening session's numbers
 
