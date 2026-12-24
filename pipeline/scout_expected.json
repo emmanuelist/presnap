@@ -1,0 +1,895 @@
+{
+"note": "Copied from the second session's reference files (expected-scout.json, expected-scout-pages.json), which stay out of the repo. Each page is one short hash of [findings, leftOut, operator, likelyFive].",
+"extraction": {
+"rounds": 6795,
+"casts": 241284,
+"casts in the buy phase": 54055,
+"casts with the exact position": 239732,
+"casts that count (after leaving out ultimates, moves, heals, weapons and far landings)": 139371,
+"habits (player, agent, ability, map, half)": 4991,
+"Operator holds at round start on defence": 1532
+},
+"table": {
+"all": {
+"pairs": 1386,
+"cameBack": [
+4807,
+12374
+],
+"before": 0.51,
+"others": 0.146
+},
+"0 to 40%": {
+"pairs": 555,
+"cameBack": [
+730,
+4471
+],
+"before": 0.289,
+"others": 0.038,
+"everyoneElsesFavourite": [
+238,
+2682
+]
+},
+"40 to 50%": {
+"pairs": 267,
+"cameBack": [
+720,
+2396
+],
+"before": 0.441,
+"others": 0.092,
+"everyoneElsesFavourite": [
+324,
+2170
+]
+},
+"50 to 60%": {
+"pairs": 189,
+"cameBack": [
+741,
+1828
+],
+"before": 0.539,
+"others": 0.139,
+"everyoneElsesFavourite": [
+398,
+1639
+]
+},
+"60 to 70%": {
+"pairs": 104,
+"cameBack": [
+524,
+980
+],
+"before": 0.643,
+"others": 0.157,
+"everyoneElsesFavourite": [
+276,
+939
+]
+},
+"70 to 80%": {
+"pairs": 91,
+"cameBack": [
+549,
+819
+],
+"before": 0.748,
+"others": 0.238,
+"everyoneElsesFavourite": [
+357,
+797
+]
+},
+"80 to 100%": {
+"pairs": 180,
+"cameBack": [
+1543,
+1880
+],
+"before": 0.922,
+"others": 0.337,
+"everyoneElsesFavourite": [
+893,
+1733
+]
+}
+},
+"pairs": [
+4833,
+3447
+],
+"operator": {
+"all": [
+910,
+1174
+],
+"before": 0.853,
+"under 60%": [
+48,
+95
+],
+"60 to 80%": [
+185,
+274
+],
+"80 to 100%": [
+677,
+805
+]
+},
+"pageTotals": {
+"all teams": {
+"pages": 340,
+"pages with a finding": 273,
+"findings": 923,
+"not used that night": 125,
+"findings with a forecast and a result": 759,
+"rounds": 7243,
+"Expect said": 3771,
+"came back": 3769,
+"plain percentages said": 4612,
+"average miss per finding, points": 18.2
+},
+"Cloud9's opponents": {
+"pages": 28,
+"pages with a finding": 20,
+"findings": 58,
+"not used that night": 11,
+"findings with a forecast and a result": 46,
+"rounds": 451,
+"Expect said": 235,
+"came back": 244,
+"plain percentages said": 284,
+"average miss per finding, points": 17.5
+},
+"Cloud9 as the opponent": {
+"pages": 26,
+"pages with a finding": 21,
+"findings": 75,
+"not used that night": 14,
+"findings with a forecast and a result": 58,
+"rounds": 527,
+"Expect said": 261,
+"came back": 230,
+"plain percentages said": 323,
+"average miss per finding, points": 19.2
+}
+},
+"byBand": {
+"40 to 50%": [
+618,
+666,
+2176
+],
+"50 to 60%": [
+687,
+704,
+1721
+],
+"60 to 70%": [
+469,
+438,
+821
+],
+"70 to 80%": [
+507,
+516,
+764
+],
+"80 to 100%": [
+1490,
+1445,
+1761
+]
+},
+"repeats": {
+"the agent he played the last time on this map": {
+"nextMatch": [
+1963,
+2291
+],
+"everyoneElsesFavourite": [
+295,
+2291
+]
+},
+"his own utility spots, 40% or more before": {
+"before": 0.635,
+"nextMatch": [
+4077,
+7903
+],
+"everyoneElsesFavourite": [
+2248,
+7278
+]
+},
+"the site they plant": {
+"before": 0.546,
+"nextMatch": [
+1171,
+2448
+],
+"everyoneElsesFavourite": [
+1154,
+2437
+]
+},
+"defenders on each side at 1:20": {
+"before": 0.261,
+"nextMatch": [
+450,
+2530
+],
+"everyoneElsesFavourite": [
+485,
+2525
+]
+},
+"attackers on each side at 1:20": {
+"before": 0.244,
+"nextMatch": [
+408,
+2415
+],
+"everyoneElsesFavourite": [
+428,
+2408
+]
+},
+"where the spike goes down, within 2 m": {
+"before": 0.498,
+"nextMatch": [
+712,
+1817
+],
+"everyoneElsesFavourite": [
+723,
+1799
+]
+},
+"the side the Operator holds, first 20 s": {
+"before": 0.561,
+"nextMatch": [
+170,
+366
+],
+"everyoneElsesFavourite": [
+188,
+356
+]
+},
+"the callout the Operator holds, first 20 s": {
+"before": 0.346,
+"nextMatch": [
+66,
+366
+],
+"everyoneElsesFavourite": [
+76,
+356
+]
+},
+"the side the Operator holds, 20 to 40 s": {
+"before": 0.556,
+"nextMatch": [
+147,
+318
+],
+"everyoneElsesFavourite": [
+139,
+309
+]
+},
+"the callout the Operator holds, 20 to 40 s": {
+"before": 0.269,
+"nextMatch": [
+38,
+318
+],
+"everyoneElsesFavourite": [
+36,
+309
+]
+}
+},
+"likelyFive": {
+"pages": 340,
+"agents named": 1671,
+"right": 1421,
+"all five right": 225,
+"left open (two on one agent)": 2,
+"not seen on this map before": 27
+},
+"nrgHaven": {
+"series": "2843069",
+"findings": [
+{
+"when": "defending",
+"player": "s0m",
+"agent": "viper",
+"ability": "poison-cloud",
+"spot": "B Site",
+"before": [
+24,
+30
+],
+"matches": 3,
+"otherPlayers": [
+22,
+148
+],
+"expect": 0.828,
+"expectFrom": [
+1493,
+1804
+],
+"then": [
+8,
+10
+]
+},
+{
+"when": "defending",
+"player": "s0m",
+"agent": "viper",
+"ability": "toxic-screen",
+"spot": "A Sewer",
+"before": [
+23,
+30
+],
+"matches": 3,
+"otherPlayers": [
+0,
+167
+],
+"expect": 0.668,
+"expectFrom": [
+520,
+778
+],
+"then": [
+10,
+11
+]
+},
+{
+"when": "defending",
+"player": "skuba",
+"agent": "killjoy",
+"ability": "alarmbot",
+"spot": "A Site",
+"before": [
+13,
+27
+],
+"matches": 3,
+"otherPlayers": [
+1,
+121
+],
+"expect": 0.303,
+"expectFrom": [
+679,
+2238
+],
+"then": [
+1,
+9
+]
+}
+],
+"leftOutWeaker": {
+"defender": 0,
+"attacker": 3
+},
+"leftOutShared": {
+"defender": 1,
+"attacker": 1
+},
+"operator": {
+"player": "mada",
+"before": [
+35,
+37
+],
+"rounds": 83,
+"expect": 0.836,
+"expectFrom": [
+649,
+776
+],
+"after": [
+4,
+4
+],
+"matchRounds": 11,
+"roundsWithOne": [
+35,
+83
+]
+}
+},
+"pages": {
+"100 Thieves | bind | 2748755": "9c54d9410e6a",
+"100 Thieves | bind | 2819680": "4960e7abea94",
+"100 Thieves | bind | 2819684": "e046f2ffbe28",
+"100 Thieves | bind | 2819691": "a8db4cd3723b",
+"100 Thieves | bind | 2819699": "ea21b442de16",
+"100 Thieves | bind | 2843065": "2910244d45a2",
+"100 Thieves | fracture | 2775985": "bc65b7941421",
+"100 Thieves | haven | 2775966": "4b47744869d7",
+"100 Thieves | haven | 2775985": "32468052ca9b",
+"100 Thieves | haven | 2775990": "0fd1d75a4789",
+"100 Thieves | haven | 2819701": "7dfee2510029",
+"100 Thieves | haven | 2843061": "b0dde257fa1e",
+"100 Thieves | haven | 2843066": "c7d8ac7bfeed",
+"100 Thieves | icebox | 2775980": "111a707542df",
+"100 Thieves | icebox | 2775983": "11ff751b4712",
+"100 Thieves | icebox | 2819691": "a4a1f815f6f7",
+"100 Thieves | icebox | 2843066": "8de0b255ea45",
+"100 Thieves | lotus | 2819699": "5c612ccb528d",
+"100 Thieves | lotus | 2819701": "df0d08dd0413",
+"100 Thieves | pearl | 2775958": "690a086430ed",
+"100 Thieves | pearl | 2775990": "c31d4f53838c",
+"100 Thieves | split | 2775966": "71b2a4baf125",
+"100 Thieves | split | 2775983": "f239e1cfc218",
+"100 Thieves | split | 2775990": "79f107fbbd26",
+"100 Thieves | sunset | 2819701": "90d17b18e058",
+"100 Thieves | sunset | 2843061": "9c0f237bb717",
+"2GAME | ascent | 2819678": "dc841c48f5d4",
+"2GAME | ascent | 2819682": "ede476ef8b36",
+"2GAME | ascent | 2819688": "5e39cd606193",
+"2GAME | haven | 2775979": "7070912352a4",
+"2GAME | haven | 2819682": "21a959df0dc7",
+"2GAME | haven | 2819703": "ae3448399a6b",
+"2GAME | lotus | 2775963": "48dbe9fdb4e4",
+"2GAME | lotus | 2819678": "1072849ed72c",
+"2GAME | lotus | 2819694": "d450d03830f2",
+"2GAME | lotus | 2819703": "358ca1dd3e40",
+"2GAME | pearl | 2775979": "afa70717628c",
+"2GAME | sunset | 2819703": "361858375894",
+"Cloud9 | ascent | 2819704": "f022cb2b9115",
+"Cloud9 | corrode | 2843069": "15efe2f8d5c7",
+"Cloud9 | fracture | 2775986": "2031145cf4c0",
+"Cloud9 | haven | 2819676": "88b73890ceb1",
+"Cloud9 | haven | 2819686": "b3591f654e2f",
+"Cloud9 | haven | 2819690": "87455c8250af",
+"Cloud9 | haven | 2843060": "c4226de9a4ca",
+"Cloud9 | haven | 2843066": "ada460332dd7",
+"Cloud9 | haven | 2843069": "60093527b799",
+"Cloud9 | icebox | 2843062": "27454d35c8a0",
+"Cloud9 | icebox | 2843066": "a5f978883c8e",
+"Cloud9 | lotus | 2748754": "22c1789606fc",
+"Cloud9 | lotus | 2775953": "d990a01ad847",
+"Cloud9 | lotus | 2775970": "2a1fbf661750",
+"Cloud9 | lotus | 2775973": "9cf9d5c9a822",
+"Cloud9 | lotus | 2819686": "6c76cdaac004",
+"Cloud9 | lotus | 2819690": "32d2a218d1cd",
+"Cloud9 | lotus | 2819694": "a517e24a1883",
+"Cloud9 | lotus | 2819704": "c8dcff2bff78",
+"Cloud9 | lotus | 2843060": "378870648479",
+"Cloud9 | lotus | 2843062": "defa16a45fca",
+"Cloud9 | lotus | 2843069": "bee09babbe53",
+"Cloud9 | pearl | 2775970": "fa173b5f73c5",
+"Cloud9 | pearl | 2775973": "826c1c956283",
+"Cloud9 | pearl | 2775977": "d22c179116d3",
+"Cloud9 | pearl | 2775984": "198e7661e768",
+"Evil Geniuses | ascent | 2819702": "c32739407c3e",
+"Evil Geniuses | corrode | 2819702": "a7c843e4eb62",
+"Evil Geniuses | corrode | 2843065": "4b2ee631f91d",
+"Evil Geniuses | fracture | 2775986": "b6e1d20a8f87",
+"Evil Geniuses | haven | 2789396": "9b5c1cc02ade",
+"Evil Geniuses | haven | 2819686": "75cf4724ad0c",
+"Evil Geniuses | haven | 2819692": "0321f90e372e",
+"Evil Geniuses | lotus | 2775981": "7b2027559ed3",
+"Evil Geniuses | lotus | 2775989": "6e9133aac6c7",
+"Evil Geniuses | lotus | 2775992": "a5edc284e869",
+"Evil Geniuses | lotus | 2819678": "b9ce2621f4e2",
+"Evil Geniuses | lotus | 2819686": "a2b109c6884a",
+"Evil Geniuses | lotus | 2819696": "49a67e732394",
+"Evil Geniuses | pearl | 2775975": "85bf4a9fb01e",
+"Evil Geniuses | pearl | 2775981": "5de26f0bd3bb",
+"Evil Geniuses | pearl | 2775992": "352f6c47e28c",
+"Evil Geniuses | split | 2775981": "6f915bb29ce4",
+"Evil Geniuses | split | 2775992": "06982c5cd685",
+"FURIA | ascent | 2775978": "b31574ebc7c8",
+"FURIA | ascent | 2819688": "c1ba344216a7",
+"FURIA | ascent | 2819698": "bd535237289a",
+"FURIA | ascent | 2819702": "2b0ba63417e4",
+"FURIA | corrode | 2819702": "dc8859ae84c9",
+"FURIA | haven | 2819676": "62b8ce99c852",
+"FURIA | lotus | 2775959": "70be75983e09",
+"FURIA | lotus | 2775973": "6fd83c674f27",
+"FURIA | pearl | 2775973": "be21e40173b6",
+"Fnatic | ascent | 2808433": "ad2a757a0f8b",
+"Fnatic | icebox | 2808434": "434e5c987862",
+"Fnatic | lotus | 2808433": "ad4918dcb724",
+"Fnatic | lotus | 2808434": "9cf6eb96af8f",
+"Fnatic | split | 2808433": "a96a7b79409b",
+"Fnatic | sunset | 2808434": "319a8c553125",
+"G2 | abyss | 2748766": "0abd8ac38248",
+"G2 | ascent | 2775968": "6e257e4bd59f",
+"G2 | ascent | 2775988": "abd9d1eb33c5",
+"G2 | ascent | 2775993": "b290165f9b1d",
+"G2 | ascent | 2775994": "801e73b209fa",
+"G2 | ascent | 2819681": "769d9be0923e",
+"G2 | ascent | 2819682": "00714ded6c5b",
+"G2 | ascent | 2819692": "19239c5a5704",
+"G2 | ascent | 2819698": "9f852640b5e3",
+"G2 | ascent | 2819704": "894af6657bad",
+"G2 | ascent | 2843071": "8e27d3fd8c89",
+"G2 | bind | 2843071": "d59ba2f52631",
+"G2 | corrode | 2819698": "dc052670b84e",
+"G2 | corrode | 2843063": "df120e4a5fbb",
+"G2 | fracture | 2775972": "de0e725d7ffb",
+"G2 | haven | 2775972": "a9c21197c122",
+"G2 | haven | 2775977": "1115b2496bcb",
+"G2 | haven | 2775990": "fbc0cf6ade9d",
+"G2 | haven | 2775993": "949a32a27056",
+"G2 | haven | 2775994": "564bcaf092f1",
+"G2 | haven | 2808425": "dfa8cf1ff3d3",
+"G2 | haven | 2808430": "bca2c804485d",
+"G2 | haven | 2819682": "8db0754ff896",
+"G2 | haven | 2819692": "4a1bccca03f3",
+"G2 | haven | 2843061": "3a75c6ff0705",
+"G2 | icebox | 2808425": "efd331adc6af",
+"G2 | icebox | 2808430": "70cecf1d9785",
+"G2 | lotus | 2775968": "3bdcf5fdbb4e",
+"G2 | lotus | 2775972": "2c622f7bb722",
+"G2 | lotus | 2775992": "5bbe68521d55",
+"G2 | lotus | 2775993": "2bde2a061b5c",
+"G2 | lotus | 2808422": "e515869ce05f",
+"G2 | lotus | 2808430": "0b9a91d91e81",
+"G2 | lotus | 2808432": "a406acd052ea",
+"G2 | lotus | 2819681": "55e9fb58647a",
+"G2 | lotus | 2819704": "88761b435a5f",
+"G2 | lotus | 2843071": "5a622e66a73c",
+"G2 | pearl | 2748766": "03477d8a7807",
+"G2 | pearl | 2775962": "37c170b3bd49",
+"G2 | pearl | 2775977": "eac3a13d73da",
+"G2 | pearl | 2775990": "a972ec20de6c",
+"G2 | pearl | 2775992": "c9b6ddbc1699",
+"G2 | pearl | 2775994": "83cc9a29c099",
+"G2 | split | 2775990": "514e74957866",
+"G2 | split | 2775992": "0817540ddd95",
+"G2 | split | 2775993": "44318df0104f",
+"G2 | split | 2775994": "8ea87993e7cc",
+"G2 | split | 2808422": "830108a715e9",
+"G2 | split | 2808432": "54eacb6855a2",
+"G2 | sunset | 2843068": "a867302dff3f",
+"Gen.G | haven | 2808430": "b3629e9ffded",
+"Gen.G | sunset | 2808427": "926849589b1b",
+"KRÜ | abyss | 2748764": "6a6023ef70da",
+"KRÜ | ascent | 2819693": "c73205302e42",
+"KRÜ | ascent | 2819697": "7abe975c574f",
+"KRÜ | bind | 2748764": "d0641fe0ea2a",
+"KRÜ | bind | 2819684": "8ce2867f46cc",
+"KRÜ | bind | 2819693": "4d0bcc30a21a",
+"KRÜ | bind | 2819697": "edf15b627702",
+"KRÜ | haven | 2748762": "7215b6359bd1",
+"KRÜ | haven | 2775954": "bbd065c1fbb7",
+"KRÜ | haven | 2819679": "9d0c65da96d0",
+"KRÜ | haven | 2819693": "42dce0271d18",
+"KRÜ | haven | 2819697": "18a2bdcaca85",
+"KRÜ | haven | 2819700": "d0fc129de009",
+"KRÜ | haven | 2843064": "e3f8a5b06461",
+"KRÜ | icebox | 2775980": "e131392ef560",
+"KRÜ | icebox | 2775987": "dd27733e7072",
+"KRÜ | icebox | 2775989": "b0ed6dad2447",
+"KRÜ | lotus | 2775987": "95b930f696f7",
+"KRÜ | lotus | 2775989": "5edd07dd9fa2",
+"KRÜ | lotus | 2819700": "8adf8ee14d60",
+"KRÜ | lotus | 2843064": "32d4029a13ec",
+"KRÜ | split | 2748764": "ea98642a6a2b",
+"KRÜ | split | 2775954": "011677307b7e",
+"LOUD | bind | 2819693": "30d59da96ff9",
+"LOUD | bind | 2819699": "980c36683303",
+"LOUD | haven | 2775954": "bf46d974cb36",
+"LOUD | haven | 2775966": "dc5ae5d0aa5b",
+"LOUD | haven | 2775974": "64a184c797c0",
+"LOUD | haven | 2819685": "942b2503156a",
+"LOUD | haven | 2819693": "b53019e037a7",
+"LOUD | icebox | 2819705": "bba1f6d29359",
+"LOUD | lotus | 2775974": "bc22bc82d557",
+"LOUD | lotus | 2775981": "69bd38145fcb",
+"LOUD | lotus | 2819699": "a7bab5608388",
+"LOUD | pearl | 2775963": "e531b5e11df7",
+"LOUD | pearl | 2775981": "62b72f70ad65",
+"LOUD | split | 2748757": "20614b8818c6",
+"LOUD | split | 2775954": "87c7730d79f5",
+"LOUD | split | 2775966": "455abe54a266",
+"LOUD | split | 2775974": "f35da112e7a5",
+"LOUD | split | 2775981": "637a80644dc8",
+"Leviatán | ascent | 2819677": "33be7ee26468",
+"Leviatán | ascent | 2819697": "6c3d6b066d67",
+"Leviatán | ascent | 2843067": "fd20b531feb8",
+"Leviatán | fracture | 2775982": "87330c9ef79f",
+"Leviatán | haven | 2819689": "11cce7d95a37",
+"Leviatán | haven | 2819697": "27f7f31f97aa",
+"Leviatán | haven | 2819701": "b4ad82a2983e",
+"Leviatán | haven | 2843060": "459f89958433",
+"Leviatán | haven | 2843064": "1fefb0c37c98",
+"Leviatán | icebox | 2819677": "dd09fc0e1cb2",
+"Leviatán | icebox | 2819689": "0363b966f4f7",
+"Leviatán | icebox | 2843067": "565bb731f92f",
+"Leviatán | lotus | 2819687": "eeab23c97392",
+"Leviatán | lotus | 2819689": "ac541df6720f",
+"Leviatán | lotus | 2819701": "45342ca84ae0",
+"Leviatán | lotus | 2843060": "963507a369a1",
+"Leviatán | lotus | 2843064": "d714ea1867b7",
+"Leviatán | pearl | 2775969": "a61126392ca4",
+"Leviatán | split | 2775956": "04b356045039",
+"Leviatán | split | 2775964": "36a492f27a39",
+"Leviatán | sunset | 2843064": "5577e5f55021",
+"MIBR | abyss | 2748764": "f20d24570b3a",
+"MIBR | abyss | 2748765": "9d406978d66a",
+"MIBR | ascent | 2775993": "7b3a02e59e6c",
+"MIBR | ascent | 2819679": "00e37cbef5b6",
+"MIBR | bind | 2819691": "e0a309d97e02",
+"MIBR | bind | 2819695": "30e18d209e3e",
+"MIBR | haven | 2775976": "5a2125ed5af4",
+"MIBR | haven | 2775993": "7b6901b76b95",
+"MIBR | haven | 2808413": "eea07e4ee680",
+"MIBR | haven | 2819679": "24fb8670cbaf",
+"MIBR | icebox | 2775978": "697c4ce24cd5",
+"MIBR | icebox | 2775983": "2e9795afdfaf",
+"MIBR | icebox | 2775987": "c3c067c34b32",
+"MIBR | icebox | 2808417": "62c30bbe7813",
+"MIBR | icebox | 2819691": "0ff14a0c0d4c",
+"MIBR | icebox | 2819705": "082efcc52312",
+"MIBR | lotus | 2748761": "e97b596f1f62",
+"MIBR | lotus | 2748765": "a49b5ff79aef",
+"MIBR | lotus | 2775970": "989b8667e5c3",
+"MIBR | lotus | 2775987": "17dad2dd6d86",
+"MIBR | lotus | 2775991": "62e7209228b6",
+"MIBR | lotus | 2775993": "2a29fb929ee0",
+"MIBR | lotus | 2819687": "daf29ba945b5",
+"MIBR | lotus | 2819695": "ec72f31d266a",
+"MIBR | pearl | 2748765": "ac70bfb00af7",
+"MIBR | pearl | 2775962": "b40b6ea75e75",
+"MIBR | pearl | 2775970": "149002705fd3",
+"MIBR | split | 2748764": "c82fcbf32dfe",
+"MIBR | split | 2748765": "2bc81305a05c",
+"MIBR | split | 2775956": "b303c7e27281",
+"MIBR | split | 2775978": "67caa0c0c629",
+"MIBR | split | 2775983": "e5c359ce35a1",
+"MIBR | split | 2775991": "ba24758938b3",
+"MIBR | split | 2775993": "66b73e9fb3f5",
+"MIBR | sunset | 2819687": "74a711a73c85",
+"MIBR | sunset | 2819705": "9f060af5f2f8",
+"NRG | ascent | 2843071": "bb5880e54f6c",
+"NRG | bind | 2819680": "eb9d21b9fbb3",
+"NRG | bind | 2819695": "4efb4e7f0817",
+"NRG | bind | 2843063": "88de7959e646",
+"NRG | bind | 2843071": "0bf06a68fc6f",
+"NRG | corrode | 2843069": "029546240429",
+"NRG | corrode | 2843070": "cc7bfa19fe87",
+"NRG | fracture | 2775959": "65f6f66cc75b",
+"NRG | fracture | 2775982": "9b0f5ba4b025",
+"NRG | fracture | 2775985": "19fb42934ab6",
+"NRG | haven | 2775985": "2f684a93644b",
+"NRG | haven | 2819685": "da87adbb7157",
+"NRG | haven | 2819689": "07998f6b5d0c",
+"NRG | haven | 2819700": "f498558ecfb8",
+"NRG | haven | 2843069": "bf460ab041b4",
+"NRG | icebox | 2819689": "902c5eb9ba48",
+"NRG | icebox | 2843067": "7dfc03c8527d",
+"NRG | icebox | 2843070": "abd87c0a850e",
+"NRG | lotus | 2775953": "b7abc5e20c0f",
+"NRG | lotus | 2775959": "3611eed35bf9",
+"NRG | lotus | 2775968": "2fdb1034b584",
+"NRG | lotus | 2819689": "21ca1b8f70a1",
+"NRG | lotus | 2819695": "2fb8bd5d6881",
+"NRG | lotus | 2819700": "beda79d2a5e1",
+"NRG | lotus | 2843069": "854f94868c7b",
+"NRG | lotus | 2843070": "da175b038c92",
+"NRG | lotus | 2843071": "1b1aadacadb7",
+"NRG | pearl | 2775959": "679dff9e47b0",
+"NRG | sunset | 2843063": "a03ebea24f6c",
+"NRG | sunset | 2843070": "812e9a596ad4",
+"Paper Rex | lotus | 2808431": "a237e0317019",
+"Paper Rex | lotus | 2808434": "4a6cdc8e7315",
+"Paper Rex | split | 2808428": "d08b853b1a8e",
+"Paper Rex | sunset | 2808434": "fc7be9caafd4",
+"Sentinels | abyss | 2748766": "c792b1f49cdd",
+"Sentinels | ascent | 2775994": "58e4bfb546f0",
+"Sentinels | ascent | 2808429": "07e1e6d546bf",
+"Sentinels | ascent | 2819681": "07b20345bf37",
+"Sentinels | corrode | 2843062": "17f9645fc940",
+"Sentinels | corrode | 2843070": "465cdf000a72",
+"Sentinels | haven | 2789396": "2d2e4d4a552e",
+"Sentinels | haven | 2775974": "8bc3ed9a64e8",
+"Sentinels | haven | 2775979": "eba6dcd39c74",
+"Sentinels | haven | 2775994": "38c27e3f6562",
+"Sentinels | haven | 2819690": "58de9cd7af9f",
+"Sentinels | haven | 2819703": "ff2ecdacde3c",
+"Sentinels | icebox | 2808414": "db4dae24efcd",
+"Sentinels | icebox | 2808429": "3c181c99c2b3",
+"Sentinels | icebox | 2819683": "f46ce8967599",
+"Sentinels | icebox | 2843062": "9a7f1c922c27",
+"Sentinels | icebox | 2843070": "6423a3dd8758",
+"Sentinels | lotus | 2775960": "8a383ce1ec19",
+"Sentinels | lotus | 2775974": "dab9f8f7b8bf",
+"Sentinels | lotus | 2775991": "d40149289dfb",
+"Sentinels | lotus | 2808412": "f44d744b7998",
+"Sentinels | lotus | 2808414": "96357f33823b",
+"Sentinels | lotus | 2808423": "4af672d76ab7",
+"Sentinels | lotus | 2819681": "d841654a6d3d",
+"Sentinels | lotus | 2819690": "a70bb309e70a",
+"Sentinels | lotus | 2819696": "27259a52717a",
+"Sentinels | lotus | 2819703": "d78983dbeeea",
+"Sentinels | lotus | 2843062": "765bbeb48193",
+"Sentinels | lotus | 2843070": "e5c413a85203",
+"Sentinels | pearl | 2748763": "102eefb700c3",
+"Sentinels | pearl | 2748765": "dd1d9688f24a",
+"Sentinels | pearl | 2748766": "631b39bcc8da",
+"Sentinels | pearl | 2775958": "b688661518b9",
+"Sentinels | pearl | 2789396": "a849088f8ae7",
+"Sentinels | pearl | 2775979": "ad6079c1bf0d",
+"Sentinels | pearl | 2775984": "ad6079c1bf0d",
+"Sentinels | pearl | 2775994": "ad6079c1bf0d",
+"Sentinels | split | 2748765": "278c39c3944a",
+"Sentinels | split | 2748766": "08a6eeecec8d",
+"Sentinels | split | 2775958": "033f853f8986",
+"Sentinels | split | 2775974": "0b3cb217ccd7",
+"Sentinels | split | 2775988": "7cda8e35e90e",
+"Sentinels | split | 2775991": "8eecf59ee7e7",
+"Sentinels | split | 2775994": "17e7049d7de7",
+"Sentinels | split | 2808412": "ac2669ff7ae5",
+"Sentinels | split | 2808428": "c958d39e361b",
+"Sentinels | sunset | 2808428": "b2b610219342",
+"Sentinels | sunset | 2808429": "b375aacedb8b",
+"Sentinels | sunset | 2819683": "2833015645f5",
+"Sentinels | sunset | 2819703": "2eab4f4f949c",
+"Sentinels | sunset | 2843068": "3dab3ca17b1b",
+"Sentinels | sunset | 2843070": "63afc4053263",
+"Team Liquid | sunset | 2808419": "c3913e93885c",
+"WOLVES ESPORTS | ascent | 2808431": "b73caeb485d0",
+"WOLVES ESPORTS | ascent | 2808433": "7a811511b0cf",
+"WOLVES ESPORTS | lotus | 2808431": "cff6072c6509",
+"WOLVES ESPORTS | lotus | 2808433": "69306e7e96ea",
+"WOLVES ESPORTS | split | 2808427": "2746d9e78288",
+"WOLVES ESPORTS | split | 2808433": "3efbeceb872f"
+},
+"allFootage": {
+"100 Thieves | bind": "617001c13994",
+"100 Thieves | corrode": "85dfd51aa9cb",
+"100 Thieves | fracture": "8ea371f93977",
+"100 Thieves | haven": "f54a4039f345",
+"100 Thieves | icebox": "5dddb021a642",
+"100 Thieves | lotus": "56aaf0affe0e",
+"100 Thieves | pearl": "f78c0f025aeb",
+"100 Thieves | split": "eb1b25f40edc",
+"100 Thieves | sunset": "3c013120d9dd",
+"2GAME | ascent": "97d170e1550e",
+"2GAME | haven": "e2ac809233ca",
+"2GAME | icebox": "e83cc83e8d38",
+"2GAME | lotus": "1c85399f9a0e",
+"2GAME | pearl": "9f22333825cf",
+"2GAME | sunset": "68bf69e29ce1",
+"Bilibili Gaming | icebox": "bebaef66c39b",
+"Bilibili Gaming | sunset": "3509cdbe2c95",
+"Cloud9 | abyss": "3ccd106a7383",
+"Cloud9 | ascent": "b08185bc212f",
+"Cloud9 | bind": "d12df83e52dc",
+"Cloud9 | corrode": "e3af26c6b37b",
+"Cloud9 | fracture": "2e919043ae8a",
+"Cloud9 | haven": "788a2f455391",
+"Cloud9 | icebox": "c81c5e951fd2",
+"Cloud9 | lotus": "a7319169dfa2",
+"Cloud9 | pearl": "099469802273",
+"Evil Geniuses | abyss": "f656eba15dd0",
+"Evil Geniuses | ascent": "18cbeacf31ba",
+"Evil Geniuses | corrode": "49f9136f5cfa",
+"Evil Geniuses | fracture": "97d170e1550e",
+"Evil Geniuses | haven": "068bfc238cb6",
+"Evil Geniuses | icebox": "eeaad196186b",
+"Evil Geniuses | lotus": "cab908a49ec5",
+"Evil Geniuses | pearl": "2220a8925e35",
+"Evil Geniuses | split": "66f866f4c80b",
+"FURIA | ascent": "016fd0a18e43",
+"FURIA | corrode": "5192e78fb4c5",
+"FURIA | fracture": "d7a23e5c5f31",
+"FURIA | haven": "97d170e1550e",
+"FURIA | icebox": "93f13b96847b",
+"FURIA | lotus": "97d170e1550e",
+"FURIA | pearl": "0f37c8f513a4",
+"FURIA | split": "2691163120da",
+"FURIA | sunset": "a760f5901980",
+"Fnatic | ascent": "2d9cabed059a",
+"Fnatic | haven": "994942e16d93",
+"Fnatic | icebox": "75325acdc01c",
+"Fnatic | lotus": "ceffc556bad7",
+"Fnatic | split": "537c123f5ca3",
+"Fnatic | sunset": "8ae50ddda456",
+"G2 | abyss": "97d170e1550e",
+"G2 | ascent": "e9dade08ba92",
+"G2 | bind": "e76173d90c7b",
+"G2 | corrode": "97d170e1550e",
+"G2 | fracture": "97d170e1550e",
+"G2 | haven": "e53d3fe3f4a5",
+"G2 | icebox": "ba922c1adbf3",
+"G2 | lotus": "97d170e1550e",
+"G2 | pearl": "97d170e1550e",
+"G2 | split": "d2afd3eda0b8",
+"G2 | sunset": "f5f5ba3f8f16",
+"Gen.G | haven": "89de686ea6f1",
+"Gen.G | split": "7948e9f74664",
+"Gen.G | sunset": "d74f24f3dff9",
+"KRÜ | abyss": "ce1914943283",
+"KRÜ | ascent": "1827a12b793f",
+"KRÜ | bind": "ff47596394cc",
+"KRÜ | corrode": "de639bf4382d",
+"KRÜ | fracture": "f8b2290d1882",
+"KRÜ | haven": "af1084b7151c",
+"KRÜ | icebox": "3f91b39916be",
+"KRÜ | lotus": "9f05df6fe735",
+"KRÜ | pearl": "fa0cf85cea26",
+"KRÜ | split": "97d170e1550e",
+"KRÜ | sunset": "21753f228837",
+"LOUD | ascent": "b61ca994b3eb",
+"LOUD | bind": "a5fa873187b4",
+"LOUD | haven": "23c58f64911a",
+"LOUD | icebox": "47adfbd1ee82",
+"LOUD | lotus": "97d170e1550e",
+"LOUD | pearl": "a8170f7261cb",
+"LOUD | split": "f065cc8c21ae",
+"LOUD | sunset": "981f1418d932",
+"Leviatán | ascent": "6ead8eed2205",
+"Leviatán | bind": "b07c5ae2fd1f",
+"Leviatán | fracture": "e631dbe46ea9",
+"Leviatán | haven": "6e1560a31d35",
+"Leviatán | icebox": "81d28b2d142b",
+"Leviatán | lotus": "f7163668b2ed",
+"Leviatán | pearl": "f965919f15e7",
+"Leviatán | split": "2cdd2ec7b0f9",
+"Leviatán | sunset": "ec8d4bcee279",
+"MIBR | abyss": "b88209d7cce1",
+"MIBR | ascent": "e0704960d809",
+"MIBR | bind": "97d170e1550e",
+"MIBR | haven": "7a0ccfd82204",
+"MIBR | icebox": "4617f1309433",
+"MIBR | lotus": "1676cb79b10f",
+"MIBR | pearl": "f500694c36ab",
+"MIBR | split": "1681b18cc1e8",
+"MIBR | sunset": "b1a7148ead25",
+"NRG | ascent": "809321f8c009",
+"NRG | bind": "a4e10cfc7d4f",
+"NRG | corrode": "c1798c66d581",
+"NRG | fracture": "97d170e1550e",
+"NRG | haven": "ff21e62424db",
+"NRG | icebox": "9ee1a0c8bc61",
+"NRG | lotus": "2f0d113729dc",
+"NRG | pearl": "97d170e1550e",
+"NRG | sunset": "3a6624ce1448",
+"Paper Rex | icebox": "0333e849eaf5",
+"Paper Rex | lotus": "ce63babf2367",
+"Paper Rex | pearl": "b989f2cb25ba",
+"Paper Rex | split": "921f1f1c4d9f",
+"Paper Rex | sunset": "80ee76a27794",
+"Rex Regum Qeon | ascent": "ac637d0b1fcb",
+"Sentinels | abyss": "97d170e1550e",
+"Sentinels | ascent": "97d170e1550e",
+"Sentinels | bind": "52bbeed6f8db",
+"Sentinels | corrode": "d2f49cc6e076",
+"Sentinels | haven": "373c53648543",
+"Sentinels | icebox": "bc028a6d0059",
+"Sentinels | lotus": "c27a0b18f9ca",
+"Sentinels | pearl": "97d170e1550e",
+"Sentinels | split": "6a036df754d5",
+"Sentinels | sunset": "ea1f67985a0d",
+"Team Heretics | pearl": "97d170e1550e",
+"Team Liquid | icebox": "97d170e1550e",
+"Team Liquid | sunset": "39b167a8d9dc",
+"WOLVES ESPORTS | ascent": "f7f1e4f82827",
+"WOLVES ESPORTS | icebox": "84cb618a1225",
+"WOLVES ESPORTS | lotus": "b96ed3036d64",
+"WOLVES ESPORTS | split": "ff865841c905"
+}
+}
