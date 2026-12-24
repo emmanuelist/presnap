@@ -287,8 +287,6 @@
 .tb-text:hover { color: var(--tb-text); }
 .tb-text:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
 
-/* after a session's last round: plain for now, the real end screen comes next */
-
 /* ── count them: one tick per earlier round; ivory planted there, hollow not; orange stays for the real match */
 .tb-count ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
 .tb-count li { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: baseline; }

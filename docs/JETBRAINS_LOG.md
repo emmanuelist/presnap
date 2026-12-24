@@ -232,3 +232,12 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 - The opening chain: the Split end names "Next: Ascent, as Cloud9", Space opens it, and a reload mid-round keeps the round.
 - Keys only with reduced motion: Enter in the library rehearses, three rounds by `S`/`L` and Space, nothing animates.
 - App tests (94), pipeline tests (22), the typecheck.
+
+## 2026-12-24 (late): one look for every screen (from the second session)
+
+### What came from the second Claude session
+- **A code patch, applied as given** (`one-language.patch`, commit 2e93698). The second session wrote it on a clean copy of 953efb4 after reviewing part B and job 3 (`internal/REVIEW-2B-3.md`), with pictures `one-*.png`. It fixes a sentence that contradicted itself on three-site maps, quiet-page ticks that vanished (Lotus B) and overflowed a phone, chip stacks sliding off the map at the end of a match, unreadable S and L hints, captions cut off at 1024, and attackers' names covering mid on a phone. It also gives every screen one look: the typewriter face only for the running clock, sentence case, and three colours with one meaning each.
+- I read the patch before applying it, then checked one round of call the site (Lotus round 20, the three-way case), one of stay or leave, and quiet sites for Lotus B at 390×844 (504 ticks, no overflow). No console errors.
+
+### Done here after it
+- The two leftover "plain for now" comments, the unused `--right` and `--wrong` colours, and the library now opens on the cell with the most rounds Cloud9 defended (NRG on Pearl; MIBR on Pearl in stay or leave). App tests 96.

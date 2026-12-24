@@ -57,6 +57,18 @@ export function findCell(lib: Library, key: string | null): { r: number; c: numb
   return null;
 }
 
+/** Where the library opens: the cell with the most rounds the focus team defended (then the most rounds). */
+export function firstCell(lib: Library, focus: string): { r: number; c: number } | null {
+  let best: { r: number; c: number } | null = null, key = [-1, -1];
+  lib.rows.forEach((row, r) => lib.maps.forEach((m, c) => {
+    const v = row.cells[m];
+    if (!v) return;
+    const k = [v.filter((e) => e.defend === focus).length, v.length];
+    if (k[0] > key[0] || (k[0] === key[0] && k[1] > key[1])) { best = { r, c }; key = k; }
+  }));
+  return best;
+}
+
 /** Arrow keys: the next cell with rounds in that direction (rows and columns skip empty cells). */
 export function step(lib: Library, at: { r: number; c: number }, key: string): { r: number; c: number } {
   const has = (r: number, c: number) => !!lib.rows[r]?.cells[lib.maps[c]];

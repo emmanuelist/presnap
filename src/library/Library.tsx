@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isStayRecord, loadRecords, type AnyRecord, type IndexEntry, type SessionInfo } from "../session";
 import { mapTitle } from "../quiet/data";
-import { buildLibrary, cellKey, cellWords, findCell, rehearseTarget, step, type Library as Lib, type Tab } from "./data";
+import { buildLibrary, cellKey, cellWords, findCell, firstCell, rehearseTarget, step, type Library as Lib, type Tab } from "./data";
 import "../table/table.css";
 import "./library.css";
 
@@ -45,8 +45,7 @@ export function Library({ entries, sessions }: Props) {
   useEffect(() => {
     const at = findCell(lib, key);
     if (at) return setSel(at);
-    const c = lib.rows[0] ? lib.maps.findIndex((m) => lib.rows[0].cells[m]) : -1;
-    setSel(c >= 0 ? { r: 0, c } : null);
+    setSel(firstCell(lib, FOCUS));
   }, [lib, key]);
   const row = sel ? lib.rows[sel.r] : undefined;
   const map = sel ? lib.maps[sel.c] : undefined;

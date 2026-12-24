@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IndexEntry } from "../session";
-import { buildLibrary, cellKey, cellWords, findCell, rehearseTarget, rowName, step } from "./data";
+import { buildLibrary, cellKey, cellWords, findCell, firstCell, rehearseTarget, rowName, step } from "./data";
 
 const e = (id: string, attack: string, defend: string, map: string, date: string, round: number, session = "s1", kind: "call" | "stay" = "call"): IndexEntry =>
   ({ id, kind, attack, defend, map, date, round, session, score: { attack: 0, defend: 0 } });
@@ -46,6 +46,11 @@ describe("the library", () => {
     expect(rehearseTarget(cell, () => false, sessions)).toBe("b");
     expect(rehearseTarget(cell, (id) => id === "ascent-100-r9", sessions)).toBe("a");
     expect(rehearseTarget(cell, () => true, sessions)).toBe("b");
+  });
+  it("opens on the cell with the most rounds Cloud9 defended", () => {
+    const lib = buildLibrary(ENTRIES, "call", "Cloud9");
+    expect(firstCell(lib, "Cloud9")).toEqual({ r: 0, c: 0 }); // G2 on Ascent: 2 of them
+    expect(firstCell(buildLibrary(ENTRIES, "call", "LOUD"), "LOUD")).toEqual({ r: 1, c: 1 }); // Sentinels on Bind
   });
   it("addresses and arrow keys", () => {
     const lib = buildLibrary(ENTRIES, "call", "Cloud9");

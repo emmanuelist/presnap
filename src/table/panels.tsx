@@ -117,7 +117,7 @@ export function NextPanel({ drill, onRoll, phone }: { drill: AnyDrill; onRoll: (
   );
 }
 
-/** After a session's last round. A plain list for now; the real end screen comes next. */
+/** The answer to a call: the verdict, how the read is judged, the similar rounds and Count them. */
 export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayOn, onNext, last, playing, phone }: {
   drill: Drill; call: Site; read: Read; method: Method | null; order: Site[];
   onAgain: () => void; onPlayOn: () => void; onNext: () => void; last: boolean; playing: boolean; phone: boolean;
