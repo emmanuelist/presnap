@@ -21,18 +21,21 @@ from grid import Round, read_csv, ts  # noqa: E402
 from parse import TEAM, load_rounds  # noqa: E402
 from paths import DATA, OUT  # noqa: E402
 
-# A drill is a real round and the moment the tape stops. The match is picked
-# by hand; its rounds are not. Every round listed here passes the drill rule
-# (see `selection` below), and none was dropped for going the wrong way.
-MIBR_SPLIT = "2775993"  # G2 v MIBR, VCT Americas Stage 1 2025 Playoffs, map 3
-DRILLS = [
-    *({"id": f"g2-split-r{n}", "team": TEAM, "map": "split", "series": MIBR_SPLIT, "round": n,
-       "session": "g2-mibr-split", "tell_player": None} for n in (14, 16, 17, 19, 22, 23)),
-    # a second map, kept for checking the screens off Split
-    {"id": "g2-ascent-r12", "team": TEAM, "map": "ascent", "series": "2775994",  # G2 v Sentinels
-     "round": 12, "session": None, "tell_player": "valyn"},
+# A drill is a real round and the moment the tape stops. The drill rule
+# (RULE, below) picks every drill from all of G2's attack rounds; it never
+# looks at how the round ended. Only the order is chosen by hand: the first
+# three sessions are matches picked for the story, then every other drill
+# follows by map, in date order.
+FIRST_SESSIONS = [  # (opponent, scheduled date in UTC, map), in play order
+    ("MIBR", "2025-05-03", "split"),
+    ("Cloud9", "2025-08-17", "ascent"),
+    ("MIBR", "2025-05-03", "ascent"),
 ]
-DEBUG_RATIOS = False
+MAP_ORDER = ["haven", "ascent", "split", "lotus", "pearl"]
+SESSION_MAX = 7
+# A player tell is shown only where one was checked by hand.
+TELLS = {("2775994", 12): "valyn"}
+THREE_SITES = {"haven", "lotus"}  # the nobody-on-A clue is left off these for now
 ROUND_CLOCK = 100.0  # VALORANT action phase, seconds
 # GRID positions in the first seconds after barrier drop arrive ahead of the
 # clock: attackers show up past the lobbies sooner than anyone can run there.
@@ -338,10 +341,6 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     series_games = [g for g in read_csv(DATA / "meta" / "games.csv") if g["series_id"] == r.series and g["session_valid"] == "True"]
     game_no = next((int(g["game_number"]) for g in series_games if g["game_id"] == r.game), None)
 
-    for p in look if DEBUG_RATIOS else []:
-        da = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] == "A")
-        dmb = min(math.hypot(p["x"] - c[2], p["y"] - c[3]) for c in reg.c if c[0] in ("Mid", "B"))
-        print(f"   {p['name']:8} {p['super']} {p['region']:10} nearest A {da:5.0f}  nearest Mid/B {dmb:5.0f}  ratio {da / max(dmb, 1):.1f}")
     return {
         "id": cfg["id"],
         "session": cfg.get("session"),
@@ -367,7 +366,8 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
         "lookAtFreeze": [{"name": p["name"], "where": f'{p["super"]} {p["region"]}'} for p in look],
         "evidence": {
             "baseRate": {"counts": dict(base), "rounds": len(base_pool), "series": len({x.series for x in base_pool})},
-            "rule": {
+            # left off three-site maps for now: a better version of this clue is coming
+            "rule": None if cfg["map"] in THREE_SITES else {
                 "id": "nobody-a-side",
                 "applies": applies,
                 "matches": rule_rounds,  # every round counted on the side that applies
@@ -391,6 +391,17 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
             "start": f"in the first seconds after barrier drop the feed reports positions players can't have reached yet, so the tape starts {TAPE_START:.0f} s in, once positions match running speed from spawn",
         },
     }
+
+
+def favourite_score(counts: Counter, site: str) -> float:
+    """Always guessing the site they had planted most: 1 if it is the real
+    site, 0 if not, and 1/k when k sites tie for most and the real site is
+    one of them (a fair coin among the tied sites)."""
+    if not counts:
+        return 0.0
+    top = max(counts.values())
+    tied = [s for s, n in counts.items() if n == top]
+    return 1 / len(tied) if site in tied else 0.0
 
 
 def backtest(rounds: list[Round], series_index: dict, team: str) -> dict:
@@ -427,17 +438,57 @@ def backtest(rounds: list[Round], series_index: dict, team: str) -> dict:
             site, agree = Counter(x.site for x in near).most_common(1)[0]
             drill = (agree >= RULE["agree"] and r.freeze is not None and RULE["buy"][0] <= r.freeze <= RULE["buy"][1]
                      and len(look) >= RULE["alive"])
-            rows.append({"series": r.series, "right": site == r.site, "agree": agree, "drill": drill})
+            oc = Counter(x.site for x in others)
+            ties = sum(1 for n in oc.values() if n == max(oc.values())) > 1
+            opp = next(t for t in r.sides if t != team)
+            rows.append({"series": r.series, "map": name, "round": r.number, "right": site == r.site, "agree": agree,
+                         "drill": drill, "fav": favourite_score(oc, r.site), "tie": ties, "site": r.site,
+                         "start": series_index[r.series]["scheduled_start"],
+                         "opponent": display_team(r.team_names.get(opp, opp))})
 
     def score(rs):
-        return {"right": sum(x["right"] for x in rs), "of": len(rs), "matches": len({x["series"] for x in rs})}
-    return {
+        return {"right": sum(x["right"] for x in rs), "of": len(rs), "matches": len({x["series"] for x in rs}),
+                # always guessing the site with the most earlier plants, ties split evenly
+                "favourite": sum(x["fav"] for x in rs), "ties": sum(x["tie"] for x in rs)}
+    return rows, {
         "testable": score(rows),
         "sure": {**score([x for x in rows if x["agree"] >= RULE["agree"]]), "agree": RULE["agree"]},
         "unsure": score([x for x in rows if x["agree"] < RULE["agree"]]),
         "drills": score([x for x in rows if x["drill"]]),
         "rule": RULE,
     }
+
+
+def make_sessions(drills: list[dict]) -> list[dict]:
+    """Group the rule's drills into sessions, in play order. `drills` carry
+    series, map, round, start (scheduled start, ISO) and opponent. The first
+    sessions are whole matches on one map, picked by hand; the rest go by map
+    in MAP_ORDER, in date order, split into near-equal sessions of at most
+    SESSION_MAX rounds."""
+    def key(d):
+        return (d["start"], d["round"])
+
+    left = sorted(drills, key=key)
+    out = []
+    for opp, date, name in FIRST_SESSIONS:
+        mine = [d for d in left if d["opponent"] == opp and d["start"][:10] == date and d["map"] == name]
+        if not mine:
+            raise SystemExit(f"no drills for the session G2 v {opp}, {name}, {date}")
+        left = [d for d in left if d not in mine]
+        out.append({"id": f"g2-{opp.lower().replace(' ', '')}-{name}-{date}", "kind": "match", "map": name,
+                    "opponent": opp, "date": date, "drills": mine})
+    for name in MAP_ORDER + sorted({d["map"] for d in left} - set(MAP_ORDER)):
+        mine = [d for d in left if d["map"] == name]
+        if not mine:
+            continue
+        k = math.ceil(len(mine) / SESSION_MAX)
+        sizes = [len(mine) // k + (1 if i < len(mine) % k else 0) for i in range(k)]
+        at = 0
+        for i, n in enumerate(sizes):
+            out.append({"id": f"{name}-{i + 1}", "kind": "map", "map": name, "part": i + 1, "parts": k,
+                        "drills": mine[at:at + n]})
+            at += n
+    return out
 
 
 def build_map(name: str, rounds: list[Round]) -> dict:
@@ -463,34 +514,52 @@ def build_map(name: str, rounds: list[Round]) -> dict:
     }
 
 
+def drill_id(d: dict) -> str:
+    return f"{d['map']}-{d['series']}-r{d['round']}"
+
+
 def main() -> None:
     rounds = load_rounds(TEAM)
     fix_names(rounds)
     series_index = {s["series_id"]: s for s in read_csv(DATA / "val" / "series.csv")}
     out = OUT / "derived"
     out.mkdir(parents=True, exist_ok=True)
-    maps = sorted({d["map"] for d in DRILLS})
+
+    rows, method = backtest(rounds, series_index, TEAM)
+    print(f"backtest: testable {method['testable']}\n  6-7 agree {method['sure']}\n  <=5 {method['unsure']}\n  drills {method['drills']}")
+    sessions = make_sessions([x for x in rows if x["drill"]])
+
+    maps = sorted({d["map"] for ss in sessions for d in ss["drills"]})
     for name in maps:
         (out / f"map-{name}.json").write_text(json.dumps(build_map(name, rounds), separators=(",", ":")))
-    index = []
-    for cfg in DRILLS:
-        d = build_drill(cfg, rounds, series_index)
-        (out / f"drill-{d['id']}.json").write_text(json.dumps(d, separators=(",", ":")))
-        index.append({"id": d["id"], "session": d["session"], "map": d["map"], "attack": d["attack"]["name"], "defend": d["defend"]["name"],
-                      "round": d["source"]["round"], "date": d["source"]["date"]})
-        ev, rule = d["evidence"], d["evidence"]["rule"]
-        earlier = Counter(rule["yes"]) + Counter(rule["no"])
-        side = rule["yes"] if rule["applies"] else rule["no"]
-        print(f"{d['id']:14} {d['source']['score']['attack']}-{d['source']['score']['defend']}  stop {d['freezeAt']:.2f}"
-              f"  earlier A {earlier.get('A', 0)} B {earlier.get('B', 0)} ({rule['series']} matches)"
-              f"  {'nobody' if rule['applies'] else 'someone'} on A: {dict(sorted(side.items()))}"
-              f"  similar {dict(Counter(x['site'] for x in ev['lookalikes']).most_common())}"
-              f"  planted {d['plant']['site']} {d['plant']['t']:.1f}  tell {ev['tell']}"
-              f"  by match {d['selection']['byMatch']}")
-    method = backtest(rounds, series_index, TEAM)
-    print(f"backtest: testable {method['testable']}  6-7 agree {method['sure']}  <=5 {method['unsure']}  drills {method['drills']}")
-    (out / "index.json").write_text(json.dumps({"drills": index, "method": method}, separators=(",", ":")))
-    print(f"wrote {len(maps)} map(s), {len(index)} drill(s) -> {out}")
+
+    index, keep = [], set()
+    for ss in sessions:
+        ids = []
+        for row in ss["drills"]:
+            cfg = {"id": drill_id(row), "team": TEAM, "map": row["map"], "series": row["series"], "round": row["round"],
+                   "session": ss["id"], "tell_player": TELLS.get((row["series"], row["round"]))}
+            d = build_drill(cfg, rounds, series_index)
+            # the drill and the backtest must agree on the same round
+            near = Counter(x["site"] for x in d["evidence"]["lookalikes"]).most_common(1)[0][0]
+            assert (near == d["plant"]["site"]) == row["right"], f"{cfg['id']}: drill and backtest disagree"
+            name = f"drill-{d['id']}.json"
+            (out / name).write_text(json.dumps(d, separators=(",", ":")))
+            keep.add(name)
+            ids.append(d["id"])
+            index.append({"id": d["id"], "session": ss["id"], "map": d["map"], "attack": d["attack"]["name"],
+                          "defend": d["defend"]["name"], "round": d["source"]["round"], "date": d["source"]["date"],
+                          "score": d["source"]["score"]})
+            print(f"  {d['id']:22} v {d['defend']['name']:14} {d['source']['date']}  {d['source']['score']['attack']}-{d['source']['score']['defend']}"
+                  f"  stop {d['freezeAt']:5.2f}  similar {dict(Counter(x['site'] for x in d['evidence']['lookalikes']).most_common())}"
+                  f"  planted {d['plant']['site']}")
+        ss["drills"] = ids
+        print(f"session {ss['id']}: {len(ids)}")
+    for f in out.glob("drill-*.json"):  # drills from an older build
+        if f.name not in keep:
+            f.unlink()
+    (out / "index.json").write_text(json.dumps({"drills": index, "sessions": sessions, "method": method}, separators=(",", ":")))
+    print(f"wrote {len(maps)} map(s), {len(index)} drill(s) in {len(sessions)} sessions -> {out}")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:pipeline": "python3 -I -m unittest discover -s pipeline -p 'test_*.py'",
     "typecheck": "tsc -b"
   },
   "dependencies": {
