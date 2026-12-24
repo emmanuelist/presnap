@@ -393,6 +393,53 @@ def build_drill(cfg: dict, rounds: list[Round], series_index: dict) -> dict:
     }
 
 
+def backtest(rounds: list[Round], series_index: dict, team: str) -> dict:
+    """The method on every testable attack round, not only the drills: for each
+    round, the 7 most similar rounds from earlier matches name a site. A round
+    is testable when it has at least RULE["earlier_rounds"] earlier rounds from
+    RULE["earlier_matches"] matches and its plant came RULE["plant_after"] s or
+    more after its stop. Nothing here looks at the result except the score."""
+    start = {k: ts(v["scheduled_start"]) for k, v in series_index.items()}
+    rows = []
+    for name in sorted({r.map for r in rounds if r.map}):
+        try:
+            m = map_meta(name)
+        except StopIteration:  # a map the callout API doesn't know
+            continue
+        reg = Regions(m)
+        pool = [r for r in rounds if r.map == name and r.sides.get(team) == "attacker" and r.plant and r.plant["at"] and r.plant["team"] == team]
+        for r in pool:
+            r.site = reg.site(r.plant["at"])  # type: ignore[attr-defined]
+        for r in pool:
+            try:
+                T = choose_stop(r, team)
+            except SystemExit:
+                continue
+            look = attackers_at(r, team, T, reg)
+            if not look or r.plant["t"] < T + RULE["plant_after"]:
+                continue
+            others = [x for x in pool if start[x.series] < start[r.series] and x.plant["t"] >= T + RULE["plant_after"]]
+            looks = {id(x): attackers_at(x, team, T, reg) for x in others}
+            others = [x for x in others if looks[id(x)]]
+            if len(others) < RULE["earlier_rounds"] or len({x.series for x in others}) < RULE["earlier_matches"]:
+                continue
+            near = sorted(others, key=lambda x: chamfer(look, looks[id(x)]))[:LOOKALIKES]
+            site, agree = Counter(x.site for x in near).most_common(1)[0]
+            drill = (agree >= RULE["agree"] and r.freeze is not None and RULE["buy"][0] <= r.freeze <= RULE["buy"][1]
+                     and len(look) >= RULE["alive"])
+            rows.append({"series": r.series, "right": site == r.site, "agree": agree, "drill": drill})
+
+    def score(rs):
+        return {"right": sum(x["right"] for x in rs), "of": len(rs), "matches": len({x["series"] for x in rs})}
+    return {
+        "testable": score(rows),
+        "sure": {**score([x for x in rows if x["agree"] >= RULE["agree"]]), "agree": RULE["agree"]},
+        "unsure": score([x for x in rows if x["agree"] < RULE["agree"]]),
+        "drills": score([x for x in rows if x["drill"]]),
+        "rule": RULE,
+    }
+
+
 def build_map(name: str, rounds: list[Round]) -> dict:
     m = map_meta(name)
     frame = Frame(m)
@@ -440,7 +487,9 @@ def main() -> None:
               f"  similar {dict(Counter(x['site'] for x in ev['lookalikes']).most_common())}"
               f"  planted {d['plant']['site']} {d['plant']['t']:.1f}  tell {ev['tell']}"
               f"  by match {d['selection']['byMatch']}")
-    (out / "index.json").write_text(json.dumps({"drills": index}, separators=(",", ":")))
+    method = backtest(rounds, series_index, TEAM)
+    print(f"backtest: testable {method['testable']}  6-7 agree {method['sure']}  <=5 {method['unsure']}  drills {method['drills']}")
+    (out / "index.json").write_text(json.dumps({"drills": index, "method": method}, separators=(",", ":")))
     print(f"wrote {len(maps)} map(s), {len(index)} drill(s) -> {out}")
 
 
