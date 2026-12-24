@@ -20,6 +20,8 @@ import json
 import math
 import sys
 import unicodedata
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -49,7 +51,7 @@ RULE = {"agree": 6, "earlier_rounds": 40, "earlier_matches": 5, "buy": (25, 35),
 FIRST_SESSIONS = [
     ("G2 Esports", "MIBR", "split", "2025-05-03"),
     ("G2 Esports", "Cloud9", "ascent", "2025-08-17"),
-    ("NRG", "Cloud9", "lotus", "2025-08-30"),
+    ("NRG", "Cloud9", "lotus", "2025-08-29"),
 ]
 FOCUS_DEFENDER = "Cloud9"  # then every other match this team defended, in date order
 SESSION_MAX = 7
@@ -234,11 +236,18 @@ def display_team(name: str) -> str:
     return re.sub(r" \(\d+\)$", "", name)
 
 
+def local_day(start: str, event: str) -> str:
+    """The date where the match was played: Masters Toronto in Toronto, VCT Americas in Los
+    Angeles. The UTC start still orders matches and decides "earlier"; this is only what we show."""
+    zone = ZoneInfo("America/Toronto" if "Masters Toronto" in event else "America/Los_Angeles")
+    return datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(zone).date().isoformat()
+
+
 def round_label(r: Round, series_index: dict, team: str) -> dict:
     s = series_index[r.series]
     opp = next(t for t in r.sides if t != team)
     return {"series": r.series, "round": r.number, "opponent": display_team(r.team_names.get(opp, opp)),
-            "event": s["event"], "stage": s["stage"], "date": s["scheduled_start"][:10]}
+            "event": s["event"], "stage": s["stage"], "date": local_day(s["scheduled_start"], s["event"])}
 
 
 def favourite_score(counts: Counter, site: str) -> float:
@@ -284,7 +293,9 @@ def field(rounds: list[Round], series_index: dict, target: float = STOP_TARGET) 
             continue
         out[r.map].append({
             "r": r, "map": r.map, "team": team, "series": r.series, "n": r.number,
-            "start": series_index[r.series]["scheduled_start"], "site": reg.site(r.plant["at"]), "T": T, "look": look,
+            "start": series_index[r.series]["scheduled_start"],
+            "day": local_day(series_index[r.series]["scheduled_start"], series_index[r.series]["event"]),
+            "site": reg.site(r.plant["at"]), "T": T, "look": look,
             "P": [(p["x"], p["y"]) for p in look], "c": Counter(p["super"] for p in look), "buy": r.freeze,
         })
     return dict(out)
@@ -328,7 +339,7 @@ def backtest(F: dict[str, list[dict]]) -> tuple[list[dict], dict]:
             oc = Counter(y["site"] for y in e)
             rows.append({
                 "x": x, "near": near, "earlier": e, "sites": sites, "map": name, "series": x["series"], "round": x["n"],
-                "team": x["team"], "start": x["start"], "site": x["site"], "call": site, "agree": agree,
+                "team": x["team"], "start": x["start"], "day": x["day"], "site": x["site"], "call": site, "agree": agree,
                 "right": site == x["site"], "count": count_pick(x, e, sites) == x["site"],
                 "fav": favourite_score(oc, x["site"]), "tie": sum(1 for n in oc.values() if n == max(oc.values())) > 1,
                 "drill": agree >= RULE["agree"] and bool(x["buy"]) and RULE["buy"][0] <= x["buy"] <= RULE["buy"][1],
@@ -489,12 +500,12 @@ def make_sessions(drills: list[dict]) -> list[dict]:
 
     def match_session(ds: list[dict], public: bool) -> dict:
         d = ds[0]
-        return {"id": slug(f"{d['attack']} v {d['defend']} {d['map']} {d['start'][:10]}"), "kind": "match",
-                "map": d["map"], "attack": d["attack"], "defend": d["defend"], "date": d["start"][:10],
+        return {"id": slug(f"{d['attack']} v {d['defend']} {d['map']} {d['day']}"), "kind": "match",
+                "map": d["map"], "attack": d["attack"], "defend": d["defend"], "date": d["day"],
                 "public": public, "drills": ds}
 
     for attack, defend, name, date in FIRST_SESSIONS:
-        mine = [d for d in left if d["attack"] == attack and d["defend"] == defend and d["map"] == name and d["start"][:10] == date]
+        mine = [d for d in left if d["attack"] == attack and d["defend"] == defend and d["map"] == name and d["day"] == date]
         if not mine:
             raise SystemExit(f"no drills for the session {attack} v {defend}, {name}, {date}")
         left = [d for d in left if d not in mine]

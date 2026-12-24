@@ -4,7 +4,7 @@ from collections import Counter
 
 import json
 
-from build import favourite_score, make_sessions
+from build import favourite_score, local_day, make_sessions
 from paths import OUT
 
 
@@ -29,14 +29,14 @@ class FavouriteScore(unittest.TestCase):
 
 
 def d(attack, defend, start, name, rnd, series="s"):
-    return {"attack": attack, "defend": defend, "start": start, "map": name, "round": rnd, "series": series + start}
+    return {"attack": attack, "defend": defend, "start": start, "day": local_day(start, "VCT Americas"), "map": name, "round": rnd, "series": series + start}
 
 
 class Sessions(unittest.TestCase):
     def setUp(self):
         self.drills = (
             [d("G2 Esports", "MIBR", "2025-05-03T21:00:00Z", "split", n) for n in (23, 14, 16, 19, 22)]
-            + [d("NRG", "Cloud9", "2025-08-30T20:00:00Z", "lotus", n) for n in (23, 15, 19, 20)]
+            + [d("NRG", "Cloud9", "2025-08-30T00:00:00Z", "lotus", n) for n in (23, 15, 19, 20)]
             + [d("G2 Esports", "Cloud9", "2025-08-17T21:00:00Z", "ascent", n) for n in (8, 2, 3, 5)]
             + [d("Sentinels", "Cloud9", "2025-07-01T00:00:00Z", "haven", n) for n in (4, 9)]
             + [d("100 Thieves", "Cloud9", "2025-04-01T00:00:00Z", "bind", 3)]
@@ -47,7 +47,7 @@ class Sessions(unittest.TestCase):
 
     def test_hand_picked_matches_first_and_public(self):
         self.assertEqual([x["id"] for x in self.s[:3]], [
-            "g2-esports-v-mibr-split-2025-05-03", "g2-esports-v-cloud9-ascent-2025-08-17", "nrg-v-cloud9-lotus-2025-08-30"])
+            "g2-esports-v-mibr-split-2025-05-03", "g2-esports-v-cloud9-ascent-2025-08-17", "nrg-v-cloud9-lotus-2025-08-29"])
         self.assertEqual([x["round"] for x in self.s[0]["drills"]], [14, 16, 19, 22, 23])
         self.assertEqual([x["public"] for x in self.s], [True, True, True] + [False] * (len(self.s) - 3))
 
@@ -63,6 +63,24 @@ class Sessions(unittest.TestCase):
 
     def test_every_drill_once(self):
         self.assertEqual(sum(len(x["drills"]) for x in self.s), len(self.drills))
+
+
+class LocalDates(unittest.TestCase):
+    """Dates show where the match was played; the UTC start only orders them."""
+
+    def test_local_day(self):
+        from grid import read_csv
+        from paths import DATA
+        f = DATA / "val" / "series.csv"
+        if not f.exists():
+            self.skipTest("no GRID data")
+        rows = {s["series_id"]: s for s in read_csv(f) if s["event"].startswith(("VCT", "VALORANT Masters"))}
+        self.assertEqual(len(rows), 130)
+        day = lambda k: local_day(rows[k]["scheduled_start"], rows[k]["event"])
+        self.assertEqual(day("2843069"), "2025-08-29")  # NRG v Cloud9: Friday 29 August, 17:00 in Los Angeles
+        self.assertEqual(day("2819704"), "2025-08-17")
+        self.assertEqual(day("2775993"), "2025-05-03")
+        self.assertEqual(sum(day(k) != s["scheduled_start"][:10] for k, s in rows.items()), 50)
 
 
 class BuiltTotals(unittest.TestCase):
