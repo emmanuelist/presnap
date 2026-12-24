@@ -1,6 +1,6 @@
 /* ?repeats: Players repeat. Plans don't. */
 .tb.rp { position: static; min-height: 100dvh; overflow: visible; }
-.rp-main { display: grid; grid-template-columns: minmax(0, 972px) minmax(260px, 320px); column-gap: 64px; padding: 26px 44px 56px; max-width: 1440px; }
+.rp-main { display: grid; grid-template-columns: minmax(0, 972px) minmax(260px, 320px); column-gap: 64px; padding: 26px 44px 28px; max-width: 1440px; }
 .rp-back, .rp-lede, .rp-main > h1 { grid-column: 1 / -1; }
 .rp-back { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 32px; font: 500 15px/1 var(--sans); color: var(--tb-soft); text-decoration: none; }
 .rp-back::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
@@ -27,7 +27,7 @@
 .rp-chart h2 { font: 600 17px/1.2 var(--sans); color: var(--tb-text); margin-bottom: 6px; }
 .rp-chart h2 small { margin-left: 10px; font: 400 14px/1 var(--sans); color: var(--tb-mute); }
 .rp-chart ul:not(.rp-key) { list-style: none; margin: 0; padding: 0; }
-.rp-chart section li { align-items: center; min-height: 36px; }
+.rp-chart section li { align-items: center; min-height: 35px; }
 .rp-label { font: 400 15px/1.2 var(--sans); color: var(--tb-text); }
 .rp-plot { position: relative; align-self: stretch; }
 .rp-plot b { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(255 255 255 / 0.06); }

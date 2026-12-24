@@ -891,5 +891,13 @@
 "WOLVES ESPORTS | icebox": "84cb618a1225",
 "WOLVES ESPORTS | lotus": "b96ed3036d64",
 "WOLVES ESPORTS | split": "ff865841c905"
+},
+"teamStyle": {
+"slope": 0.78,
+"correlation": 0.45,
+"spread of teams before, seconds": 4.584,
+"carried over, seconds (slope x spread)": 3.6,
+"pairs": 216,
+"how": "One pair is a team and a match. x = the team's average seconds to the plant in earlier matches (8+ plants, 2+ matches) minus every other team's average before that match (30+ plants). y = the same for the match itself, minus the same average. Any map. Weighted by the match's plants. See num() in worth3.py."
 }
 }

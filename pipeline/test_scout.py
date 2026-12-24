@@ -158,6 +158,12 @@ class Reference(unittest.TestCase):
                 now[f"{short(bk.teams[t])} | {m}"] = _hash([row(x, False) for x in S.shown(pg)])
         self.assertEqual(now, EXPECTED["allFootage"])
 
+    def test_team_style(self):
+        """A team's tempo carries over by about 3.6 s: the slope times the spread of teams before."""
+        W, r = EXPECTED["teamStyle"], S.team_style(self.sc.rounds, self.sc.when)
+        self.assertEqual((r["slope"], r["correlation"], r["spread"], r["carried"], r["pairs"]),
+                         (W["slope"], W["correlation"], W["spread of teams before, seconds"], W["carried over, seconds (slope x spread)"], W["pairs"]))
+
     def test_what_repeats(self):
         r = self.sc.repeats()
         W = EXPECTED["repeats"]

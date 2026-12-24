@@ -10,7 +10,9 @@ import "../table/table.css";
 import "./repeats.css";
 
 export type RepeatRow = { group: "players" | "plans"; before?: number; nextMatch: [number, number]; everyoneElsesFavourite?: [number, number] };
-export type Repeats = Record<string, RepeatRow>;
+/** A team's tempo, carried over: slope x spread of teams before, in seconds (pipeline/scout.py team_style). */
+export type Style = { slope: number; correlation: number; spread: number; carried: number; pairs: number };
+export type Repeats = Record<string, RepeatRow> & { style?: Style; matches?: number };
 
 const GROUPS: [string, string, [string, string][]][] = [
   ["What a player does", "Worth your review time", [["agent", "Same agent on this map"], ["operator", "Who has the Operator"]]],
@@ -41,7 +43,7 @@ export function RepeatsPage({ index, repeats }: { index: ScoutIndex; repeats: Re
       <main className="rp-main">
         <a className="rp-back" href={`?scout=${back.key}`}>{back.name}</a>
         <h1>Players repeat. Plans don't.</h1>
-        <p className="rp-lede">We named every habit from earlier matches only, then counted it in the next match. 130 matches, VCT Americas and Masters Toronto 2025.</p>
+        <p className="rp-lede">We named every habit from earlier matches only, then counted it in the next match. {repeats.matches ? `${repeats.matches} matches, ` : ""}VCT Americas and Masters Toronto 2025.</p>
 
         <div className="rp-chart">
           <ul className="rp-key" aria-label="Key">
@@ -55,7 +57,7 @@ export function RepeatsPage({ index, repeats }: { index: ScoutIndex; repeats: Re
               <h2>{title}<small>{sub}</small></h2>
               <ul>
                 {rows.map(([k, label]) => {
-                  const r = repeats[k];
+                  const r = repeats[k] as RepeatRow | undefined;
                   if (!r) return null;
                   const next = r.nextMatch[0] / r.nextMatch[1];
                   const fav = r.everyoneElsesFavourite ? r.everyoneElsesFavourite[0] / r.everyoneElsesFavourite[1] : null;
@@ -88,9 +90,9 @@ export function RepeatsPage({ index, repeats }: { index: ScoutIndex; repeats: Re
           <p>Scout the players: their agents, who has the Operator, the spots they use. For the site, read the round: who is where at 1:20.</p>
           <p className="rp-links"><a href="?quiet=">Quiet sites</a><a href="?rehearse">Rehearse a match</a></p>
           <h2>Does it hold up?</h2>
-          <p>For each of {n(index.pages)} nights we made the forecast from matches played before it. It said {n(h.said)} rounds of {n(h.rounds)}. It was {n(h.cameBack)}. Plain percentages said {n(h.plain)}.</p>
+          <p>For each of {n(index.pages)} nights we made the forecast from matches played before it. It said {n(h.said)} rounds of {n(h.rounds)}. It came back in {n(h.cameBack)}. Plain percentages said {n(h.plain)}.</p>
           <p>One finding on one night can still be off, by {Math.round(h.miss)} points on average.</p>
-          <p>Teams do have a style: a slow team stays slow, by about 4 seconds. That's too little to call a round by.</p>
+          {repeats.style && <p>Teams do have a style: a slow team stays slow, by about {Math.round(repeats.style.carried)} seconds. That's too little to call a round by.</p>}
         </aside>
       </main>
     </div>

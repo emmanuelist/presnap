@@ -631,6 +631,37 @@ def baseline(use: dict) -> dict:
         return {k: v for part in pool.map(_baseline, sorted(use.items(), key=lambda kv: -len(kv[1])), chunksize=1) for k, v in part.items()}
 
 
+def team_style(R, when) -> dict:
+    """Does a team's tempo carry over? One pair is a team and a match. x: the team's average seconds to the
+    plant in earlier matches (8+ plants, 2+ matches) minus every other team's average before that match (30+
+    plants); y: the same for the match itself, minus the same average. Any map, weighted by the match's plants.
+    The carried-over seconds are the slope times the spread of teams before (the reference's num())."""
+    V = [(r.plant["team"], r.plant["t"], when(r.series), r.series) for r in R if r.plant and r.map]
+    by = collections.defaultdict(list)
+    for v in V:
+        by[v[0]].append(v)
+    xs = []
+    for team, vs in by.items():
+        for s in sorted({v[3] for v in vs}):
+            z = [v for v in vs if v[3] == s]
+            w = z[0][2]
+            e = [v for v in vs if v[2] < w]
+            o = [v[1] for v in V if v[0] != team and v[2] < w]
+            if len(e) < 8 or len({v[3] for v in e}) < 2 or len(o) < 30:
+                continue
+            m = sum(o) / len(o)
+            xs.append((sum(v[1] for v in e) / len(e) - m, sum(v[1] for v in z) / len(z) - m, len(z)))
+    W = sum(w for *_, w in xs)
+    mx = sum(a * w for a, _, w in xs) / W
+    my = sum(b * w for _, b, w in xs) / W
+    sxx = sum(w * (a - mx) ** 2 for a, _, w in xs)
+    sxy = sum(w * (a - mx) * (b - my) for a, b, w in xs)
+    syy = sum(w * (b - my) ** 2 for _, b, w in xs)
+    slope, spread = sxy / sxx, math.sqrt(sxx / W)
+    return {"slope": round(slope, 2), "correlation": round(sxy / math.sqrt(sxx * syy), 2), "spread": round(spread, 3),
+            "carried": round(slope * spread, 1), "pairs": len(xs)}
+
+
 def honesty(findings: list[dict]) -> dict:
     """Was Expect honest? Over findings used that night with an Expect: what it said, what came back,
     and what the plain percentage said."""
@@ -694,6 +725,8 @@ class Scout:
         out["site"] = repeat_row("plans", repeat_test([((r.plant["team"], r.map), r.map, reg(r.map).site(r.plant["at"]), when(r.series), r.series, r.plant["team"])
                                                        for r in R if r.plant and r.plant["at"] and reg(r.map)]))
         out["spike"] = repeat_row("plans", plant_spot_rows(R, when, reg))
+        out["style"] = team_style(R, when)
+        out["matches"] = len({r.series for r in R})
         dfd, atk = setup_rows(R, when, reg, self.B.choose_stop, self.B.attackers_at)
         out["defenders"] = repeat_row("plans", repeat_test(dfd))
         out["attackers"] = repeat_row("plans", repeat_test(atk))
