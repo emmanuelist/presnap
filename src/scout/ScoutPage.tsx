@@ -333,7 +333,7 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
       ...placed.map((k) => ({ x0: k.x - r - 3, x1: k.x + r + 3, y0: k.y - (k.n + k.m) * th - r * c - 3, y1: k.y + r * c + 2 })),
       ...sites.map((s) => { const [x, y] = at(s.letter ?? s.at); const g = cam.K * 0.045; return { x0: x - g, x1: x + g, y0: y - g * 1.1, y1: y + g * 0.9 }; }),
     ];
-    if (half === "attacker" && !pick) for (const s of sites) { const [x, y] = at([(s.letter ?? s.at)[0], (s.letter ?? s.at)[1] + 0.062]); solid.push({ x0: x - 46, x1: x + 46, y0: y - 18, y1: y + 6 }); }
+    if (half === "attacker" && !pick) for (const s of sites) { const [x, y] = at([(s.letter ?? s.at)[0], (s.letter ?? s.at)[1] + 0.072]); solid.push({ x0: x - 46, x1: x + 46, y0: y - 18, y1: y + 6 }); }
     const bounds = { x0: phone ? 2 : left, x1: w - 6, y0: phone ? 2 : 52, y1: h - 4 };
     const taken: Rect2[] = [], lines: [number, number, number, number][] = [];
     // a leader line through a label reads as pointing at it: sample along the line
@@ -392,7 +392,7 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
           const v = qt[s.super as "A"]?.["1:20"];
           if (!v) return null;
           const p = s.letter ?? s.at;
-          const [x, y] = at([p[0], p[1] + 0.062]);
+          const [x, y] = at([p[0], p[1] + 0.072]);
           return <text key={s.super} className="sc-quiet" x={x} y={y}>{v[0]}<tspan> of {v[1]}</tspan></text>;
         })}
         {opChips.length > 0 && <ChipStacks stacks={opChips} r={r} th={phone ? 4 : 6} c={c} stagger={false} count={false} />}

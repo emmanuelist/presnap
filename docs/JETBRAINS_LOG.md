@@ -241,3 +241,26 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 
 ### Done here after it
 - The two leftover "plain for now" comments, the unused `--right` and `--wrong` colours, and the library now opens on the cell with the most rounds Cloud9 defended (NRG on Pearl; MIBR on Pearl in stay or leave). App tests 96.
+
+## 2026-12-24 (night): Opponents, the night before, and the map as a model (job 4 and 4b)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing step by step (D1 to D5, 4b, and the review fixes), locally only.
+- **IDE browser:** not used. The checks time whole rounds, the tilt and the chips landing, and compare many screen sizes in one run, so they ran in Playwright, as before.
+- **Not mine:** `.idea/jsLibraryMappings.xml` is still left out of every commit.
+
+### What came from the second Claude session
+- **The briefs** (`internal/JOB-4.md`, and the rewritten 4b for the map), the reviews (`internal/REVIEW-4.md`), and decisions asked of it: the lift follows the tilted picture's fade, a JPEG encoder written here rather than a package, no third picture for the 40 to 44 degree pages, and 129 matches everywhere.
+- **The pictures** (`night-*.png`, `repeat*.png`, `find-*.png`) and the throwaway mock-up code behind them (`internal/design/next-pick/`), rewritten here on the app's own pieces.
+- **The reference numbers** (`internal/reference/expected-scout.json`, `expected-scout-pages.json`). The extraction totals, the Expect table, the page totals and every finding on all 340 pages match, and the team tempo figure was then computed rather than typed; they are in the pipeline tests. Nothing from `internal/` is in any commit.
+
+### What was built
+- **D1 to D4:** the scouting numbers and page files in the pipeline; the Opponents page (`?scout=`) with its pickers, halves, Operator, "Show what happened", phone layout and empty states; the "What repeats" chart (`?repeats`); one navigation on every page but a playing round.
+- **4b:** each map as a stone model drawn once in the pipeline (`pipeline/ground.py`, `pipeline/floor.mjs`, `pipeline/jpeg.mjs`, no packages): heights from the ability files, worn trails from paths, one low lamp, a flat and a tilted picture with block masks and a margin, and a lift table so players and letters stand on the drawn ground.
+- **D5:** rehearse the spots (`?find=`): tap or arrow keys, the real rounds land, metres off on the ground, the end count, guesses kept on the device.
+- **D6:** the README's Opponents section and this entry.
+
+### Checked
+- In a browser at 1440×900, 1280×720, 1920×1080, 1024×768 and 390×844: Opponents for NRG, Leviatán, Sentinels and G2 on Haven, a Cloud9 page and an all-footage page; the chart; the rehearsal through to its end, by mouse, touch and keys only, with reduced motion on the phone. No console errors.
+- All 11 maps at the start and the freeze on desktop and phone; with the lift, 98.7 to 99.5% of player samples land on the drawn block (95.8 to 99.5% without); the quietest floor is at least 2.19:1 against the table; first picture in 205 to 400 ms; frames during the tilt under 34 ms.
+- App tests (120), pipeline tests, the typecheck.

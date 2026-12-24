@@ -1,12 +1,12 @@
 # Presnap
 
-Rehearse an opponent's real VALORANT rounds. Two drills, on the same table. In **Call the site**, the tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. In **Stay or leave**, you are the defender nearest a site nobody is attacking: stay and guard it, or leave and help the others? Then you see what they did, and how often they came to an empty site, by how many held mid. Every number comes only from matches played before the round, with the count beside it.
+Rehearse an opponent's real VALORANT rounds. Two drills, on the same table. In **Call the site**, the tape plays on a top-down map and stops before the attack commits. You call the site. The real round plays on and the table shows whether you read it. Then the tape rewinds to the freeze, and the most similar earlier rounds land one by one, each dropping a chip where its spike really went down. In **Stay or leave**, you are the defender nearest a site nobody is attacking: stay and guard it, or leave and help the others? Then you see what they did, and how often they came to an empty site, by how many held mid. Every number comes only from matches played before the round, with the count beside it. And for the night before a match, **Opponents** (`?scout`) shows what that team's players kept doing in their earlier matches, how much of it to expect, and lets you rehearse where they stand.
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALORANT).
 
 **Status:** from the VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data (130 provided; 129 have usable rounds, because Paper Rex v Gen.G has no valid game, so every count below says 129): 874 call-the-site drills in 215 sessions on all 11 maps, and 1,687 stay-or-leave drills in 449 sessions on the eight maps with a mid. The opening is three matches: G2 attacking MIBR on Split (3 May 2025, call the site: rounds 14, 16, 19, 22 and 23), G2 v Cloud9 on Ascent (17 August, stay or leave as Cloud9: rounds 2, 3, 4, 5, 8, 11 and 12) and NRG v Cloud9 on Lotus (29 August, call the site as Cloud9: rounds 15, 19, 20 and 23). After that, the **library** (`?library`) holds every drill.
 
-Every screen has an address, so a link opens one session (`?session=g2-esports-v-cloud9-ascent-2025-08-17`), one round (`?drill=split-2775993-r23`), a library cell (`?library=stay&cell=g2-esports.ascent`) or a quiet sites cell (`?quiet=ascent-A`), and a reload keeps you there. Local only: there is no hosted demo yet.
+Every screen has an address, so a link opens one session (`?session=g2-esports-v-cloud9-ascent-2025-08-17`), one round (`?drill=split-2775993-r23`), a library cell (`?library=stay&cell=g2-esports.ascent`) a quiet sites cell (`?quiet=ascent-A`), a night before (`?scout=nrg.haven.2843069`), the chart (`?repeats`) or a rehearsal (`?find=nrg.haven.2843069`), and a reload keeps you there. Local only: there is no hosted demo yet.
 
 **The match or the map is chosen by hand; the rounds never are.** Every round in the data that passes the drill rule (below) is a drill, and none was dropped for going the wrong way: Lotus round 19 went C after 7 of the 7 similar rounds went A, and it stays, as do the other 146 rounds the similar rounds got wrong.
 
@@ -49,6 +49,52 @@ The same table, a different question, asked of the defender.
 | Three or more | 177 of 472 | 735 of 882 (83%) | 53 of 59 |
 
 The more attackers hold mid, the more often the quiet site is hit, and the more often the pros stay. 222 drill rounds have two quiet sides; in 59 the defender was killed before the 15 s were up. "Stayed" is positional, from event-timed samples, and nothing here says staying won or lost a round.
+
+## Opponents: the night before
+
+A coach's question for this category: what does this team do, and how sure can I be? The page opens on NRG on Haven, the night before Cloud9 v NRG (29 August 2025), and any team, map and night can be picked. Everything on it comes from that team's matches before the night.
+
+- **The likely five** and their agents, then the habits, one half at a time: "s0m puts the smoke wall up from A Sewer: 23 of 30 rounds before; Expect 7 in 10." A habit is one player using one ability from one spot (within 3 m) in at least 8 earlier rounds over 2 matches, in 40% of their rounds or more. A spot most players use too is left out and counted ("Left out: 1 habit that most teams share"). At most five per half, strongest first.
+- **Pick a habit** and its chips stand on the table: one chip per earlier round, at the spot where the player stood (the data has where the player stood, not where the ability landed), with a pale wedge for the direction they faced. **Show what happened** adds the night itself in orange.
+- **Who has the Operator**, and where they stood with it.
+- **Rehearse the spots** (`?find=`): each habit becomes a question whose answer is a place. "Where does s0m put the smoke wall up from?" Tap the table (or move the ring with the arrow keys) and call it; the real rounds land, then how far off you were in metres on the ground, or "Spot on" within 5 m. The end says how many you knew. Guesses stay on the device.
+
+### What repeats
+
+Before trusting a habit, we checked which kinds come back. For every team and night, each habit was named from earlier matches only, then counted in the next match. "Everyone else" is what other teams' players do most in the same place: the guess you can make without scouting. 129 matches (`?repeats` draws this as a chart).
+
+| | Before the match | In the next match | Everyone else's favourite |
+|---|---|---|---|
+| **What a player does** | | | |
+| Same agent on this map | – | 86% (1,963 of 2,291) | 13% (295 of 2,291) |
+| Who has the Operator | 85% | 78% (910 of 1,174) | – |
+| **The same ability from the same spot, by how often before** | | | |
+| 8 or more in 10 | 92% | 82% (1,543 of 1,880) | 52% (893 of 1,733) |
+| 7 to 8 in 10 | 75% | 67% (549 of 819) | 45% (357 of 797) |
+| 6 to 7 in 10 | 64% | 53% (524 of 980) | 29% (276 of 939) |
+| 5 to 6 in 10 | 54% | 41% (741 of 1,828) | 24% (398 of 1,639) |
+| 4 to 5 in 10 | 44% | 30% (720 of 2,396) | 15% (324 of 2,170) |
+| Under 4 in 10 | 29% | 16% (730 of 4,471) | 9% (238 of 2,682) |
+| **What a team plans** | | | |
+| The site they plant | 55% | 48% (1,171 of 2,448) | 47% (1,154 of 2,437) |
+| Where the spike goes down | 50% | 39% (712 of 1,817) | 40% (723 of 1,799) |
+| Defenders per side, at 1:20 | 26% | 18% (450 of 2,530) | 19% (485 of 2,525) |
+| Attackers per side, at 1:20 | 24% | 17% (408 of 2,415) | 18% (428 of 2,408) |
+| Where the Operator stands | 35% | 18% (66 of 366) | 21% (76 of 356) |
+
+Players repeat; plans don't. A player's spot comes back well above what everyone else does there, and the stronger the habit before, the more often it came back. A team's site, spike spot and setup at 1:20 come back no more often than the guess you can make without scouting, so the page names players' habits and leaves team plans to the drills, which read the round itself. Teams do keep a tempo: a team slower to the plant than others in its earlier matches stays slower, by about 4 seconds (216 team-and-match pairs), which is too little to call a round by.
+
+### How Expect works
+
+A habit's share before ("23 of 30") overstates the next match: habits fade, and the strongest-looking ones are partly luck. So **Expect** does not repeat the share. It looks up the habit's band (8 or more in 10, 7 to 8, and so on) and says how often habits in that band came back in the next match, counting only matches before the night: "Expect 7 in 10". With fewer than 50 earlier rounds in that band it says "too early" rather than a number. It is a rate from earlier matches, not a promise.
+
+### Can you trust Expect?
+
+The forecast was made for every night from the matches before it and then scored against the night itself: across 340 nights, 759 habits scored in 7,243 rounds, Expect said **3,771** rounds and the habits came back in **3,769**. Using each habit's plain share before instead would have said 4,612. As a total it is close; for one habit on one night it is still off by 18 points on average. We tried richer forecasts on the same nights (706 habits): a model with six inputs (the share, the last match, other players at the spot, the sample size, the buy phase and the half) was only slightly better, 17.4 points off against the table's 18.2, so we kept the table anyone can check by hand. Whether knowing these habits wins rounds has not been tested.
+
+### How it was checked
+
+Every number on these pages was built twice, in separate code: the pipeline here, and the first version the designs were drawn from. They match: the extraction totals, the Expect table, the page totals, and every finding on all 340 pages, now held in the pipeline tests. The rules for breaking ties (which spot is the favourite, the shared rule at exactly 25 points) came from that first version, so the two are not fully independent.
 
 ## Run it
 
