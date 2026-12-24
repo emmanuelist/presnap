@@ -12,8 +12,9 @@ import { slideApart } from "../table/stacks";
 import { overlaps, type Rect2 } from "../table/layout";
 import { agentName } from "../table/panels";
 import { loadQuiet, mapTitle, type QuietIndex } from "../quiet/data";
+import { cellKey } from "../library/data";
 import {
-  bySide, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
+  bySide, fiveMarks, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
   tenths, topLine, WALLS, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
 } from "./data";
 import "../table/table.css";
@@ -98,8 +99,8 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   const nights = team.maps[page.map] ?? [];
 
   const strip = pick && !phone ? <Strip f={pick} shown={shown} opponent={page.opponent} date={page.date} />
-    : opOn ? <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={repeats?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />
-      : pick ? null : <Honesty index={index} />;
+    : opOn && !phone ? <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={repeats?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />
+      : pick || opOn ? null : <Honesty index={index} />;
 
   return (
     <div className={`tb sc${phone ? " is-phone" : ""}${shown ? " is-shown" : ""}`} data-ready={map ? "1" : "0"}>
@@ -152,7 +153,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
                 <span className="sc-say">{op.player} has the Operator<small>one in {op.withOne[0]} of {op.withOne[1]} rounds, last 3 matches</small></span>
                 <Num n={op.before[0]} of={`of ${op.before[1]}`} />
                 <ExpectNum x={op.expect} />
-                {shown && (op.then && op.then[1] ? <Num n={op.then[0]} of={`of ${op.then[1]}`} k="is-real" /> : <None t="not bought" />)}
+                {shown && (op.then && op.then[0] ? <Num n={op.then[0]} of={`of ${op.then[1]}`} k="is-real" /> : <None t="not bought" />)}
               </button>
               {phone && opOn && <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={repeats?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />}
             </li>
@@ -163,7 +164,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
                 <span className="sc-say">{sentence(f)}<small>{whenLine(f)}</small></span>
                 <Num n={f.before[0]} of={`of ${f.before[1]}`} />
                 <ExpectNum x={f.expect} />
-                {shown && (f.then && f.then[1] ? <Num n={f.then[0]} of={`of ${f.then[1]}`} k="is-real" /> : <None t="not used" />)}
+                {shown && (f.then && f.then[0] ? <Num n={f.then[0]} of={`of ${f.then[1]}`} k="is-real" /> : <None t="not used" />)}
               </button>
               {phone && addr.pick === i && <Strip f={f} shown={shown} opponent={page.opponent} date={page.date} />}
             </li>
@@ -174,7 +175,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
         {half === "attacker" && (
           <div className="sc-site">
             <p><b>Which site?</b> That's in the setup, not the team. The numbers on the table: how often a site that was quiet at 1:20 got planted anyway.</p>
-            <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a> <a href={`?library=call`}>{page.team.name}'s rounds in the library</a></p>
+            <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>{page.team.id !== index.focus && <a href={`?library=stay&cell=${cellKey(page.team.full, page.map)}`}>{page.team.name} on {mapTitle(page.map)}, in the library</a>}</p>
           </div>
         )}
 
@@ -206,15 +207,12 @@ function ExpectNum({ x }: { x: number | null }) {
 
 /** The likely five, or who played: a different player or agent is orange. */
 function Five({ page, shown }: { page: Page; shown: boolean }) {
-  const list = shown && page.played ? page.played : page.five;
   return (
     <ul className="sc-five" aria-label={shown ? "Who played" : "Likely five, with the agents they used the last time on this map"}>
       <li aria-hidden="true">{shown ? "Who" : "Likely"}<small>{shown ? "played" : "five"}</small></li>
-      {list.map((x) => {
-        const was = page.five.find((y) => y.player === x.player);
-        const k = shown ? (!was ? "is-new" : was.agent !== x.agent ? "is-real" : "") : "";
-        return <li key={x.player} className={k}>{x.player}<small>{x.agent === null ? "not seen" : x.agent === "?" ? "?" : agentName(x.agent)}</small></li>;
-      })}
+      {fiveMarks(page, shown).map((x) => (
+        <li key={x.player} className={x.mark === "new" ? "is-new" : x.mark === "agent" ? "is-real" : ""}>{x.player}<small>{x.agent === null ? "not seen" : x.agent === "?" ? "?" : agentName(x.agent)}</small></li>
+      ))}
     </ul>
   );
 }
@@ -406,7 +404,7 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
 
 function tagText(f: Finding, shown: boolean) {
   const e = tenths(f.expect);
-  if (shown) return f.then && f.then[1] ? { num: String(f.then[0]), sub: ` of ${f.then[1]}`, name: label(f) } : { num: "–", sub: " not used", name: label(f) };
+  if (shown) return f.then && f.then[0] ? { num: String(f.then[0]), sub: ` of ${f.then[1]}`, name: label(f) } : { num: "–", sub: " not used", name: label(f) };
   return { num: e === null ? "?" : String(e), sub: e === null ? " too early" : " in 10", name: label(f) };
 }
 

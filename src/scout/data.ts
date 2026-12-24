@@ -23,7 +23,7 @@ export interface Operator {
   then: Pair | null; matchRounds: number; spots: [OpSpot[], OpSpot[]];
 }
 export interface Page {
-  team: { id: string; name: string; slug: string }; map: string; series: string | null; date: string | null; opponent: string | null;
+  team: { id: string; name: string; slug: string; full: string }; map: string; series: string | null; date: string | null; opponent: string | null;
   upTo?: string;
   earlier: { series: string; date: string; opp: string }[];
   five: { player: string; agent: string | null }[];
@@ -184,3 +184,15 @@ export function pageFor(team: Team, map: string, night: string): string {
   const m = team.maps[map] ? map : Object.keys(team.maps).sort((a, b) => (team.maps[b].length - team.maps[a].length) || a.localeCompare(b))[0];
   return `${team.slug}.${m}.${nightOn(team, m, night)}`;
 }
+
+/** The five beside the rows: the likely five, or once shown who played, with a new player or a new agent marked. */
+export function fiveMarks(p: Pick<Page, "five" | "played">, shown: boolean): { player: string; agent: string | null; mark: "" | "new" | "agent" }[] {
+  if (!shown || !p.played) return p.five.map((x) => ({ ...x, mark: "" }));
+  return p.played.map((x) => {
+    const was = p.five.find((y) => y.player === x.player);
+    return { ...x, mark: !was ? "new" : was.agent !== x.agent ? "agent" : "" };
+  });
+}
+
+/** Expect, as the panel and the labels say it: "7 in 10", or "too early" under 50 earlier rounds. */
+export const expectWords = (x: number | null) => { const t = tenths(x); return t === null ? "too early" : `${t} in 10`; };

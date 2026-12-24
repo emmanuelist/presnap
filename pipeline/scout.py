@@ -743,7 +743,7 @@ class Writer:
 
     def team(self, t: str) -> dict:
         n = short_team(self.bk.teams[t])
-        return {"id": t, "name": n, "slug": self.B.slug(n)}
+        return {"id": t, "name": n, "slug": self.B.slug(n), "full": self.B.display_team(self.bk.teams[t])}
 
     def opponent(self, s: str, t: str) -> str:
         o = self.bk.opp.get((s, t))

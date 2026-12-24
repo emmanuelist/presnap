@@ -71,8 +71,8 @@
 .sc-tag .n tspan { font: 500 17px var(--sans); fill: var(--tb-soft); letter-spacing: 0; }
 .sc-tag .n.real { fill: var(--tb-attack); }
 .sc-tag line { stroke: rgb(236 235 230 / 0.6); stroke-width: 1; }
-.sc-quiet { font: 600 17px var(--sans); fill: var(--tb-text); text-anchor: middle; stroke: #0a0b0d; stroke-width: 4px; paint-order: stroke; }
-.sc-quiet tspan { font: 400 15px var(--sans); fill: var(--tb-soft); }
+.sc-quiet { font: 600 21px var(--sans); fill: var(--tb-text); text-anchor: middle; stroke: #0a0b0d; stroke-width: 4px; paint-order: stroke; }
+.sc-quiet tspan { font: 400 16px var(--sans); fill: var(--tb-soft); }
 
 /* the bottom strip */
 .sc-strip { left: 20px; right: 20px; bottom: 20px; min-height: 128px; padding: 18px 20px; display: grid; align-content: center; z-index: 2; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySide, label, leftOutWords, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team } from "./data";
+import { bySide, label, leftOutWords, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks } from "./data";
 
 const f = (o: Partial<Finding>): Finding => ({
   side: "defender", player: "s0m", agent: "viper", ability: "toxic-screen", official: "Toxic Screen", place: "A Sewer",
@@ -47,9 +47,9 @@ describe("the words", () => {
     expect(bySide(spots.filter((p) => !p.match))).toEqual([["A", 6], ["C", 6], ["B", 5]]);
   });
   it("the top line", () => {
-    const p = { team: { id: "97", name: "NRG", slug: "nrg" }, series: "1", date: "2025-08-29", opponent: "Cloud9" };
+    const p = { team: { id: "97", name: "NRG", slug: "nrg", full: "NRG" }, series: "1", date: "2025-08-29", opponent: "Cloud9" };
     expect(topLine(p, "79")).toBe("The night before Cloud9 v NRG, 29 August 2025");
-    expect(topLine({ ...p, team: { id: "79", name: "Cloud9", slug: "cloud9" }, opponent: "NRG" }, "79")).toBe("What NRG could know the night before, 29 August 2025");
+    expect(topLine({ ...p, team: { id: "79", name: "Cloud9", slug: "cloud9", full: "Cloud9" }, opponent: "NRG" }, "79")).toBe("What NRG could know the night before, 29 August 2025");
     expect(topLine({ ...p, series: null, date: null, upTo: "2025-08-31" }, "79")).toBe("Every match so far, up to 31 August 2025");
   });
 });
@@ -68,5 +68,22 @@ describe("addresses and pickers", () => {
     expect(nightOn(t, "ascent", "9")).toBe("5");
     expect(nightOn(t, "bind", "5")).toBe("all");
     expect(pageFor(t, "lotus", "5")).toBe("g2.ascent.5");
+  });
+});
+
+describe("the five and Expect", () => {
+  const five = [{ player: "a", agent: "sova" }, { player: "b", agent: "viper" }, { player: "c", agent: "?" }, { player: "d", agent: null }, { player: "e", agent: "omen" }];
+  it("a line-up change: a new player and a new agent are marked, the rest are not", () => {
+    const played = [{ player: "a", agent: "sova" }, { player: "b", agent: "harbor" }, { player: "c", agent: "jett" }, { player: "x", agent: "killjoy" }, { player: "e", agent: "omen" }];
+    expect(fiveMarks({ five, played }, true).map((x) => x.mark)).toEqual(["", "agent", "agent", "new", ""]);
+    expect(fiveMarks({ five, played }, false)).toEqual(five.map((x) => ({ ...x, mark: "" })));
+  });
+  it("two players on one agent: the tie shows as ?, and neither is guessed", () => {
+    expect(fiveMarks({ five, played: null }, true).find((x) => x.player === "c")?.agent).toBe("?");
+  });
+  it("too early under 50 rounds; otherwise tenths, half up", () => {
+    expect(expectWords(null)).toBe("too early");
+    expect(expectWords(0.65)).toBe("7 in 10");
+    expect(expectWords(0.6499)).toBe("6 in 10");
   });
 });
