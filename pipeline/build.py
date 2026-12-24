@@ -256,9 +256,10 @@ def favourite_score(counts: Counter, site: str) -> float:
 
 # ── the evidence: every team's planted attack rounds, each at its own stop ──────
 
-def field(rounds: list[Round], series_index: dict) -> dict[str, list[dict]]:
+def field(rounds: list[Round], series_index: dict, target: float = STOP_TARGET) -> dict[str, list[dict]]:
     """Per map, every round that can be evidence, in the order the rounds were
-    parsed (series.csv order). A round counts when the attackers planted, it
+    parsed (series.csv order). `target` is seconds after barrier drop (20 = 1:20 on
+    the round clock); the stop is searched from 4 s before it to 8 s after. A round counts when the attackers planted, it
     has a recorded stop, at least ALIVE attackers were alive there, and the
     plant came at least PLANT_AFTER s after it."""
     out: dict[str, list[dict]] = defaultdict(list)
@@ -275,7 +276,7 @@ def field(rounds: list[Round], series_index: dict) -> dict[str, list[dict]]:
         team = r.plant["team"]
         if not reg or r.sides.get(team) != "attacker":
             continue
-        T = choose_stop(r, team)
+        T = choose_stop(r, team, target, (target - 4.0, target + 8.0))
         if T is None or r.plant["t"] < T + PLANT_AFTER:
             continue
         look = attackers_at(r, team, T, reg)
@@ -431,7 +432,7 @@ def build_drill(row: dict, series_index: dict, did: str, session: str | None) ->
         "mapName": m["displayName"],
         "attack": {"id": team, "name": team_name(r, team)},
         "defend": {"id": opp, "name": team_name(r, opp)},
-        "source": {**round_label(r, series_index, team), "game": game_no,
+        "source": {**round_label(r, series_index, team), "game": game_no, "start": x["start"],
                    "score": {"attack": r.score_before.get(team, 0), "defend": r.score_before.get(opp, 0)},
                    "loadout": {"attack": r.loadout.get(team, 0), "defend": r.loadout.get(opp, 0)}},
         "tapeStart": TAPE_START,
@@ -551,6 +552,51 @@ def build_map(name: str, rounds: list[Round]) -> dict:
 
 
 
+# ── quiet sites ─────────────────────────────────────────────────────────────
+# A site is quiet at the stop when no living attacker's nearest callout belongs to it.
+
+CLOCKS = ["1:30", "1:20", "1:10", "1:00", "0:50", "0:40"]
+
+
+def clock_target(clock: str) -> float:
+    m, sec = clock.split(":")
+    return ROUND_CLOCK - (int(m) * 60 + int(sec))
+
+
+def mid_group(n: int) -> str:
+    return "none" if n == 0 else "one or two" if n <= 2 else "three or more"
+
+
+def quiet_table(fields: dict[str, dict[str, list[dict]]]) -> dict:
+    """{map: {site: {clock: [planted there anyway, quiet rounds]}}}, and at 1:20 who had mid."""
+    table: dict = {}
+    by_mid: dict = {}
+    for clock, F in fields.items():
+        for name, V in F.items():
+            for q in sorted({y["site"] for y in V}):
+                Q = [y for y in V if not y["c"].get(q)]
+                table.setdefault(name, {}).setdefault(q, {})[clock] = [sum(y["site"] == q for y in Q), len(Q)]
+                if clock == "1:20" and any(y["c"].get("Mid") for y in V):
+                    cell = by_mid.setdefault(f"{name} {q}", {g: [0, 0] for g in ("none", "one or two", "three or more")})
+                    for y in Q:
+                        g = cell[mid_group(y["c"].get("Mid", 0))]
+                        g[0] += y["site"] == q
+                        g[1] += 1
+    return {"table": table, "byMid": by_mid}
+
+
+def quiet_rows(name: str, fields: dict[str, dict[str, list[dict]]]) -> dict:
+    """Every planted round on one map at each clock time: when its match was, where the spike went,
+    the attackers per side, and where each attacker stood. Screen units, three decimals."""
+    frame = Frame(map_meta(name))
+    pt = lambda x, y: [round(v, 3) for v in frame(x, y)]
+    out = {}
+    for clock, F in fields.items():
+        out[clock] = [{"s": y["series"], "w": y["start"], "site": y["site"], "c": dict(y["c"]),
+                       "plant": pt(*y["r"].plant["at"]), "P": [pt(x, yy) for x, yy in y["P"]]} for y in F.get(name, [])]
+    return {"map": name, "clocks": out}
+
+
 def drill_id(d: dict) -> str:
     return f"{d['map']}-{d['series']}-r{d['round']}"
 
@@ -578,6 +624,15 @@ def main() -> None:
         x["attack"] = team_name(r, x["team"])
         x["defend"] = team_name(r, next(t for t in r.sides if t != x["team"]))
     sessions = make_sessions(drills)
+
+    # quiet sites at six clock times (1:20 is the drill field itself)
+    fields = {c: (F if c == "1:20" else field(rounds, series_index, clock_target(c))) for c in CLOCKS}
+    quiet = quiet_table(fields)
+    quiet["caption"] = "130 matches: VCT Americas 2025, Masters Toronto"
+    quiet["clocks"] = CLOCKS
+    (out / "quiet.json").write_text(json.dumps(quiet, separators=(",", ":")))
+    for name in sorted(F):
+        (out / f"quiet-{name}.json").write_text(json.dumps(quiet_rows(name, fields), separators=(",", ":")))
 
     # every map, with the floor from every team's movement in every match
     for name in sorted(F):

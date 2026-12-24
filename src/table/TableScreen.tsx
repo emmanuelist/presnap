@@ -5,12 +5,13 @@ import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type 
 import type { RoundRecord } from "../session";
 import { possessive, shortTeam } from "../teams";
 import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout";
-import { EndPanel, NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
+import { NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
-import { floorMask, renderSlab } from "./slab";
+import { renderSlab } from "./slab";
 import { slideApart, stackChips, STACK_NEAR, type ChipIn } from "./stacks";
 import { ChipStacks, type PlacedStack } from "./Chips";
 import { zoneCanvas } from "./zones";
+import { floorBox, textW, useSize } from "./measure";
 import "./table.css";
 
 // The tactics table: one stage for the whole drill. The start, the playing
@@ -18,7 +19,7 @@ import "./table.css";
 // rounds landing, and the result. On desktop the camera looks straight down
 // while the tape plays, then tilts to the table at the freeze.
 
-export type TablePhase = "brief" | "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing" | "result" | "end";
+export type TablePhase = "brief" | "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing" | "result";
 
 /** Where the player is in the session: one tick per round, filled if read right. */
 export interface Progress {
@@ -69,33 +70,6 @@ const PHONE_MAX = 700;
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
 
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(ref.current!);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
-
-/** The played area of the map, ignoring stray cells. */
-function floorBox(map: MapData): Box {
-  const { n, keep } = floorMask(map);
-  const pts: [number, number][] = [];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (keep[j * n + i]) pts.push([i / n, j / n]);
-  const b = boxOf(pts);
-  return { x0: b.x0, y0: b.y0, x1: b.x1 + 1 / n, y1: b.y1 + 1 / n };
-}
-
-let measureCtx: CanvasRenderingContext2D | null = null;
-function textW(s: string, font: string) {
-  measureCtx ??= document.createElement("canvas").getContext("2d");
-  measureCtx!.font = font;
-  return measureCtx!.measureText(s).width;
-}
-
 const inflate = (r: Rect2, m: number): Rect2 => ({ x0: r.x0 - m, y0: r.y0 - m, x1: r.x1 + m, y1: r.y1 + m });
 
 /**
@@ -145,7 +119,7 @@ export function TableScreen(props: Props) {
       const r = el.getBoundingClientRect();
       return [{ x0: r.left - stage.left, y0: r.top - stage.top, x1: r.right - stage.left, y1: r.bottom - stage.top }];
     }));
-  }, [size, phone, stageRef, phase === "result" || phase === "end"]);
+  }, [size, phone, stageRef, phase === "result"]);
 
   // ── every position each camera must show: the playing view holds the tape up to the
   // freeze; the table holds the freeze, the similar rounds, and the round playing out
@@ -190,7 +164,7 @@ export function TableScreen(props: Props) {
     }
     // the panels are measured; players keep clear of them, the floor may pass under a corner
     const play = fitVisible(fbox, { x: 20, y: 20, w: w - 40, h: h - 40 }, 0, 1100, positions.play, size, panels, margin);
-    if (phase === "result" || phase === "end") {
+    if (phase === "result") {
       // the evidence column takes the right of the screen; the table holds the whole round
       const result = fitVisible(fbox, { x: 10, y: 14, w: w - 430, h: h + 34 }, TILT, 1100, positions.result, size, panels, margin);
       return { play, table: result, result, box: fbox };
@@ -284,7 +258,7 @@ export function TableScreen(props: Props) {
   // in the result every similar round's plant stays on the table
   const plantedCount = landing ? looks.filter((_, i) => land.planted(i)).length : 0;
   const plantsShown = useMemo(
-    () => (landing ? looks.slice(0, plantedCount) : phase === "result" || phase === "end" ? looks : []),
+    () => (landing ? looks.slice(0, plantedCount) : phase === "result" ? looks : []),
     [landing, looks, plantedCount, phase],
   );
   const read = call ? readOf(call, drill.plant.site, looks) : null;
@@ -325,7 +299,7 @@ export function TableScreen(props: Props) {
   const afterCall = phase === "reveal" || phase === "verdict" || phase === "rewind";
   // ── chips: each similar round drops an ivory chip where its spike went down; the real
   // plant is an orange chip on top. Chips that land close together share a stack.
-  const plantShown = landing || phase === "result" || phase === "end" || (afterCall && (phase === "rewind" || t >= drill.plant.t));
+  const plantShown = landing || phase === "result" || (afterCall && (phase === "rewind" || t >= drill.plant.t));
   const chipR = cam ? Math.min(12, Math.max(phone ? 5.5 : 7, cam.K * STACK_NEAR)) : 8;
   const chipTh = phone ? 3 : 4;
   const chipC = cam ? Math.cos((cam.tilt * Math.PI) / 180) : 1;
@@ -396,11 +370,11 @@ export function TableScreen(props: Props) {
 
   // ── light, on the floor only: at the freeze everything but the attackers and the two
   // sites dims; at the verdict, the light falls on the planted site
-  const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : phase === "result" || phase === "end" ? 0.6 : 0;
+  const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : phase === "result" ? 0.6 : 0;
   // while the result is open, the light falls on the quiet side (nobody attacking there at the stop)
   const quietSides = drill.atStop?.quiet ?? [];
   const quietZone = useMemo(
-    () => ((phase === "result" || phase === "end") && quietSides.length ? zoneCanvas(map, quietSides, 0.55) : null),
+    () => ((phase === "result") && quietSides.length ? zoneCanvas(map, quietSides, 0.55) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [phase, map, quietSides.join()],
   );
@@ -408,7 +382,7 @@ export function TableScreen(props: Props) {
     if (!cam) return [];
     const r = (phone ? 110 : 250) / cam.K; // floor units
     const hit = letters.find((l) => l.site === drill.plant.site);
-    if (phase === "verdict" || phase === "result" || phase === "end") return [
+    if (phase === "verdict" || phase === "result") return [
       { xy: drill.plant.at, r: r * 1.1 },
       ...(hit ? [{ xy: hit.at, r: r * 0.7 }] : []),
     ];
@@ -424,12 +398,12 @@ export function TableScreen(props: Props) {
   const clockLabel = stopped ? "Tape stopped" : phase === "rewind" ? "Rewinding" : clock.kind === "spike" ? "Spike" : phase === "reveal" ? "Rolling on" : "Round";
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
   // the real plant stays marked from the moment it happens until the drill ends
-  const answered = phase === "verdict" || phase === "rewind" || landing || phase === "result" || phase === "end";
+  const answered = phase === "verdict" || phase === "rewind" || landing || phase === "result";
   const planter = drill.players.find((p) => p.id === drill.plant.player)?.name ?? team;
   const current = landing ? looks[land.current] : undefined;
   const quiet = landing || phase === "rewind"; // tags, trails and defenders step back
   // on the phone's result the tags' lines cross over the small map; the panel names the players
-  const hideTags = quiet || (phone && (phase === "result" || phase === "end"));
+  const hideTags = quiet || (phone && (phase === "result"));
   const whyRef = useFocus<HTMLButtonElement>(landDone);
 
 
@@ -469,7 +443,6 @@ export function TableScreen(props: Props) {
           onAgain={props.onAgain} onPlayOn={props.onTogglePlay} onNext={props.onNext} last={props.progress.last}
           playing={props.playing} phone={phone} />
       )}
-      {phase === "end" && <EndPanel progress={props.progress} />}
       {phase === "rolling" && (
         <div className="tb-roll">
           <h1>The tape stops at <span className="num">{freezeClock}</span>.</h1>
@@ -619,7 +592,7 @@ export function TableScreen(props: Props) {
                   );
                 })}
               </g>
-              {(landing || phase === "result" || phase === "end") && current && (
+              {(landing || phase === "result") && current && (
                 <g className="tb-ghosts">
                   <CurrentRound key={land.current} cam={cam} positions={current.positions} pop={Math.min(1, land.slot(land.current) / 0.2)} phone={phone} />
                 </g>
@@ -643,7 +616,7 @@ export function TableScreen(props: Props) {
 
         {!phone && <ClockPanel ref={clockRef} drill={drill} time={formatClock(clock.seconds)} label={clockLabel} stopped={stopped} progress={props.progress} phone={false} />}
         {!phone && (
-          <section ref={boxRef} className={`tb-panel ${phase === "result" || phase === "end" ? "tb-resultbox" : "tb-callbox"}`}
+          <section ref={boxRef} className={`tb-panel ${phase === "result" ? "tb-resultbox" : "tb-callbox"}`}
             aria-label={phase === "result" ? "The evidence" : phase === "brief" ? "The drill" : "Your call"}>
             {callPanel}
           </section>

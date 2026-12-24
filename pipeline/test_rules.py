@@ -90,6 +90,25 @@ class BuiltTotals(unittest.TestCase):
                 "haven": (68, 87), "icebox": (133, 150), "lotus": (83, 107), "pearl": (111, 129), "split": (95, 110), "sunset": (48, 62)}
         self.assertEqual({k: (v["right"], v["of"]) for k, v in self.m["byMap"].items()}, want)
 
+    def test_quiet_table(self):
+        """Quiet sites at six clock times: planted there anyway, of the quiet rounds."""
+        q = json.loads((OUT / "derived" / "quiet.json").read_text())
+        want = {"1:30": (784, 4012), "1:20": (648, 3589), "1:10": (501, 2750), "1:00": (355, 2212), "0:50": (226, 1701), "0:40": (148, 1258)}
+        for clock, total in want.items():
+            cells = [v[clock] for S in q["table"].values() for v in S.values()]
+            self.assertEqual((sum(c[0] for c in cells), sum(c[1] for c in cells)), total, clock)
+        self.assertEqual(q["table"]["ascent"]["A"]["1:20"], [41, 136])
+        self.assertEqual(q["table"]["split"]["A"]["1:20"], [5, 74])
+        self.assertEqual(q["table"]["sunset"]["B"]["1:20"], [69, 163])
+        self.assertEqual(q["table"]["lotus"]["B"]["1:20"], [85, 504])
+        mid = {g: [0, 0] for g in ("none", "one or two", "three or more")}
+        for G in q["byMid"].values():
+            for g, v in G.items():
+                mid[g][0] += v[0]
+                mid[g][1] += v[1]
+        self.assertEqual(mid, {"none": [67, 882], "one or two": [149, 786], "three or more": [248, 692]})
+        self.assertEqual(sorted({k.split()[0] for k in q["table"]} - {k.split()[0] for k in q["byMid"]}), ["bind", "fracture", "lotus"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,12 +2,10 @@
 // count is one tick per real round, with the number beside it.
 
 import { useEffect, useRef } from "react";
-import type { RoundRecord } from "../session";
 import { possessive, shortTeam } from "../teams";
 import { formatClock, total } from "../tape";
 import type { Counts, Drill, Site } from "../types";
 import type { Read } from "./reveal";
-import type { Progress } from "./TableScreen";
 
 /** Focus a control when `when` turns true, without scrolling the page (autoFocus scrolls the phone's page). */
 export function useFocus<T extends HTMLElement>(when = true) {
@@ -104,33 +102,6 @@ export function NextPanel({ drill, onRoll, phone }: { drill: Drill; onRoll: () =
 }
 
 /** After a session's last round. A plain list for now; the real end screen comes next. */
-export function EndPanel({ progress }: { progress: Progress }) {
-  const right = progress.records.filter((r) => r.right).length;
-  return (
-    <div className="tb-result">
-      <p className="tb-eyebrow">Session over</p>
-      <h2 className="tb-end-head">You read <span className="num">{right}</span> of <span className="num">{progress.records.length}</span></h2>
-      <table className="tb-end">
-        <thead><tr><th>Round</th><th>Score</th><th>You</th><th>They</th><th>Time</th></tr></thead>
-        <tbody>
-          {progress.records.map((r: RoundRecord) => {
-            const l = progress.labels[r.drill];
-            return (
-              <tr key={r.drill} className={r.right ? "is-right" : "is-wrong"}>
-                <td className="num">{l?.round}</td>
-                <td className="num">{l?.score}</td>
-                <td>{r.call}</td>
-                <td>{r.planted}</td>
-                <td className="num">{(r.ms / 1000).toFixed(1)} s</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export function ResultPanel({ drill, call, read, method, order, onAgain, onPlayOn, onNext, last, playing, phone }: {
   drill: Drill; call: Site; read: Read; method: Method | null; order: Site[];
   onAgain: () => void; onPlayOn: () => void; onNext: () => void; last: boolean; playing: boolean; phone: boolean;

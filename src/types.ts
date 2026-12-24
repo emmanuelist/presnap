@@ -32,6 +32,8 @@ export interface Drill {
   defend: { id: string; name: string };
   source: RoundLabel & {
     game: number | null;
+    /** when the match was scheduled (ISO): "before this match" means earlier than this */
+    start?: string;
     score: { attack: number; defend: number };
     loadout: { attack: number; defend: number };
   };

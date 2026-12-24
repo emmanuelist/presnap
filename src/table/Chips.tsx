@@ -11,8 +11,10 @@ export const CHIP_STAGGER_MS = 100;
  * table's tilt (`c` = cos tilt squashes its top into an ellipse). A stack of two or more
  * carries its count beside the top chip.
  */
-export function ChipStacks({ stacks, r, th, c, stagger, count = true }: {
+export function ChipStacks({ stacks, r, th, c, stagger, count = true, stepMs = CHIP_STAGGER_MS }: {
   stacks: PlacedStack[]; r: number; th: number; c: number; stagger: boolean; count?: boolean;
+  /** time between drops when many land at once */
+  stepMs?: number;
 }) {
   const sorted = [...stacks].sort((a, b) => a.y - b.y);
   const body = (q: PlacedStack) => ({ x0: q.x - r, x1: q.x + r, y0: q.y - q.chips.length * th - r * c, y1: q.y + r * c });
@@ -21,7 +23,7 @@ export function ChipStacks({ stacks, r, th, c, stagger, count = true }: {
       {sorted.map((s) => (
         <g key={s.key} className="tb-stack">
           <ellipse cx={s.x + r * 0.2} cy={s.y + r * 0.25} rx={r * 1.12} ry={r * 1.12 * c} className="tb-chip-shadow" />
-          {s.chips.map((ch, i) => <Chip key={ch.key} x={s.x} y={s.y - i * th} r={r} th={th} c={c} real={ch.real} delay={stagger ? ch.order * CHIP_STAGGER_MS : 0} />)}
+          {s.chips.map((ch, i) => <Chip key={ch.key} x={s.x} y={s.y - i * th} r={r} th={th} c={c} real={ch.real} delay={stagger ? ch.order * stepMs : 0} />)}
         </g>
       ))}
       {/* counts go on top of every stack, on the side that no other stack covers */}

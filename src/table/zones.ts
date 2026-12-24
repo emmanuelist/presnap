@@ -23,6 +23,13 @@ export function zoneGrid(callouts: Callout[], n: number): string[] {
 
 const ZONE_N = 220;
 const grids = new WeakMap<MapData, string[]>();
+
+/** The side of every cell of a ZONE_N grid over the map (cached per map). */
+export function zonesOf(map: MapData): { n: number; grid: string[] } {
+  let grid = grids.get(map);
+  if (!grid) grids.set(map, (grid = zoneGrid([...map.sites, ...map.callouts], ZONE_N)));
+  return { n: ZONE_N, grid };
+}
 const canvases = new Map<string, HTMLCanvasElement>();
 
 /**
@@ -34,8 +41,7 @@ export function zoneCanvas(map: MapData, lit: string[], dark: number, half?: str
   const key = `${map.map}|${lit.join(",")}|${dark}|${half ?? ""}`;
   const hit = canvases.get(key);
   if (hit) return hit;
-  let grid = grids.get(map);
-  if (!grid) grids.set(map, (grid = zoneGrid([...map.sites, ...map.callouts], ZONE_N)));
+  const { grid } = zonesOf(map);
   const c = document.createElement("canvas");
   c.width = c.height = ZONE_N;
   const g = c.getContext("2d")!;
