@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySide, label, leftOutWords, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks } from "./data";
+import { bySide, label, leftOutWords, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks, keyOf } from "./data";
 
 const f = (o: Partial<Finding>): Finding => ({
   side: "defender", player: "s0m", agent: "viper", ability: "toxic-screen", official: "Toxic Screen", place: "A Sewer",
@@ -85,5 +85,16 @@ describe("the five and Expect", () => {
     expect(expectWords(null)).toBe("too early");
     expect(expectWords(0.65)).toBe("7 in 10");
     expect(expectWords(0.6499)).toBe("6 in 10");
+  });
+});
+
+describe("keyOf: Opponents remembers only a page that loaded", () => {
+  const team = { id: "97", name: "NRG", slug: "nrg", full: "NRG" };
+  it("names a loaded page by its own team, map and night", () => {
+    expect(keyOf({ team, map: "haven", series: "2843069" })).toBe("nrg.haven.2843069");
+    expect(keyOf({ team, map: "haven", series: null })).toBe("nrg.haven.all");
+  });
+  it("never matches an address that asked for something else (a missing page keeps the last good one)", () => {
+    expect(keyOf({ team, map: "haven", series: "2843069" })).not.toBe("fnatic.haven.1");
   });
 });

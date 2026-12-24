@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import { isStay, type AnyDrill, type Drill, type MapData, type Site, type XY } from "../types";
-import { boxOf, fit, lerpCam, pad, project, standY, tiltShown, tiltStyle, type Box, type Cam, type Lift, type Rect } from "./camera";
+import { boxOf, fit, lerpCam, pad, phoneCam, project, standY, tiltShown, tiltStyle, type Box, type Cam, type Lift, type Rect } from "./camera";
 import type { RoundRecord } from "../session";
 import { shortTeam } from "../teams";
 import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout";
@@ -73,6 +73,8 @@ interface Props {
 }
 
 const TRAIL_SECONDS = 5;
+/** On a phone, the bar fixed to the bottom while the tape plays and at the call (table.css: .is-phone .tb-dock). */
+const PHONE_BAR = 166;
 const PRESS_MS = 130; // let the key travel before the screen changes
 const CAMERA_MS = 800; // playing view -> table, under a second
 const TILT = 24;
@@ -115,6 +117,9 @@ export function TableScreen(props: Props) {
   const { drill, map, phase, t, clock, call } = props;
   const [stageRef, size] = useSize<HTMLDivElement>();
   const phone = size.w > 0 && size.w < PHONE_MAX;
+  // a phone's window: the map leaves room for the bar fixed to the bottom (the call and its keys)
+  const [vh, setVh] = useState(() => window.innerHeight);
+  useEffect(() => { const on = () => setVh(window.innerHeight); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
   const lift = useMemo(() => liftOf(map), [map]);
   const fbox = useMemo(() => pad(floorBox(map), 0.01), [map]);
   // stay or leave asks about one quiet side; it has no similar rounds
@@ -173,8 +178,10 @@ export function TableScreen(props: Props) {
       const K0 = (w - 16) / (box.x1 - box.x0);
       const m = margin / K0;
       const b = { x0: box.x0 - m, y0: box.y0 - m, x1: box.x1 + m, y1: box.y1 + m };
-      const K = (w - 16) / (b.x1 - b.x0);
-      const cam: Cam = { K, ox: 8 - b.x0 * K, oy: 4 - b.y0 * K, tilt: 0, P: 900, cx: w / 2, cy: 0 };
+      // full width, unless the map would run under the bottom bar: then as tall as the room left, centred
+      const clockBottom = clockRef.current ? clockRef.current.getBoundingClientRect().bottom + window.scrollY : 140;
+      const room = vh - clockBottom - PHONE_BAR - 8;
+      const cam = phoneCam(b, w, room);
       return { play: cam, table: cam, result: cam, box: b };
     }
     // the panels are measured; players keep clear of them, the floor may pass under a corner
@@ -187,7 +194,7 @@ export function TableScreen(props: Props) {
     }
     const table = fitVisible(fbox, { x: 10, y: 14, w: w - 20, h: h + 34 }, TILT, 1100, positions.table, size, panels, margin, lift);
     return { play, table, result: table, box: fbox };
-  }, [size, phone, fbox, everyPos, positions, panels, puckR, phase, sd, lift]);
+  }, [size, phone, fbox, everyPos, positions, panels, puckR, phase, sd, lift, vh]);
 
   // camera position: 0 = playing view, 1 = table. Moves at the freeze; cuts with reduced motion.
   const target = phase === "rolling" || phase === "brief" ? 0 : 1;
@@ -723,6 +730,8 @@ export function TableScreen(props: Props) {
 
       {phone && (
         <>
+          {/* the call first, right under the map; the legend and the event line can go below it */}
+          <section className="tb-dock" aria-label={phase === "result" ? (sd ? "The answer" : "The evidence") : phase === "brief" ? "The drill" : "Your call"}>{callPanel}</section>
           <ul className="tb-legend" aria-label="Legend">
             <li className="is-attack">{drill.attack.name} attacking</li>
             <li className="is-defend">{drill.defend.name} defending</li>
@@ -733,9 +742,9 @@ export function TableScreen(props: Props) {
             {" · "}loadout <span className="num">{s.loadout.attack.toLocaleString("en-US")}</span> v{" "}
             <span className="num">{s.loadout.defend.toLocaleString("en-US")}</span>
           </p>
-          <section className="tb-dock" aria-label={phase === "result" ? (sd ? "The answer" : "The evidence") : phase === "brief" ? "The drill" : "Your call"}>{callPanel}</section>
         </>
       )}
+      {phase === "brief" && !props.progress.auto && <p className="tb-credit">Match data: GRID. Not endorsed by Riot Games, Cloud9 or JetBrains.</p>}
       <div className="sr-only" aria-live="polite">
         {landDone && read ? `Rounds like this went ${read.majority} in ${read.agree} of ${read.of}, from ${read.matches} earlier matches.` : ""}
       </div>

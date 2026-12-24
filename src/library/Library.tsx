@@ -1,6 +1,7 @@
 // The library (internal/design/library*.png): every drill as one tick, by opponent and map.
 // Pick a cell and rehearse it. Arrow keys move between cells, Enter rehearses.
 
+import type { DemoInfo } from "../demo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Nav } from "../nav";
 import { isStayRecord, loadRecords, type AnyRecord, type IndexEntry, type SessionInfo } from "../session";
@@ -12,7 +13,7 @@ import "./library.css";
 const FOCUS = "Cloud9";
 const PHONE_MAX = 760;
 
-interface Props { entries: IndexEntry[]; sessions: SessionInfo[] }
+interface Props { entries: IndexEntry[]; sessions: SessionInfo[]; demo?: DemoInfo }
 
 /** ?library=stay&cell=g2-esports.ascent&only=1 */
 function readAddress() {
@@ -20,7 +21,7 @@ function readAddress() {
   return { tab: (q.get("library") === "stay" ? "stay" : "call") as Tab, cell: q.get("cell"), only: q.get("only") === "1" };
 }
 
-export function Library({ entries, sessions }: Props) {
+export function Library({ entries, sessions, demo }: Props) {
   const start = useMemo(readAddress, []);
   const [tab, setTab] = useState<Tab>(start.tab);
   const [only, setOnly] = useState(start.only);
@@ -111,11 +112,15 @@ export function Library({ entries, sessions }: Props) {
       ))}
     </nav>
   );
+  // the demo says what it holds, and how big the full library is
+  const note = demo && (
+    <p className="lb-demo">This demo has the {demo.focus} rounds {demo.focusName} defended, plus our opening match. The full library has {demo.full.drills.toLocaleString("en-US")}, and runs with the official data.</p>
+  );
   const legend = (
-    <p className="lb-legend">
+    <>{note}<p className="lb-legend">
       Every tick is a real round. <b>Blue: {FOCUS} was defending.</b>{" "}
       <button type="button" aria-pressed={only} onClick={() => setOnly(!only)}>{only ? "Show every round" : `Show only those ${lib.focus}`}</button>
-    </p>
+    </p></>
   );
   const foot = (
     <footer className="lb-foot">

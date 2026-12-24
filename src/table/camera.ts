@@ -85,3 +85,12 @@ export function unproject(c: Cam, X: number, Y: number): [number, number] {
   for (let k = 0; k < 6; k++) wy = plane + (wy - standY(c, wx, wy)); // solve plane = standY(wy): wy - standY is the lift drawn there
   return [wx, wy];
 }
+
+/**
+ * The phone's flat camera: full width less an 8 px edge, unless the map would be taller than `room` (the window
+ * less the clock and the bar fixed to the bottom); then as tall as the room, centred. A room under 160 px is ignored.
+ */
+export function phoneCam(b: Box, w: number, room: number): Cam {
+  const K = Math.min((w - 16) / (b.x1 - b.x0), room > 160 ? room / (b.y1 - b.y0) : Infinity);
+  return { K, ox: (w - (b.x1 - b.x0) * K) / 2 - b.x0 * K, oy: 4 - b.y0 * K, tilt: 0, P: 900, cx: w / 2, cy: 0 };
+}

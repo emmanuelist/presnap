@@ -118,6 +118,16 @@ npm test && npm run test:pipeline && npm run typecheck
 
 The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing derived from GRID data is ever written inside the repo.
 
+### The online demo (a static site)
+
+```bash
+npm run demo:data     # a small part of ../presnap-derived/derived -> ../presnap-derived/demo
+npm run build:demo    # the app plus that folder at /derived -> dist-demo/ (VITE_DEMO=1)
+npm run preview:demo  # http://localhost:5198
+```
+
+The demo holds the opening match (G2 v MIBR on Split), every round Cloud9 defended (64 call the site, 111 stay or leave), the 54 Opponents nights before Cloud9's matches and of Cloud9's own, quiet sites for all 11 maps, and the "Players repeat" chart. Season totals stay the full ones (874 and 1,687 drills, 340 nights), because they describe the method. The quiet-sites dots carry no match or date and sit on a half-metre grid, so no match can be rebuilt from them; their counts were made from the full rows first. An address the demo doesn't hold opens a short page that says so. It makes no outside requests: no analytics, no cookies, fonts served with the site. `pipeline/test_demo.py` checks the folder. `dist-demo/` is never committed.
+
 ## How the numbers are made
 
 **Evidence comes only from matches played before the round**: what a coach would really have had. "Before" is by full scheduled start time, because some teams played two matches in a day.
@@ -194,6 +204,7 @@ Split's rounds draw on 265 earlier rounds from 24 matches, Ascent's on 289 from 
 - **Map callouts and the minimap transform:** [valorant-api.com](https://valorant-api.com) (a community API built from game files). Only callout names and coordinates are used; no Riot artwork.
 - **The map is not artwork.** The ground is a model built from the parsed matches: its outline is every place a player stood (about 89,000 samples on Ascent), its height is the median height players stood at in each cell (from the ability files' z, without falling or underground samples), and the pale trails are where they walked. Heights are drawn 1.45 times taller than life, so steps read from above; there are no walls.
 - It is drawn once in the pipeline (`pipeline/floor.mjs`, no packages) under one low lamp from the top left: a flat picture for while the tape plays, and one for the tilted table, with a lift table so each player stands on the drawn ground.
+- Every picture keeps a clear margin around the block. Icebox's right side ends in a straight line because the position data does: the floor stops at one column, 131 cells tall, with nothing past it.
 
 ## Method evidence and limits
 

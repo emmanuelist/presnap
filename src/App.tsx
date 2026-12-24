@@ -13,6 +13,8 @@ import { ScoutPage } from "./scout/ScoutPage";
 import { RepeatsPage, type Repeats } from "./scout/Repeats";
 import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, type Page, type ScoutIndex } from "./scout/data";
 import { FindPage } from "./find/FindPage";
+import { DEMO, type DemoInfo } from "./demo";
+import { NotHere } from "./NotHere";
 import { addMine } from "./stay/mine";
 import { markPlayed } from "./name";
 import { revealSpeed, skips } from "./table/reveal";
@@ -29,7 +31,7 @@ const VERDICT_MS = 2000;
 const REWIND_MS = 1000;
 const NEXT_ROLLS_MS = 1500; // a session's later rounds show their score, then roll by themselves
 
-interface Index { drills: IndexEntry[]; sessions: SessionInfo[]; method?: Method }
+interface Index { drills: IndexEntry[]; sessions: SessionInfo[]; method?: Method; demo?: DemoInfo }
 type Round = { drill: AnyDrill; map: MapData };
 
 const get = async <T,>(path: string): Promise<T> => {
@@ -70,6 +72,7 @@ function FindRoute({ pageKey }: { pageKey: string }) {
   useEffect(() => {
     loadPage(pageKey).then((p) => get<MapData>(`/derived/map-${p.map}.json`).then((m) => setData([p, m]))).catch(() => setError(true));
   }, [pageKey]);
+  if (error && DEMO) return <NotHere />;
   if (error) return <Shell><p className="state state-error" role="alert">No page called {pageKey}. Open one from <a href="?scout">Opponents</a>.</p></Shell>;
   if (!data) return <Shell><p className="state">Loading the night before…</p></Shell>;
   return <FindPage pageKey={pageKey} page={data[0]} map={data[1]} />;
@@ -90,7 +93,7 @@ function LibraryRoute() {
   useEffect(() => { get<Index>("/derived/index.json").then(setIx).catch((e: Error) => setError(e.message)); }, []);
   if (error) return <Shell><p className="state state-error" role="alert">No drill data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!ix) return <Shell><p className="state">Loading the library…</p></Shell>;
-  return <Library entries={ix.drills} sessions={ix.sessions} />;
+  return <Library entries={ix.drills} sessions={ix.sessions} demo={ix.demo} />;
 }
 
 function QuietRoute() {
@@ -110,11 +113,16 @@ function Drills() {
   const [error, setError] = useState<string | null>(null);
   // the end of a match: every round of the session, loaded for the summary
   const [ended, setEnded] = useState<Round[] | null>(null);
+  const [notHere, setNotHere] = useState(false);
 
   // the pipeline sets the play order; a link may name a session or a round (?session=, ?drill=)
   useEffect(() => {
     (async () => {
       const ix = await get<Index>("/derived/index.json");
+      // the demo holds only some rounds: an address it doesn't have gets a kind page, not another round
+      const ask = new URLSearchParams(window.location.search);
+      if (DEMO && ((ask.has("drill") && !ix.sessions.some((s) => s.drills.includes(ask.get("drill")!)))
+        || (ask.has("session") && !ix.sessions.some((s) => s.id === ask.get("session"))))) return setNotHere(true);
       const start = pickStart(ix.sessions, window.location.search, (id) => loadRecords(id).length);
       const first = await fetchRound(start.session.drills[start.index]);
       setIndex(ix);
@@ -206,6 +214,7 @@ function Drills() {
     };
   }, [index, session, at, records]);
 
+  if (notHere) return <NotHere />;
   if (error)
     return (
       <Shell>

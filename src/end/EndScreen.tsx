@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RoundRecord, SessionInfo } from "../session";
+import { DEMO } from "../demo";
 import { deathTime, positionAt } from "../tape";
 import { shortTeam } from "../teams";
 import type { Drill, MapData, Site, XY } from "../types";
@@ -61,14 +62,17 @@ function atStop(d: Drill, sides: string[]) {
 
 const clockS = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
-export function EndScreen({ rounds, records, next, onNext }: EndProps) {
+export function EndScreen({ session, rounds, records, next, onNext }: EndProps) {
   const [quiet, setQuiet] = useState<QuietIndex | null>(null);
   const [rows, setRows] = useState<QuietRow[] | null>(null);
+  const [pre, setPre] = useState<Record<string, [Site, number, number][]> | null>(null);
   const map = rounds[0].map;
   useEffect(() => {
     loadQuiet().then(setQuiet).catch(() => {});
-    loadQuietRows(map.map).then((r) => setRows(r.clocks["1:20"] ?? [])).catch(() => setRows([]));
-  }, [map.map]);
+    // the demo's quiet rows carry no dates, so its earlier rounds come counted per session (pipeline/demo.py)
+    if (DEMO) fetch(`/derived/end-${session.id}.json`).then((r) => r.json()).then(setPre).catch(() => setPre({}));
+    else loadQuietRows(map.map).then((r) => setRows(r.clocks["1:20"] ?? [])).catch(() => setRows([]));
+  }, [map.map, session.id]);
 
   const drills = rounds.map((r) => r.drill);
   const ers = useMemo(() => drills.map(endRound), [drills]);
@@ -89,7 +93,11 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
 
   // the chips on the large table: every earlier round (any team) with the same quiet site, then this match's
   const start = first.source.start ?? `${first.source.date}T00:00:00Z`;
-  const earlier = useMemo(() => (rows && q ? rows.filter((r) => r.w < start && isQuiet(r, q)) : []), [rows, q, start]);
+  const earlier = useMemo<{ site: Site; plant: XY }[]>(() => {
+    if (!q) return [];
+    if (DEMO) return (pre?.[q] ?? []).map(([site, x, y]) => ({ site, plant: [x, y] }));
+    return rows ? rows.filter((r) => r.w < start && isQuiet(r, q)) : [];
+  }, [rows, pre, q, start]);
   const chips = useMemo<(ChipIn & { site: Site })[]>(() => {
     if (!q) return [];
     const mine = ers.flatMap((r, i) => (r.quiet.includes(q) ? [{ key: `m${i}`, at: drills[i].plant.at, real: true, site: r.site }] : []));

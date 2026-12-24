@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fit, project, unproject } from "./camera";
+import { fit, phoneCam, project, unproject } from "./camera";
 
 describe("camera", () => {
   it("fits a box into a rect, centred", () => {
@@ -30,5 +30,25 @@ describe("unproject", () => {
       expect(ux).toBeCloseTo(wx, 4);
       expect(uy).toBeCloseTo(wy, 4);
     }
+  });
+});
+
+describe("phoneCam: the map leaves room for the bar fixed to the bottom", () => {
+  const box = { x0: 0.1, y0: 0.15, x1: 0.9, y1: 0.85 }; // a wide map: 0.8 by 0.7
+  it("is full width when the room allows", () => {
+    const c = phoneCam(box, 390, 600);
+    expect(project(c, box.x0, box.y0)[0]).toBeCloseTo(8);
+    expect(project(c, box.x1, box.y1)[0]).toBeCloseTo(382);
+  });
+  it("is no taller than the room on a short phone (375x553), and stays centred", () => {
+    for (const [w, room] of [[375, 230], [360, 300], [390, 330]]) {
+      const c = phoneCam(box, w, room);
+      const [x0, y0] = project(c, box.x0, box.y0), [x1, y1] = project(c, box.x1, box.y1);
+      expect(y1 - y0).toBeLessThanOrEqual(room + 0.01);
+      expect(x0).toBeCloseTo(w - x1);
+    }
+  });
+  it("ignores a room too small to hold a map", () => {
+    expect(phoneCam(box, 390, 100).K).toBeCloseTo(374 / 0.8);
   });
 });

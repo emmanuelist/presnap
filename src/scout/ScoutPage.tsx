@@ -17,10 +17,12 @@ import { agentName } from "../table/panels";
 import { loadQuiet, mapTitle, type QuietIndex } from "../quiet/data";
 import { cellKey } from "../library/data";
 import {
-  bySide, fiveMarks, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
+  bySide, fiveMarks, keyOf, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
   tenths, topLine, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
 } from "./data";
 import { lastScout, Nav, rememberScout } from "../nav";
+import { DEMO } from "../demo";
+import { NotHere } from "../NotHere";
 import "../table/table.css";
 import "./scout.css";
 
@@ -50,10 +52,9 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   }, [page, getMap]);
   useEffect(() => { loadQuiet().then(setQuiet).catch(() => setQuiet(null)); }, []);
   // every state has an address; the Opponents link comes back to the last page
-  useEffect(() => {
-    window.history.replaceState(null, "", writeAddress(addr));
-    rememberScout(key);
-  }, [addr, key]);
+  useEffect(() => { window.history.replaceState(null, "", writeAddress(addr)); }, [addr]);
+  // remembered only once it has loaded: a missing page must never become where Opponents leads
+  useEffect(() => { if (page && keyOf(page) === key) rememberScout(key); }, [page, key]);
 
   const set = (a: Partial<Address>) => setAddr((o) => ({ ...o, ...a }));
   const go = (k: string) => { const [team, m, night] = k.split("."); setAddr((o) => ({ ...o, team, map: m, night, pick: null, shown: false })); };
@@ -80,6 +81,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  if (missing && DEMO) return <NotHere />;
   if (missing) return (
     <div className="tb sc" data-ready="1"><p className="sc-state" role="alert">No page for that opponent and map. <a href={`?scout=${index.teams[0] ? pageFor(index.teams.find((t) => t.slug === "nrg") ?? index.teams[0], "haven", "2843069") : ""}`}>NRG on Haven</a></p></div>
   );
@@ -118,7 +120,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
           <span>{topLine(page, index.focus)}</span>
           <select aria-label="Night" value={page.series ?? "all"} onChange={(e) => go(`${team.slug}.${page.map}.${e.target.value}`)}>
             {[...nights].reverse().map((x) => <option key={x.series} value={x.series}>{shortDate(x.date)}, v {x.opp}{x.findings ? "" : " (nothing to show)"}</option>)}
-            <option value="all">Every match so far</option>
+            {!DEMO && <option value="all">Every match so far</option>}
           </select>
         </label>
         <h1>
@@ -177,7 +179,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
         {half === "attacker" && (
           <div className="sc-site">
             <p><b>Which site?</b> That's in the setup, not the team. The numbers on the table: how often a site that was quiet at 1:20 got planted anyway.</p>
-            <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>{page.team.id !== index.focus && <a href={`?library=stay&cell=${cellKey(page.team.full, page.map)}`}>{page.team.name} on {mapTitle(page.map)}, in the library</a>}</p>
+            <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>{page.team.id !== index.focus && !DEMO && <a href={`?library=stay&cell=${cellKey(page.team.full, page.map)}`}>{page.team.name} on {mapTitle(page.map)}, in the library</a>}</p>
           </div>
         )}
 

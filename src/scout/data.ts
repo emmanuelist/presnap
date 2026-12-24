@@ -150,6 +150,9 @@ export function topLine(p: Pick<Page, "team" | "series" | "date" | "opponent" | 
 export interface Address { team: string; map: string; night: string; half: Half; pick: number | "op" | null; shown: boolean; win: 0 | 1 }
 export const DEFAULT_PAGE = "nrg.haven.2843069";
 
+/** A loaded page's own address key; Opponents remembers a key only when the page it names has loaded. */
+export const keyOf = (p: Pick<Page, "team" | "map" | "series">) => `${p.team.slug}.${p.map}.${p.series ?? "all"}`;
+
 /** ?scout=nrg.haven.2843069&half=attacker&pick=2&shown=1 */
 export function readAddress(search: string, fallback = DEFAULT_PAGE): Address {
   const q = new URLSearchParams(search);

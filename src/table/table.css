@@ -296,3 +296,27 @@
 .nw-row.is-dense { --row-h: 5px; gap: 1px 1px; }
 .nw-row b { box-shadow: inset 0 0 0 1px rgb(236 235 230 / 0.34); border-radius: 0.5px; }
 .nw-row b.is-hit { background: var(--tb-key); box-shadow: none; }
+
+/* the start screen's small print: where the data comes from */
+.tb-credit { position: absolute; left: 20px; bottom: 12px; margin: 0; font: 400 12px/1.3 var(--sans); color: var(--tb-soft); opacity: 0.8; z-index: 2; pointer-events: none; }
+.tb.is-phone .tb-credit { position: static; padding: 18px 16px 22px; }
+
+/* an address the demo doesn't hold */
+.not-here { display: flex; flex-direction: column; min-height: 100dvh; }
+.nh-box { margin: auto; max-width: 30rem; padding: 32px 24px 64px; }
+.nh-box h1 { font: 600 30px/1.15 var(--sans); color: var(--tb-text); margin: 0 0 12px; letter-spacing: -0.015em; }
+.nh-box p { font: 400 16px/1.5 var(--sans); color: var(--tb-soft); margin: 0 0 24px; }
+
+/* phone: the action is always on screen. Before the tape the button is a bar at the bottom; while it plays and at
+   the call the whole dock is (the question and both keys), and the map above leaves it room (PHONE_BAR). */
+.tb.is-phone[data-phase="brief"], .tb.is-phone[data-phase="rolling"], .tb.is-phone[data-phase="call"] { padding-bottom: 172px; }
+.is-phone .tb-start-foot {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; justify-content: stretch;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--tb-bg); border-top: 1px solid var(--tb-hair);
+}
+.is-phone .tb-start-foot .tb-btn { flex: 1; min-height: 52px; justify-content: center; font-size: 17px; }
+.tb.is-phone[data-phase="rolling"] .tb-dock, .tb.is-phone[data-phase="call"] .tb-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex: none; gap: 10px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--tb-bg); border-top: 1px solid var(--tb-hair);
+}
+.tb.is-phone[data-phase="call"] .tb-key { min-height: 76px; height: 76px; }
