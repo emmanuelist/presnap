@@ -13,6 +13,7 @@ import { ScoutPage } from "./scout/ScoutPage";
 import { RepeatsPage, type Repeats } from "./scout/Repeats";
 import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, type Page, type ScoutIndex } from "./scout/data";
 import { FindPage } from "./find/FindPage";
+import { takeBoot } from "./boot";
 import { DEMO, type DemoInfo } from "./demo";
 import { NotHere } from "./NotHere";
 import { addMine } from "./stay/mine";
@@ -35,7 +36,8 @@ interface Index { drills: IndexEntry[]; sessions: SessionInfo[]; method?: Method
 type Round = { drill: AnyDrill; map: MapData };
 
 const get = async <T,>(path: string): Promise<T> => {
-  const r = await fetch(path);
+  // the demo's boot script may already have asked (src/boot.ts)
+  const r = await (takeBoot(path) ?? fetch(path));
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json() as Promise<T>;
 };

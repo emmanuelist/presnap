@@ -1,7 +1,9 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { cpSync, createReadStream, existsSync, writeFileSync } from "node:fs";
+import { cpSync, createReadStream, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve, normalize, sep } from "node:path";
+import { FIRST_FONTS, bootPlan, bootScript } from "./src/boot.ts";
 
 // Drill and map files are derived from licensed GRID data, so they live
 // outside the repo (PRESNAP_OUT_DIR, default ../presnap-derived) and are
@@ -49,6 +51,8 @@ const VERCEL = { headers: RULES.map(([, source, hs]) => ({ source, headers: hs.m
 const SITE = (process.env.VITE_SITE_URL ?? "").replace(/\/+$/, "");
 const PUBLISH = process.env.PRESNAP_PUBLISH === "1";
 
+const BOOT = "/__presnap_boot__.js";
+
 function demo(): Plugin {
   let outDir = "dist-demo";
   return {
@@ -60,12 +64,22 @@ function demo(): Plugin {
     },
     // not indexed until we submit; our own files only; the share picture's full address when the site is known
     transformIndexHtml: (html) => html
-      .replace("</head>", `    <meta name="robots" content="noindex, nofollow" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP.replace(/; frame-ancestors 'none'/, "")}" />\n  </head>`)
+      // the boot script (src/boot.ts) after the policy, so the policy covers it; closeBundle fills in its name
+      .replace("</head>", `    <meta name="robots" content="noindex, nofollow" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP.replace(/; frame-ancestors 'none'/, "")}" />\n    <script src="${BOOT}"></script>\n  </head>`)
       .replace('content="/derived/og.png"', `content="${SITE}/derived/og.png"`)
       .replace("</title>", SITE ? `</title>\n    <meta property="og:url" content="${SITE}/" />` : "</title>"),
     closeBundle() {
       if (!existsSync(resolve(OUT, "index.json"))) throw new Error(`no demo data at ${OUT}: run npm run demo:data first`);
       cpSync(OUT, resolve(outDir, "derived"), { recursive: true });
+      // the first screen's files, started before the app runs: names from the demo index
+      const plan = bootPlan(JSON.parse(readFileSync(resolve(OUT, "index.json"), "utf8")));
+      const src = bootScript(plan);
+      const name = `/assets/boot-${createHash("sha256").update(src).digest("base64url").slice(0, 8)}.js`;
+      writeFileSync(resolve(outDir, name.slice(1)), src);
+      const page = resolve(outDir, "index.html");
+      const html = readFileSync(page, "utf8");
+      if (!html.includes(BOOT)) throw new Error("boot: index.html has no boot script tag");
+      writeFileSync(page, html.replace(BOOT, name));
       writeFileSync(resolve(outDir, "_headers"), HEADERS);
       writeFileSync(resolve(outDir, "vercel.json"), JSON.stringify(VERCEL, null, 2) + "\n");
     },
@@ -75,6 +89,7 @@ function demo(): Plugin {
 export default defineConfig({
   plugins: [react(), derived(), ...(DEMO ? [demo()] : [])],
   server: { port: 5199, strictPort: true },
-  build: DEMO ? { outDir: "dist-demo", emptyOutDir: true } : {},
+  // the demo carries the first screen's four font files inside its CSS, so a far visitor waits no extra round trip for them
+  build: DEMO ? { outDir: "dist-demo", emptyOutDir: true, assetsInlineLimit: (file) => (FIRST_FONTS.test(file) ? true : undefined) } : {},
   preview: { port: 5198, strictPort: true },
 });
