@@ -1,0 +1,31 @@
+{
+  "name": "presnap",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Rehearse an opponent's real VALORANT rounds: the tape stops before they commit, you call the site, then see what they did and the evidence behind it.",
+  "license": "MIT",
+  "scripts": {
+    "data": "python3 -I pipeline/build.py",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

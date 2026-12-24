@@ -1,0 +1,63 @@
+// Shapes of the files pipeline/build.py writes. Coordinates are [0,1] screen
+// space with the attacker spawn at the bottom.
+
+export type XY = [number, number];
+export type Site = "A" | "B" | "C";
+export type Counts = Partial<Record<Site, number>>;
+
+export interface DrillPlayer {
+  id: string;
+  name: string;
+  agent: string | null;
+  team: string;
+  side: "attack" | "defend";
+}
+
+export interface RoundLabel {
+  series: string;
+  round: number;
+  opponent: string;
+  event: string;
+  stage: string;
+  date: string;
+}
+
+export interface Drill {
+  id: string;
+  map: string;
+  mapName: string;
+  attack: { id: string; name: string };
+  defend: { id: string; name: string };
+  source: RoundLabel & {
+    game: number | null;
+    score: { attack: number; defend: number };
+    loadout: { attack: number; defend: number };
+  };
+  tapeStart: number;
+  freezeAt: number;
+  roundClock: number;
+  end: number;
+  players: DrillPlayer[];
+  tracks: Record<string, [number, number, number][]>;
+  kills: { t: number; killer: string; victim: string; weapon: string | null; at: XY | null }[];
+  abilities: { t: number; player: string; ability: string; at: XY }[];
+  plant: { t: number; player: string; site: Site; at: XY };
+  outcome: { winner: string; attackersWon: boolean; how: "detonated" | "defused" | "elimination" | "time"; end: number };
+  lookAtFreeze: { name: string; where: string }[];
+  evidence: {
+    baseRate: { counts: Counts; rounds: number; series: number };
+    rule: { id: string; applies: boolean; yes: Counts; no: Counts; rounds: number; series: number };
+    lookalikes: (RoundLabel & { site: Site; positions: XY[] })[];
+    tell: { player: string; where: string; counts: Counts } | null;
+  };
+  method: Record<string, string>;
+}
+
+export interface MapData {
+  map: string;
+  name: string;
+  grid: { n: number; data: string };
+  sites: { super: string; region: string; at: XY }[];
+  callouts: { super: string; region: string; at: XY }[];
+  provenance: { samples: number; rounds: number; series: number; callouts: string };
+}

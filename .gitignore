@@ -1,0 +1,33 @@
+# ── Licensed GRID data: must never be committed (GRID LICENSE §3a) ──
+# The data lives outside this repo, at $STL_DATA_DIR
+# (default ../stl-hackathon-2026-grid-starter). These rules catch stray copies.
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+*.pkl
+# Anything the pipeline derives from the data (positions, rounds, map grids)
+public/derived/
+data/
+
+# ── Private research and planning: never committed ──
+internal/
+
+# ── Build and dependencies ──
+node_modules/
+dist/
+*.tsbuildinfo
+__pycache__/
+.venv/
+*.log
+.DS_Store
+
+# ── IDE: .idea IS committed (JetBrains evidence for judges); only per-user files are ignored ──
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+
+# Browser automation artefacts
+.playwright-mcp/
