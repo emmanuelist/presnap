@@ -35,3 +35,6 @@ __pycache__/
 # Superseded design notes: never committed (replaced by internal/DESIGN-BRIEF.md)
 see.md
 dist-demo/
+
+# Air app state (Round desk marks): the user's, never committed
+.awb/
