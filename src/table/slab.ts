@@ -1,16 +1,11 @@
 import type { MapData } from "../types";
+import { tiltShown, type Lift } from "./camera";
 
-// The map as a physical slab under one light (DESIGN-BRIEF "Look → Map").
-// - Floor: every cell a player stood on; the more traffic, the lighter.
-// - Outline smoothed (close, drop islands, blur + threshold) before any edge is drawn.
-// - Light from the top left: a pale rim on top-left edges; a dark side and a soft
-//   shadow to the bottom right. No walls: empty space is not proof of a wall.
-// Contrast: quietest floor #4e5157, x0.88 at the freeze = ~#45474c, on #0a0b0d is 2.0:1; lanes go far brighter.
-
-const BASE = [78, 81, 87]; // quietest floor
-const LANE = [232, 233, 235]; // most-walked lanes
-const SIDE = [33, 35, 39]; // slab thickness
-const THICK_AT_1600 = 14; // px of visible thickness at 1600 px per side
+// The map as a solid model, drawn once in the pipeline (pipeline/floor.mjs) and loaded as pictures:
+// a flat one, seen straight down, and one drawn for the 24 degree camera. Everything in them comes from
+// match data: the outline from where players stood, the ground from the heights they stood at, the worn
+// trails from their paths. Here: the outline (for placing letters and labels), the pictures' addresses,
+// and the lift that keeps players standing on the drawn ground.
 
 export interface FloorMask { n: number; raw: Uint8Array; keep: Uint8Array }
 
@@ -75,105 +70,38 @@ function buildMask(map: Pick<MapData, "grid" | "fine">): FloorMask {
   return { n, raw, keep };
 }
 
-// A session plays many rounds on one map: render its slab once (about a second of work at 2400 px).
-const slabs = new WeakMap<MapData, Map<number, string>>();
+export type View = "flat" | "tilt";
+/** The model's picture: flat while the tape plays and on the phone's flat table, tilted otherwise. */
+export const floorPicture = (map: Pick<MapData, "map">, view: View) => `/derived/floor-${map.map}-${view}.jpg`;
+/** The block's own shape in that picture, so dimming stays on the map and off the table. */
+export const floorMaskUrl = (map: Pick<MapData, "map">, view: View) => `/derived/floor-${map.map}-${view}.png`;
+/** Which picture's shape to cut to, for a camera at this tilt. */
+export const viewFor = (tilt: number): View => (tiltShown(tilt) >= 0.5 ? "tilt" : "flat");
 
-/** px: rendered pixels per map side. Ask for more when the camera moves in, so the floor stays sharp. */
-export function renderSlab(map: MapData, px = 1600): string {
-  let byPx = slabs.get(map);
-  if (!byPx) slabs.set(map, (byPx = new Map()));
-  let url = byPx.get(px);
-  if (!url) byPx.set(px, (url = drawSlab(map, px)));
-  return url;
+/**
+ * Where the pictures sit: they cover the map's square and a margin round it (map widths), so a block's side and
+ * shadow never run out of the picture. `place` is the element's box; `inner` is where the map's square falls in a
+ * canvas of `px` pixels laid over that box.
+ */
+export function pictureBox(map: Pick<MapData, "ground">, cam: { ox: number; oy: number; K: number }) {
+  const m = map.ground?.margin ?? 0;
+  return {
+    place: { left: cam.ox - m * cam.K, top: cam.oy - m * cam.K, width: cam.K * (1 + 2 * m), height: cam.K * (1 + 2 * m) },
+    inner: (px: number) => { const u = px / (1 + 2 * m); return { o: m * u, u }; },
+  };
 }
 
-function drawSlab(map: MapData, px: number): string {
-  const SLAB_PX = px;
-  const u = px / 1600; // every pixel distance below is tuned at 1600
-  const THICK = Math.round(THICK_AT_1600 * u);
-  const { n, raw, keep } = floorMask(map);
-
-  const small = (alpha: (k: number) => number) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = n;
-    const ctx = c.getContext("2d")!;
-    const img = ctx.createImageData(n, n);
-    for (let k = 0; k < n * n; k++) {
-      img.data[k * 4] = img.data[k * 4 + 1] = img.data[k * 4 + 2] = 255;
-      img.data[k * 4 + 3] = alpha(k);
-    }
-    ctx.putImageData(img, 0, 0);
-    return c;
-  };
-  const up = (src: HTMLCanvasElement, blur: number) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = SLAB_PX;
-    const ctx = c.getContext("2d", { willReadFrequently: true })!;
-    ctx.imageSmoothingQuality = "high";
-    ctx.filter = `blur(${blur}px)`;
-    ctx.drawImage(src, 0, 0, SLAB_PX, SLAB_PX);
-    return ctx.getImageData(0, 0, SLAB_PX, SLAB_PX).data;
-  };
-
-  // 2. smooth outline: heavy blur then threshold gives rounded, even edges
-  const shape = up(small((k) => (keep[k] ? 255 : 0)), 9 * u);
-  const wear = up(small((k) => (keep[k] ? raw[k] : 0)), 1.4 * u);
-  const inside = new Uint8Array(SLAB_PX * SLAB_PX);
-  for (let p = 0; p < inside.length; p++) inside[p] = shape[p * 4 + 3] > 128 ? 1 : 0;
-  const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < SLAB_PX && y < SLAB_PX ? inside[y * SLAB_PX + x] : 0);
-
-  // 3. compose: drop shadow, then thickness, then the lit top face
-  const out = document.createElement("canvas");
-  out.width = out.height = SLAB_PX;
-  const ctx = out.getContext("2d")!;
-  const maskCanvas = document.createElement("canvas");
-  maskCanvas.width = maskCanvas.height = SLAB_PX;
-  const mctx = maskCanvas.getContext("2d")!;
-  const mimg = mctx.createImageData(SLAB_PX, SLAB_PX);
-  for (let p = 0; p < inside.length; p++) if (inside[p]) mimg.data[p * 4 + 3] = 255;
-  mctx.putImageData(mimg, 0, 0);
-
-  const tinted = (rgb: number[], alpha: number) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = SLAB_PX;
-    const x = c.getContext("2d")!;
-    x.drawImage(maskCanvas, 0, 0);
-    x.globalCompositeOperation = "source-in";
-    x.fillStyle = `rgba(${rgb.join(",")},${alpha})`;
-    x.fillRect(0, 0, SLAB_PX, SLAB_PX);
-    return c;
-  };
-  ctx.save();
-  ctx.filter = `blur(${22 * u}px)`;
-  ctx.drawImage(tinted([0, 0, 0], 0.85), THICK + 16 * u, THICK + 22 * u);
-  ctx.restore();
-  const side = tinted(SIDE, 1);
-  for (let s = THICK; s > 0; s--) ctx.drawImage(side, s * 0.7, s);
-
-  const top = ctx.getImageData(0, 0, SLAB_PX, SLAB_PX);
-  for (let y = 0; y < SLAB_PX; y++)
-    for (let x = 0; x < SLAB_PX; x++) {
-      const p = y * SLAB_PX + x;
-      if (!inside[p]) continue;
-      const w = wear[p * 4 + 3] / 255;
-      const f = Math.pow(w, 1.7); // only well-walked lanes get bright
-      let r = BASE[0] + (LANE[0] - BASE[0]) * f;
-      let g = BASE[1] + (LANE[1] - BASE[1]) * f;
-      let b = BASE[2] + (LANE[2] - BASE[2]) * f;
-      // light from the top left: rim where the top-left neighbour is outside
-      const e = Math.max(2, Math.round(3 * u));
-      if (!at(x - e, y - e) || !at(x - e - 1, y)) { r += 46; g += 46; b += 46; }
-      else if (!at(x + e, y + e)) { r -= 18; g -= 18; b -= 18; }
-      // fine grain, like a surface rather than a fill (deterministic hash)
-      const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-      const grain = ((h % 1000) / 1000 - 0.5) * 10;
-      r += grain; g += grain; b += grain;
-      const q = p * 4;
-      top.data[q] = Math.min(255, r);
-      top.data[q + 1] = Math.min(255, g);
-      top.data[q + 2] = Math.min(255, b);
-      top.data[q + 3] = 255;
-    }
-  ctx.putImageData(top, 0, 0);
-  return out.toDataURL("image/png");
+const lifts = new WeakMap<object, Lift | null>();
+/** The lift table from the map file, decoded once; none for older map files. */
+export function liftOf(map: Pick<MapData, "ground">): Lift | undefined {
+  if (!map.ground) return undefined;
+  let l = lifts.get(map);
+  if (l === undefined) {
+    const { n, scale, lift } = map.ground;
+    const bytes = Uint8Array.from(atob(lift), (c) => c.charCodeAt(0));
+    const raw = new Int16Array(bytes.buffer, 0, n * n);
+    l = { n, v: Float32Array.from(raw, (x) => x * scale) };
+    lifts.set(map, l);
+  }
+  return l ?? undefined;
 }

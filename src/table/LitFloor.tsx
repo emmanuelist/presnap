@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import type { MapData } from "../types";
 import type { Cam } from "./camera";
 import { zoneCanvas } from "./zones";
+import { Ground } from "./Ground";
+import { floorMaskUrl, pictureBox, viewFor } from "./slab";
 
 const PX = 1000;
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -11,35 +13,38 @@ const load = (src: string) => {
 };
 
 /**
- * The slab with the light on it: the `lit` sides stay bright and everything else steps
- * back (`half` steps back half as far). Sits inside the tilted .tb-floor.
+ * The model with the light on it: the `lit` sides stay bright and everything else steps
+ * back (`half` steps back half as far), cut to the block's shape in the picture on show.
+ * Sits inside the tilted .tb-floor.
  */
-export function LitFloor({ map, slab, cam, lit, dark = 0.55, half }: {
-  map: MapData; slab: string; cam: Cam; lit: string[]; dark?: number; half?: string;
+export function LitFloor({ map, cam, lit, dark = 0.55, half }: {
+  map: MapData; cam: Cam; lit: string[]; dark?: number; half?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const key = lit.join();
+  const mask = floorMaskUrl(map, viewFor(cam.tilt));
   useEffect(() => {
     let live = true;
-    load(slab).then((im) => {
+    load(mask).then((im) => {
       const c = ref.current?.getContext("2d");
       if (!c || !live) return;
       c.globalCompositeOperation = "source-over";
       c.clearRect(0, 0, PX, PX);
       c.imageSmoothingQuality = "high";
-      c.drawImage(zoneCanvas(map, lit, dark, half), 0, 0, PX, PX);
+      const { o, u } = pictureBox(map, cam).inner(PX);
+      c.drawImage(zoneCanvas(map, lit, dark, half), o, o, u, u);
       c.globalCompositeOperation = "destination-in"; // on the slab only
       c.drawImage(im, 0, 0, PX, PX);
       c.globalCompositeOperation = "source-over";
     });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, slab, key, dark, half]);
+  }, [map, mask, key, dark, half]);
   return (
     <>
-      <img src={slab} alt="" style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K }} />
+      <Ground map={map} cam={cam} />
       <canvas ref={ref} width={PX} height={PX} aria-hidden="true"
-        style={{ position: "absolute", left: cam.ox, top: cam.oy, width: cam.K, height: cam.K }} />
+        style={{ position: "absolute", ...pictureBox(map, cam).place }} />
     </>
   );
 }

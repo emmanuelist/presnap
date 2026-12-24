@@ -146,7 +146,8 @@ Split's rounds draw on 265 earlier rounds from 24 matches, Ascent's on 289 from 
 
 - **GRID match data:** the official hackathon dataset (`cloud9esports/stl-hackathon-2026-grid-starter`), used under its licence and never redistributed.
 - **Map callouts and the minimap transform:** [valorant-api.com](https://valorant-api.com) (a community API built from game files). Only callout names and coordinates are used; no Riot artwork.
-- **The map is not artwork.** The floor is every place a player stood in the parsed matches (about 89,000 samples on Ascent). Cells anyone visited become floor, and heavy traffic shows as lighter lanes.
+- **The map is not artwork.** The ground is a model built from the parsed matches: its outline is every place a player stood (about 89,000 samples on Ascent), its height is the median height players stood at in each cell (from the ability files' z, without falling or underground samples), and the pale trails are where they walked. Heights are drawn 1.45 times taller than life, so steps read from above; there are no walls.
+- It is drawn once in the pipeline (`pipeline/floor.mjs`, no packages) under one low lamp from the top left: a flat picture for while the tape plays, and one for the tilted table, with a lift table so each player stands on the drawn ground.
 
 ## Method evidence and limits
 

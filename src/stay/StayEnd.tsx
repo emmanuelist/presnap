@@ -7,7 +7,7 @@ import type { SessionInfo, StayRecord } from "../session";
 import { fit, pad, project, tiltStyle } from "../table/camera";
 import { LitFloor } from "../table/LitFloor";
 import { floorBox, useSize } from "../table/measure";
-import { renderSlab } from "../table/slab";
+import { liftOf } from "../table/slab";
 import { deathTime, positionAt } from "../tape";
 import { shortTeam } from "../teams";
 import { mapTitle } from "../quiet/data";
@@ -34,7 +34,6 @@ export function StayEnd({ rounds, records, next, onNext }: Props) {
   const [ref, size] = useSize<HTMLDivElement>();
   const phone = size.w > 0 && size.w < PHONE_MAX;
   const map = rounds[0].map;
-  const slab = useMemo(() => renderSlab(map, 1600), [map]);
 
   // this match, in round order: what you chose next to what happened
   const played = rounds.flatMap(({ drill: d }): (StayEndRound & { d: StayDrill })[] => {
@@ -94,7 +93,7 @@ export function StayEnd({ rounds, records, next, onNext }: Props) {
     const c = caption(r);
     return (
       <figure key={r.d.id}>
-        <MiniTable map={map} slab={slab} d={r.d} />
+        <MiniTable map={map} d={r.d} />
         <figcaption>{c.round} <b>{c.you}</b> <em className={r.came ? "is-hit" : undefined}>{c.them}</em></figcaption>
       </figure>
     );
@@ -160,10 +159,10 @@ export function StayEnd({ rounds, records, next, onNext }: Props) {
 }
 
 /** One round, small: the attackers, you, and the quiet side lit (mid half lit). */
-function MiniTable({ map, slab, d }: { map: MapData; slab: string; d: StayDrill }) {
+function MiniTable({ map, d }: { map: MapData; d: StayDrill }) {
   const [ref, s] = useSize<HTMLDivElement>();
   const box = useMemo(() => pad(floorBox(map), 0.004), [map]);
-  const cam = s.w > 0 && s.h > 0 ? fit(box, { x: 2, y: 4, w: s.w - 4, h: s.h - 8 }, TILT, 1500) : null;
+  const cam = s.w > 0 && s.h > 0 ? fit(box, { x: 2, y: 4, w: s.w - 4, h: s.h - 8 }, TILT, 1500, liftOf(map)) : null;
   const at = (id: string): XY | null => {
     const dead = deathTime(d.kills, id);
     if (dead != null && dead <= d.freezeAt) return null;
@@ -187,7 +186,7 @@ function MiniTable({ map, slab, d }: { map: MapData; slab: string; d: StayDrill 
       {cam && (
         <>
           <div className="tb-floor" style={tiltStyle(cam)}>
-            <LitFloor map={map} slab={slab} cam={cam} lit={[d.stay.site]} half="Mid" dark={0.62} />
+            <LitFloor map={map} cam={cam} lit={[d.stay.site]} half="Mid" dark={0.62} />
           </div>
           <svg className="tb-overlay" width={s.w} height={s.h} role="img"
             aria-label={`Round ${d.source.round}: ${d.stay.site} quiet, ${d.stay.mid} in mid`}>

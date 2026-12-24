@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import { isStay, type AnyDrill, type Drill, type MapData, type Site, type XY } from "../types";
-import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
+import { boxOf, fit, lerpCam, pad, project, standY, tiltShown, tiltStyle, type Box, type Cam, type Lift, type Rect } from "./camera";
 import type { RoundRecord } from "../session";
 import { shortTeam } from "../teams";
 import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout";
 import { agentName, cap, NextPanel, ResultPanel, StartPanel, useFocus, Verdict, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
-import { renderSlab } from "./slab";
+import { floorMaskUrl, liftOf, pictureBox, viewFor } from "./slab";
+import { Ground } from "./Ground";
 import { slideApart, stackChips, STACK_NEAR, type ChipIn } from "./stacks";
 import { ChipStacks, type PlacedStack } from "./Chips";
 import { zoneCanvas } from "./zones";
@@ -88,7 +89,7 @@ const inflate = (r: Rect2, m: number): Rect2 => ({ x0: r.x0 - m, y0: r.y0 - m, x
  * lands on screen and clear of the panels. This is the "every living player is
  * fully visible" rule, applied to every position the camera will have to show.
  */
-function fitVisible(box: Box, rect: Rect, tilt: number, P: number, pts: XY[], size: { w: number; h: number }, panels: Rect2[], margin: number): Cam {
+function fitVisible(box: Box, rect: Rect, tilt: number, P: number, pts: XY[], size: { w: number; h: number }, panels: Rect2[], margin: number, lift?: Lift): Cam {
   const visible = (cam: Cam) =>
     pts.every(([wx, wy]) => {
       const [x, y] = project(cam, wx, wy);
@@ -101,11 +102,11 @@ function fitVisible(box: Box, rect: Rect, tilt: number, P: number, pts: XY[], si
   for (let f = 1; f > 0.6; f -= 0.02) {
     const r = { x: rect.x + (rect.w * (1 - f)) / 2, y: rect.y + (rect.h * (1 - f)) / 2, w: rect.w * f, h: rect.h * f };
     for (const [dx, dy] of slides) {
-      const cam = fit(box, { ...r, x: r.x + dx, y: r.y + dy }, tilt, P);
+      const cam = fit(box, { ...r, x: r.x + dx, y: r.y + dy }, tilt, P, lift);
       if (visible(cam)) return cam;
     }
   }
-  return fit(box, rect, tilt, P);
+  return fit(box, rect, tilt, P, lift);
 }
 
 interface Piece { id: string; name: string; agent: string | null; side: "attack" | "defend"; at: XY; trail: XY[] }
@@ -114,7 +115,7 @@ export function TableScreen(props: Props) {
   const { drill, map, phase, t, clock, call } = props;
   const [stageRef, size] = useSize<HTMLDivElement>();
   const phone = size.w > 0 && size.w < PHONE_MAX;
-  const slab = useMemo(() => renderSlab(map, 2400), [map]);
+  const lift = useMemo(() => liftOf(map), [map]);
   const fbox = useMemo(() => pad(floorBox(map), 0.01), [map]);
   // stay or leave asks about one quiet side; it has no similar rounds
   const sd = isStay(drill) ? drill : null;
@@ -181,12 +182,12 @@ export function TableScreen(props: Props) {
     if (phase === "result") {
       // the evidence column takes the right of the screen; the table holds the whole round
       // (stay or leave rewinds to the stop: the freeze and the plant)
-      const result = fitVisible(fbox, { x: 10, y: 14, w: w - 430, h: h + 34 }, TILT, 1100, sd ? positions.table : positions.result, size, panels, margin);
+      const result = fitVisible(fbox, { x: 10, y: 14, w: w - 430, h: h + 34 }, TILT, 1100, sd ? positions.table : positions.result, size, panels, margin, lift);
       return { play, table: result, result, box: fbox };
     }
-    const table = fitVisible(fbox, { x: 10, y: 14, w: w - 20, h: h + 34 }, TILT, 1100, positions.table, size, panels, margin);
+    const table = fitVisible(fbox, { x: 10, y: 14, w: w - 20, h: h + 34 }, TILT, 1100, positions.table, size, panels, margin, lift);
     return { play, table, result: table, box: fbox };
-  }, [size, phone, fbox, everyPos, positions, panels, puckR, phase, sd]);
+  }, [size, phone, fbox, everyPos, positions, panels, puckR, phase, sd, lift]);
 
   // camera position: 0 = playing view, 1 = table. Moves at the freeze; cuts with reduced motion.
   const target = phase === "rolling" || phase === "brief" ? 0 : 1;
@@ -607,11 +608,11 @@ export function TableScreen(props: Props) {
         {cam && (
           <>
             <div className="tb-floor" style={tiltStyle(cam)}>
-              <img src={slab} alt="" style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K }} />
-              <FloorDim slab={slab} cam={cam} spots={spots} focus={focus} zone={quietZone} />
+              <Ground map={map} cam={cam} />
+              <FloorDim map={map} mask={floorMaskUrl(map, viewFor(cam.tilt))} cam={cam} spots={spots} focus={focus} zone={quietZone} />
               {letters.map((l) => (
                 <span key={l.site} className={`tb-site${answered ? (l.site === drill.plant.site ? " is-hit" : " is-out") : sd && phase === "call" && l.site !== sd.stay.site ? " is-out" : ""}`}
-                  style={{ left: cam.ox + l.at[0] * cam.K, top: cam.oy + l.at[1] * cam.K, fontSize: letterPx }}>
+                  style={{ left: cam.ox + l.at[0] * cam.K, top: cam.oy + standY(cam, l.at[0], l.at[1]) * cam.K, fontSize: letterPx }}>
                   {l.site}
                 </span>
               ))}
@@ -670,9 +671,7 @@ export function TableScreen(props: Props) {
                   const [x, y] = screen.get(p.id)!;
                   return (
                     <g key={p.id} transform={`translate(${x} ${y})`} opacity={answer && !inMid.has(p.id) ? 0.35 : 1}>
-                      <ellipse cx={1.5} cy={puckR * 0.55} rx={puckR * 1.05} ry={puckR * 0.6} className="tb-contact" filter="url(#tb-contact)" />
-                      <circle cy={2} r={puckR} className="tb-puck-side" />
-                      <circle r={puckR} className="tb-puck-top" />
+                      <Puck r={puckR} tilt={cam.tilt} />
                     </g>
                   );
                 })}
@@ -681,9 +680,7 @@ export function TableScreen(props: Props) {
                 const [x, y] = screen.get(you)!;
                 return (
                   <g className="tb-pucks tb-you" transform={`translate(${x} ${y})`}>
-                    <ellipse cx={1.5} cy={puckR * 0.55} rx={puckR * 1.05} ry={puckR * 0.6} className="tb-contact" filter="url(#tb-contact)" />
-                    <circle cy={2} r={puckR} className="tb-puck-side" />
-                    <circle r={puckR} className="tb-puck-top" />
+                    <Puck r={puckR} tilt={cam.tilt} />
                   </g>
                 );
               })()}
@@ -795,6 +792,19 @@ function CurrentRound({ cam, positions, pop, phone }: { cam: Cam; positions: XY[
   );
 }
 
+/** A player: a disc with a little thickness and a shadow falling to the bottom right, like the model under it;
+ *  both grow as the table tilts. */
+function Puck({ r, tilt }: { r: number; tilt: number }) {
+  const t = tiltShown(tilt);
+  return (
+    <>
+      <ellipse cx={1.5 + 3.5 * t} cy={r * 0.55 + 2.5 * t} rx={r * (1.05 + 0.1 * t)} ry={r * (0.6 + 0.15 * t)} className="tb-contact" filter="url(#tb-contact)" />
+      <circle cy={2 + 2.5 * t} r={r} className="tb-puck-side" />
+      <circle r={r} className="tb-puck-top" />
+    </>
+  );
+}
+
 /**
  * The dimming, drawn on the floor plane and cut to the slab's own shape, so the
  * black around the table never carries a ring. Spots are in floor units.
@@ -804,25 +814,26 @@ const DIM_PX = 1200;
  * The light on the floor. With `zone`, the named sides stay lit and the rest steps back
  * (the quiet side on the result); otherwise soft spots of light on what matters.
  */
-function FloorDim({ slab, cam, spots, focus, zone }: {
-  slab: string; cam: Cam; spots: { xy: XY; r: number }[]; focus: number; zone?: HTMLCanvasElement | null;
+function FloorDim({ map, mask, cam, spots, focus, zone }: {
+  map: MapData; mask: string; cam: Cam; spots: { xy: XY; r: number }[]; focus: number; zone?: HTMLCanvasElement | null;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   useEffect(() => {
     const im = new Image();
     im.onload = () => setImg(im);
-    im.src = slab;
-  }, [slab]);
+    im.src = mask;
+  }, [mask]);
   const key = JSON.stringify(spots.map((q) => [q.xy[0].toFixed(3), q.xy[1].toFixed(3), q.r.toFixed(3)]));
   useEffect(() => {
     const c = ref.current?.getContext("2d");
     if (!c || !img) return;
     c.globalCompositeOperation = "source-over";
     c.clearRect(0, 0, DIM_PX, DIM_PX);
+    const { o, u } = pictureBox(map, cam).inner(DIM_PX); // the map's square inside the picture's margin
     if (zone) {
       c.imageSmoothingQuality = "high";
-      c.drawImage(zone, 0, 0, DIM_PX, DIM_PX);
+      c.drawImage(zone, o, o, u, u);
       c.globalCompositeOperation = "destination-in"; // keep it on the slab only
       c.drawImage(img, 0, 0, DIM_PX, DIM_PX);
       c.globalCompositeOperation = "source-over";
@@ -834,7 +845,7 @@ function FloorDim({ slab, cam, spots, focus, zone }: {
     c.drawImage(img, 0, 0, DIM_PX, DIM_PX);
     c.globalCompositeOperation = "destination-out"; // light where it matters
     for (const q of spots) {
-      const [x, y, r] = [q.xy[0] * DIM_PX, q.xy[1] * DIM_PX, q.r * DIM_PX];
+      const [x, y, r] = [o + q.xy[0] * u, o + q.xy[1] * u, q.r * u];
       const g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0.25, "rgb(0 0 0 / 1)");
       g.addColorStop(1, "rgb(0 0 0 / 0)");
@@ -845,6 +856,6 @@ function FloorDim({ slab, cam, spots, focus, zone }: {
   }, [img, key, zone]);
   return (
     <canvas ref={ref} className="tb-floor-dim" width={DIM_PX} height={DIM_PX} aria-hidden="true"
-      style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K, opacity: zone ? 1 : focus }} />
+      style={{ ...pictureBox(map, cam).place, opacity: zone ? 1 : focus }} />
   );
 }

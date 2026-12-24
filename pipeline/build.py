@@ -749,6 +749,12 @@ def main() -> None:
     import scout
     scout.write_all(out, rounds)
 
+    # the map as a model: heights and paths, then two pictures per map (ground.py, floor.mjs)
+    import ground
+    maps = sorted(F)
+    ground.write_all(OUT / "cache" / "ground", rounds, maps)
+    ground.draw_all(out, OUT / "cache" / "ground", maps)
+
 
 if __name__ == "__main__":
     main()

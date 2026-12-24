@@ -65,7 +65,8 @@
 .sc-act .tb-btn:not(.is-primary)[aria-pressed="true"] { border-color: rgb(255 255 255 / 0.3); }
 
 /* labels on the table */
-.sc-letter { color: rgb(242 242 238 / 0.5); }
+.sc-letter { color: rgb(242 242 238 / 0.78); } /* on the model's pale floor: brighter, with the shadow every letter has */
+.sc-behind { opacity: 0.42; } /* a stack standing in front of a letter */
 .sc-tag text { font: 500 15px var(--sans); fill: var(--tb-text); stroke: #0a0b0d; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 .sc-tag .n { font: 600 34px var(--sans); letter-spacing: -0.02em; }
 .sc-tag .n tspan { font: 500 17px var(--sans); fill: var(--tb-soft); letter-spacing: 0; }
@@ -136,6 +137,7 @@
 /* phone: map under the tabs, rows below, a picked row opens its strip in place; the two buttons stay at the bottom */
 @media (max-width: 760px) {
   .tb.sc { position: static; min-height: 100dvh; display: flex; flex-direction: column; padding: 16px 0 0; overflow: visible; }
+  .sc .nv { margin: -16px 0 14px; } /* flush with the top, with room under it before the first line */
   .sc .sc-panel { display: contents; }
   .sc-panel > :not(ol) { margin-inline: 16px; }
   .sc-when, .tb.sc h1, .sc-five, .sc-tabs { order: 1; }

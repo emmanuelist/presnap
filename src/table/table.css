@@ -41,18 +41,21 @@
 /* the dimming lives on the floor plane, cut to the slab, so the black around it never rings */
 .tb-floor-dim { position: absolute; transition: opacity 500ms ease-out; }
 .tb-site { transition: color 300ms, opacity 300ms, scale 300ms; }
+/* the floor is bright in places now: a soft dark shadow behind every letter */
+.tb-site { filter: drop-shadow(0 0 7px rgb(9 10 12 / 0.85)) drop-shadow(0 2px 2px rgb(9 10 12 / 0.8)); }
 .tb-site.is-hit { color: var(--tb-attack); scale: 1.2; }
-.tb-site.is-out { opacity: 0.35; }
+.tb-site.is-out { opacity: 0.55; } /* still there over a shadow on the model */
 .tb-defenders, .tb-trails, .tb-leaders, .tb-tags { transition: opacity 300ms; }
 
 .tb-callouts text {
   font: 400 13px var(--sans);
   letter-spacing: 0.01em;
-  fill: rgb(226 229 233 / 0.74); /* quieter than names: lighter and not full white */
-  stroke: rgb(20 21 25 / 0.6); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;
+  fill: rgb(228 226 220 / 0.86); /* quieter than names: lighter and not full white */
+  stroke: rgb(9 10 12 / 0.82); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; /* readable over bright floor */
   text-anchor: middle; dominant-baseline: central;
 }
 .tb-defenders circle { fill: rgb(10 11 13 / 0.8); stroke: var(--tb-defend); stroke-width: 2.75; }
+.tb-defenders { filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.6)); } /* they stand on the model too */
 .tb-trails line { stroke: var(--tb-attack); stroke-width: 4.5; stroke-linecap: round; }
 .tb-leaders line { stroke: rgb(255 106 61 / 0.75); stroke-width: 1; }
 .tb-contact { fill: rgb(0 0 0 / 0.75); }

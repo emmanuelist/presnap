@@ -8,7 +8,8 @@ import { ChipStacks, type PlacedStack } from "../table/Chips";
 import { overlaps, type Rect2 } from "../table/layout";
 import { LitFloor } from "../table/LitFloor";
 import { floorBox, textW, useSize } from "../table/measure";
-import { renderSlab } from "../table/slab";
+import { liftOf } from "../table/slab";
+import { standY } from "../table/camera";
 import { slideApart, stackMany, type ChipIn } from "../table/stacks";
 import { zoneLabelSpot } from "../table/zoneLabel";
 import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type QuietRow } from "../quiet/data";
@@ -99,7 +100,6 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
   const recordOf = (d: Drill) => records.find((r) => r.drill === d.id);
   const you = drills.map((d) => recordOf(d)?.right);
   const foot = ers.map((r) => r.footage.site === r.site);
-  const slab = useMemo(() => renderSlab(map, 2400), [map]);
 
   const main = useRef<HTMLButtonElement>(null);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, []);
@@ -147,7 +147,7 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
         <div className="en-strip" style={{ "--n": others.length } as React.CSSProperties}>
           {others.map((i) => (
             <figure key={drills[i].id}>
-              <EndTable map={map} slab={slab} d={drills[i]} er={ers[i]} order={siteOrder} hero={false} chips={[]} />
+              <EndTable map={map} d={drills[i]} er={ers[i]} order={siteOrder} hero={false} chips={[]} />
               {caption(i, false)}
             </figure>
           ))}
@@ -155,7 +155,7 @@ export function EndScreen({ rounds, records, next, onNext }: EndProps) {
       )}
       <div className="en-main">
         <figure className="en-hero">
-          <EndTable map={map} slab={slab} d={drills[hi]} er={hero} order={siteOrder} hero chips={chips} count={q} />
+          <EndTable map={map} d={drills[hi]} er={hero} order={siteOrder} hero chips={chips} count={q} />
           {caption(hi, true)}
         </figure>
         <aside>
@@ -214,8 +214,8 @@ function groupNames(ps: { name: string; x: number; y: number }[], d: number) {
   return out.map((g) => ({ names: g.names, x: g.xs.reduce((a, b) => a + b, 0) / g.xs.length, top: Math.min(...g.ys), bottom: Math.max(...g.ys) }));
 }
 
-function EndTable({ map, slab, d, er, order, hero, chips, count }: {
-  map: MapData; slab: string; d: Drill; er: EndRound; order: Site[]; hero: boolean;
+function EndTable({ map, d, er, order, hero, chips, count }: {
+  map: MapData; d: Drill; er: EndRound; order: Site[]; hero: boolean;
   chips: (ChipIn & { site: Site })[]; count?: Site | null;
 }) {
   const [ref, s] = useSize<HTMLDivElement>();
@@ -226,7 +226,7 @@ function EndTable({ map, slab, d, er, order, hero, chips, count }: {
   const th = hero ? Math.max(1.6, Math.min(4.7, (s.h * 0.24) / most)) : 3;
   const head = hero ? most * th * 0.72 + (phone ? 40 : 52) : 0; // room for the tallest stack and its label
   const cam = s.w > 0 && s.h > 0
-    ? fit(fbox, hero ? { x: 6, y: head, w: s.w - 12, h: s.h - head - (phone ? 8 : 14) } : { x: 0, y: 4, w: s.w, h: s.h - 8 }, TILT, 1500)
+    ? fit(fbox, hero ? { x: 6, y: head, w: s.w - 12, h: s.h - head - (phone ? 8 : 14) } : { x: 0, y: 4, w: s.w, h: s.h - 8 }, TILT, 1500, liftOf(map))
     : null;
   const c = Math.cos((TILT * Math.PI) / 180);
   const K = cam?.K ?? 0;
@@ -300,10 +300,10 @@ function EndTable({ map, slab, d, er, order, hero, chips, count }: {
   return (
     <div ref={ref} className="en-table">
       <div className="tb-floor" style={tiltStyle(cam)}>
-        <LitFloor map={map} slab={slab} cam={cam} lit={er.quiet} dark={0.55} />
+        <LitFloor map={map} cam={cam} lit={er.quiet} dark={0.55} />
         {map.sites.filter((x) => order.includes(x.super as Site)).map((x) => {
           const at = x.letter ?? x.at;
-          return <span key={x.super} className="tb-site en-letter" style={{ left: cam.ox + at[0] * K, top: cam.oy + at[1] * K, fontSize: K * 0.085, color: x.super === er.site ? ATTACK : undefined }}>{x.super}</span>;
+          return <span key={x.super} className="tb-site en-letter" style={{ left: cam.ox + at[0] * K, top: cam.oy + standY(cam, at[0], at[1]) * K, fontSize: K * 0.085, color: x.super === er.site ? ATTACK : undefined }}>{x.super}</span>;
         })}
       </div>
       <svg className="tb-overlay" width={s.w} height={s.h} aria-hidden="true">

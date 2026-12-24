@@ -6,7 +6,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MapData } from "../types";
 import { fit, pad, project, tiltStyle, type Cam } from "../table/camera";
 import { floorBox, textW, useSize } from "../table/measure";
-import { renderSlab } from "../table/slab";
+import { liftOf } from "../table/slab";
+import { Ground } from "../table/Ground";
+import { standY } from "../table/camera";
 import { ChipStacks } from "../table/Chips";
 import { slideApart } from "../table/stacks";
 import { overlaps, type Rect2 } from "../table/layout";
@@ -287,13 +289,13 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
   map: MapData; page: Page; half: Half; rows: Finding[]; pick: Finding | null; op: Page["operator"]; win: 0 | 1; shown: boolean; phone: boolean;
   w: number; h: number; left: number; strip: number; quiet: QuietIndex | null;
 }) {
-  const slab = useMemo(() => renderSlab(map, 2400), [map]);
   const top = phone ? 76 : 58; // room above the floor for the labels
   const cam = useMemo<Cam>(() => {
     const box = pad(floorBox(map), 0.004);
-    if (phone) return fit(box, { x: 6, y: top, w: w - 12, h: h - top - 8 }, 38, 1800);
+    if (phone) return fit(box, { x: 6, y: top, w: w - 12, h: h - top - 8 }, 38, 1800, liftOf(map));
     // between the panel and the right edge, below the navigation and above the strip: none of the floor goes under it
-    return fit(box, { x: left, y: top, w: w - left - 16, h: h - top - strip - 20 - 36 }, TILT, 1800);
+    // the tilted block's base hangs below its floor (pipeline/floor.mjs): fit that too, so none of it reaches the strip
+    return fit({ ...box, y1: box.y1 + 0.03 }, { x: left, y: top, w: w - left - 16, h: h - top - strip - 20 - 36 }, TILT, 1800, liftOf(map));
   }, [map, phone, w, h, left, strip, top]);
   const c = Math.cos((cam.tilt * Math.PI) / 180);
   const at = (p: XY) => project(cam, p[0], p[1]);
@@ -313,6 +315,13 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
     function xy(p: XY) { const [x, y] = at(p); return { x, y }; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pick, op, rows, shown, cam, r, th, c]);
+
+  // a stack in front of a site letter steps back, never the letter (the letter is how a player finds the place)
+  const covering = new Set(placed.filter((k) => sites.some((st) => {
+    const [x, y] = at(st.letter ?? st.at), g = cam.K * 0.045;
+    return k.x + r > x - g && k.x - r < x + g && k.y + r * c > y - g * 1.1 && k.y - (k.n + k.m) * th - r * c < y + g * 0.9;
+  })).map((k) => k.key));
+  const asStack = (k: Placed) => ({ key: k.key, x: k.x, y: k.y, chips: [...Array(k.n)].map((_, i) => ({ key: `${k.key}b${i}`, at: [0, 0] as XY, real: false, order: 0 })).concat([...Array(k.m)].map((_, i) => ({ key: `${k.key}a${i}`, at: [0, 0] as XY, real: true, order: i }))) });
 
   const opChips = op ? [...op.spots[win]].filter((p) => shown || !p.match).map((p, i) => { const [x, y] = at(p.at); return { key: `o${i}`, x, y, chips: [{ key: `o${i}`, at: p.at, real: p.match, order: 0 }] }; }) : [];
 
@@ -369,8 +378,8 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
   return (
     <>
       <div className="tb-floor" style={tiltStyle(cam)}>
-        <img src={slab} alt="" style={{ left: cam.ox, top: cam.oy, width: cam.K, height: cam.K, filter: "brightness(.8)" }} />
-        {sites.map((s) => { const p = s.letter ?? s.at; return <span key={s.super} className="tb-site sc-letter" style={{ left: cam.ox + p[0] * cam.K, top: cam.oy + p[1] * cam.K, fontSize: cam.K * 0.085 }}>{s.super}</span>; })}
+        <Ground map={map} cam={cam} />
+        {sites.map((s) => { const p = s.letter ?? s.at; return <span key={s.super} className="tb-site sc-letter" style={{ left: cam.ox + p[0] * cam.K, top: cam.oy + standY(cam, p[0], p[1]) * cam.K, fontSize: cam.K * 0.085 }}>{s.super}</span>; })}
       </div>
       <svg className="tb-overlay" width={w} height={h}>
         <defs>{wedge && <radialGradient id="sc-beam" gradientUnits="userSpaceOnUse" cx={wedge.x} cy={wedge.y} r={wedge.R}><stop offset="0" stopColor="#f4f3ef" stopOpacity=".6" /><stop offset="1" stopColor="#f4f3ef" stopOpacity="0" /></radialGradient>}</defs>
@@ -383,8 +392,10 @@ function Table({ map, page, half, rows, pick, op, win, shown, phone, w, h, left,
           return <text key={s.super} className="sc-quiet" x={x} y={y}>{v[0]}<tspan> of {v[1]}</tspan></text>;
         })}
         {opChips.length > 0 && <ChipStacks stacks={opChips} r={r} th={phone ? 4 : 6} c={c} stagger={false} count={false} />}
-        <ChipStacks stacks={placed.map((k) => ({ key: k.key, x: k.x, y: k.y, chips: [...Array(k.n)].map((_, i) => ({ key: `${k.key}b${i}`, at: [0, 0] as XY, real: false, order: 0 })).concat([...Array(k.m)].map((_, i) => ({ key: `${k.key}a${i}`, at: [0, 0] as XY, real: true, order: i }))) }))}
-          r={r} th={th} c={c} stagger={shown} count={false} stepMs={40} />
+        <ChipStacks stacks={placed.filter((k) => !covering.has(k.key)).map(asStack)} r={r} th={th} c={c} stagger={shown} count={false} stepMs={40} />
+        {covering.size > 0 && (
+          <g className="sc-behind"><ChipStacks stacks={placed.filter((k) => covering.has(k.key)).map(asStack)} r={r} th={th} c={c} stagger={shown} count={false} stepMs={40} /></g>
+        )}
         {placed.filter((k) => k.main && k.f && tags.has(k.key)).map((k) => {
           const t = tags.get(k.key)!;
           const words = tagText(k.f!, shown);

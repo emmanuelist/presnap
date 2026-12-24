@@ -138,4 +138,6 @@ export interface MapData {
   sites: { super: string; region: string; at: XY; letter?: XY }[];
   callouts: { super: string; region: string; at: XY }[];
   provenance: { samples: number; rounds: number; series: number; callouts: string };
+  /** the model's lift: Int16 x scale, n x n, base64 (pipeline/floor.mjs); older map files lack it */
+  ground?: { tilt: number; margin?: number; n: number; scale: number; lift: string; exaggerated: number; reliefUnits: number };
 }

@@ -4,8 +4,9 @@ import { loadRecords, type SessionInfo } from "../session";
 import type { MapData, Site } from "../types";
 import { fit, pad, project, tiltStyle, type Cam } from "../table/camera";
 import { LitFloor } from "../table/LitFloor";
-import { floorBox, useSize } from "../table/measure";
-import { renderSlab } from "../table/slab";
+import { floorBox, textW, useSize } from "../table/measure";
+import { liftOf } from "../table/slab";
+import { standY } from "../table/camera";
 import { isQuiet, loadQuiet, loadQuietRows, mapTitle, type QuietIndex, type QuietRow } from "./data";
 import "../table/table.css";
 import "./quiet.css";
@@ -87,17 +88,17 @@ export function QuietPage({ sessions, getMap }: Props) {
     if (stripRef.current) ro.observe(stripRef.current);
     return () => ro.disconnect();
   }, [quiet, sel]);
-  const slab = useMemo(() => (map ? renderSlab(map, 2400) : ""), [map]);
   const cam = useMemo<Cam | null>(() => {
     if (!map || !size.w) return null;
     const box = pad(floorBox(map), 0.004);
-    if (phone) return fit(box, { x: 8, y: 40, w: size.w - 16, h: size.h - 48 }, TILT, 1700);
+    if (phone) return fit(box, { x: 8, y: 40, w: size.w - 16, h: size.h - 48 }, TILT, 1700, liftOf(map));
     // between the left panel and the right edge, above the bottom strip (none of the floor slides under it)
-    return fit(box, { x: frame.left, y: 30, w: size.w - frame.left - 20, h: size.h - frame.strip - 20 - 30 - 24 }, TILT, 1700);
+    return fit(box, { x: frame.left, y: 30, w: size.w - frame.left - 20, h: size.h - frame.strip - 20 - 30 - 24 }, TILT, 1700, liftOf(map));
   }, [map, size, phone, frame]);
 
   // the map box is there from the first frame: its size is watched from mount
-  if (!quiet || !sel) return <div className="tb qs" data-ready="0"><div className="qs-stage"><div className="qs-map" ref={ref} /></div></div>;
+  // the same element before and after loading (and the same key), so useSize keeps measuring it
+  if (!quiet || !sel) return <div className="tb qs" data-ready="0"><Nav here="quiet" /><div key="stage" className="qs-stage"><div className="qs-map" ref={ref} /></div></div>;
   const [m, site] = sel;
   const table = quiet.table;
   const clocks = quiet.clocks;
@@ -119,15 +120,15 @@ export function QuietPage({ sessions, getMap }: Props) {
   return (
     <div className="tb qs" data-ready={cam && rows ? "1" : "0"}>
       <Nav here="quiet" />
-      <div className="qs-stage">
+      <div key="stage" className="qs-stage">
         <div className="qs-map" ref={ref} aria-hidden={!cam}>
           {cam && map && (
             <>
               <div className="tb-floor" style={tiltStyle(cam)}>
-                <LitFloor map={map} slab={slab} cam={cam} lit={[site]} half="Mid" dark={0.62} />
+                <LitFloor map={map} cam={cam} lit={[site]} half="Mid" dark={0.62} />
                 {map.sites.filter((x) => SITES.includes(x.super as Site)).map((x) => {
                   const at = x.letter ?? x.at;
-                  return <span key={x.super} className={`tb-site qs-letter${x.super === site ? " is-on" : ""}`} style={{ left: cam.ox + at[0] * cam.K, top: cam.oy + at[1] * cam.K, fontSize: cam.K * 0.1 }}>{x.super}</span>;
+                  return <span key={x.super} className={`tb-site qs-letter${x.super === site ? " is-on" : ""}`} style={{ left: cam.ox + at[0] * cam.K, top: cam.oy + standY(cam, at[0], at[1]) * cam.K, fontSize: cam.K * 0.1 }}>{x.super}</span>;
                 })}
               </div>
               <svg className="tb-overlay" width={size.w} height={size.h}>
@@ -241,8 +242,13 @@ function BigNumber({ cam, at, n, of, site, phone, minX, width }: {
   const half = phone ? 70 : 100; // about half the label's width
   const x = Math.max(minX + half + 8, Math.min(width - half - 8, x0));
   const lift = cam.K * 0.1 * 0.6 + (phone ? 26 : 40); // clear of the letter (10% of the map wide)
+  // a dark plate behind it, measured: the model's floor is bright in places
+  const big = phone ? 28 : 42, sub = phone ? 15 : 20, small = phone ? 13 : 16, font = '"IBM Plex Sans Condensed"';
+  const w = Math.max(textW(String(n), `600 ${big}px ${font}`) + textW(` of ${of}`, `500 ${sub}px ${font}`), textW(`planted ${site} anyway`, `500 ${small}px ${font}`)) + (phone ? 20 : 28);
+  const top = y - lift - (phone ? 18 : 26) - big * 0.86, bottom = y - lift + small * 0.42;
   return (
     <g className="qs-label">
+      <rect className="qs-plate" x={x - w / 2} y={top - (phone ? 6 : 9)} width={w} height={bottom - top + (phone ? 12 : 16)} rx={4} />
       <text x={x} y={y - lift - (phone ? 18 : 26)} className="n">{n}<tspan> of {of}</tspan></text>
       <text x={x} y={y - lift}>planted {site} anyway</text>
     </g>

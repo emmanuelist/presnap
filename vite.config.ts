@@ -8,6 +8,9 @@ import { resolve, normalize, sep } from "node:path";
 // served from there in development. They are never copied into public/.
 const OUT = resolve(process.env.PRESNAP_OUT_DIR ?? resolve(import.meta.dirname, "../presnap-derived"), "derived");
 
+// the map pictures (pipeline/floor.mjs) as well as the data
+const TYPES: Record<string, string> = { ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png" };
+
 function derived(): Plugin {
   return {
     name: "presnap-derived",
@@ -15,9 +18,11 @@ function derived(): Plugin {
       server.middlewares.use("/derived", (req, res, next) => {
         const rel = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(/^([/\\])+/, "");
         const file = resolve(OUT, rel);
-        if (!file.startsWith(OUT + sep) || !file.endsWith(".json") || !existsSync(file)) return next();
-        res.setHeader("Content-Type", "application/json");
-        res.setHeader("Cache-Control", "no-store");
+        const type = TYPES[file.slice(file.lastIndexOf("."))];
+        if (!file.startsWith(OUT + sep) || !type || !existsSync(file)) return next();
+        res.setHeader("Content-Type", type);
+        // the map pictures are large and change only when the pipeline runs: let the browser keep them for a while
+        res.setHeader("Cache-Control", type === "application/json" ? "no-store" : "max-age=600");
         createReadStream(file).pipe(res);
       });
     },

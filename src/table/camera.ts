@@ -4,22 +4,41 @@
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 export interface Rect { x: number; y: number; w: number; h: number }
-export interface Cam { K: number; ox: number; oy: number; tilt: number; P: number; cx: number; cy: number }
+/** How far up the tilted picture draws each point of the ground, in map widths (pipeline/floor.mjs). */
+export interface Lift { n: number; v: Float32Array }
+export interface Cam { K: number; ox: number; oy: number; tilt: number; P: number; cx: number; cy: number; lift?: Lift }
 
-export function fit(b: Box, r: Rect, tilt = 0, P = 1800): Cam {
+/** The tilted picture fades in as the table tilts, full at 20 degrees (src/table/Ground.tsx). */
+export const tiltShown = (tilt: number) => Math.max(0, Math.min(1, tilt / 20));
+
+/** The lift at a point, bilinear; 0 off the table. */
+export function liftAt(l: Lift, wx: number, wy: number): number {
+  if (!(wx >= 0 && wy >= 0 && wx < 1 && wy < 1)) return 0;
+  const n = l.n, gx = Math.max(0, Math.min(n - 1.001, wx * n - 0.5)), gy = Math.max(0, Math.min(n - 1.001, wy * n - 0.5));
+  const a = gx | 0, b = gy | 0, fx = gx - a, fy = gy - b, k = b * n + a, v = l.v;
+  return (v[k] * (1 - fx) + v[k + 1] * fx) * (1 - fy) + (v[k + n] * (1 - fx) + v[k + n + 1] * fx) * fy;
+}
+
+/** A point's place on the floor plane once it stands on the ground: up by the lift, as the tilted picture draws it. */
+export function standY(c: Cam, wx: number, wy: number): number {
+  return c.lift && c.tilt ? wy - liftAt(c.lift, wx, wy) * tiltShown(c.tilt) : wy;
+}
+
+export function fit(b: Box, r: Rect, tilt = 0, P = 1800, lift?: Lift): Cam {
   const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   const cos = Math.cos((tilt * Math.PI) / 180);
   const K = Math.min(r.w / bw, r.h / (bh * cos)) * (tilt ? 0.95 : 1);
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-  return { K, ox: cx - ((b.x0 + b.x1) / 2) * K, oy: cy - ((b.y0 + b.y1) / 2) * K, tilt, P, cx, cy };
+  return { K, ox: cx - ((b.x0 + b.x1) / 2) * K, oy: cy - ((b.y0 + b.y1) / 2) * K, tilt, P, cx, cy, lift };
 }
 
 export function lerpCam(a: Cam, b: Cam, f: number): Cam {
   const l = (p: number, q: number) => p + (q - p) * f;
-  return { K: l(a.K, b.K), ox: l(a.ox, b.ox), oy: l(a.oy, b.oy), tilt: l(a.tilt, b.tilt), P: b.P, cx: l(a.cx, b.cx), cy: l(a.cy, b.cy) };
+  return { K: l(a.K, b.K), ox: l(a.ox, b.ox), oy: l(a.oy, b.oy), tilt: l(a.tilt, b.tilt), P: b.P, cx: l(a.cx, b.cx), cy: l(a.cy, b.cy), lift: b.lift ?? a.lift };
 }
 
 export function project(c: Cam, wx: number, wy: number): [number, number] {
+  wy = standY(c, wx, wy); // on the ground, not sunk into it
   const x = c.ox + wx * c.K, y = c.oy + wy * c.K;
   if (!c.tilt) return [x, y];
   const a = (c.tilt * Math.PI) / 180;
