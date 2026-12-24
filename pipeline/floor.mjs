@@ -26,7 +26,7 @@ import { jpeg } from "./jpeg.mjs";
 export const PX = 2400;            // pixels per map side; the main table asks for this much
 export const TILT = 24;            // the camera the tilted picture is drawn for (src/table/TableScreen.tsx)
 const TAN = Math.tan((TILT * Math.PI) / 180);
-const EXAG = 1.45;                 // heights drawn taller than life (README says so)
+const EXAG = 1.45;                 // heights drawn taller than life (docs/METHOD.md says so)
 const THICK = 78;                  // the block's thickness at 2400 px
 const BG = [10, 11, 13];           // --tb-bg: the table beyond the picture's edge
 const LIFT_N = 192, MASK_PX = 1200, QUALITY = 80;
