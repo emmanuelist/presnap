@@ -80,7 +80,8 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   if (missing) return (
     <div className="tb sc" data-ready="1"><p className="sc-state" role="alert">No page for that opponent and map. <a href={`?scout=${index.teams[0] ? pageFor(index.teams.find((t) => t.slug === "nrg") ?? index.teams[0], "haven", "2843069") : ""}`}>NRG on Haven</a></p></div>
   );
-  if (!page || !team) return <div className="tb sc" data-ready="0"><div className="sc-map" ref={ref} /></div>;
+  // the same element before and after loading (and the same key), so useSize keeps measuring it
+  if (!page || !team) return <div className="tb sc" data-ready="0"><Nav here="opponents" /><div key="map" className="sc-map" ref={ref} /></div>;
 
   const all = page.series === null;
   const shown = addr.shown && !all;
@@ -102,7 +103,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   return (
     <div className={`tb sc${phone ? " is-phone" : ""}${shown ? " is-shown" : ""}`} data-ready={map ? "1" : "0"}>
       <Nav here="opponents" />
-      <div className="sc-map" ref={ref} aria-hidden="true">
+      <div key="map" className="sc-map" ref={ref} aria-hidden="true">
         {map && size.w > 0 && (
           <Table map={map} page={page} half={half} rows={rows} pick={pick} op={opOn} win={addr.win} shown={shown} phone={phone}
             w={size.w} h={size.h} left={phone ? 0 : frame.left} strip={phone ? 0 : frame.strip} quiet={quiet} />
