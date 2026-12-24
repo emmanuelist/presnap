@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grid import Round, read_csv  # noqa: E402
 from parse import load_top_rounds  # noqa: E402
+from letters import letter_spots  # noqa: E402
 from paths import DATA, OUT  # noqa: E402
 
 ROUND_CLOCK = 100.0  # VALORANT action phase, seconds
@@ -530,7 +531,7 @@ def build_map(name: str, rounds: list[Round]) -> dict:
         u, v = frame(c["location"]["x"], c["location"]["y"])
         item = {"super": c["superRegionName"], "region": c["regionName"], "at": [round(u, 4), round(v, 4)]}
         (sites if c["regionName"] == "Site" else callouts).append(item)
-    return {
+    out = {
         "map": name,
         "name": m["displayName"],
         "grid": {"n": GRID_CELLS, "data": encode_grid(hits, GRID_CELLS)},
@@ -540,6 +541,13 @@ def build_map(name: str, rounds: list[Round]) -> dict:
         "provenance": {"samples": samples, "rounds": len(on_map), "series": len({r.series for r in on_map}),
                        "callouts": "valorant-api.com (community API built from game files)"},
     }
+    # every real plant on this map, any team: where the chips will stack
+    reg = Regions(m)
+    plants = [(reg.site(r.plant["at"]), *frame(*r.plant["at"])) for r in on_map if r.plant and r.plant["at"]]
+    spots = letter_spots(out, plants)
+    for s in sites:
+        s["letter"] = list(spots[s["super"]])
+    return out
 
 
 

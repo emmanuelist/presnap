@@ -93,3 +93,40 @@ class BuiltTotals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LetterSpots(unittest.TestCase):
+    """Every site letter has one fixed spot: on floor, near its plants, on its own side."""
+
+    def test_every_site_has_a_fixed_spot(self):
+        import math
+        from build import Frame, Regions, map_meta
+        from letters import LARGE, SEARCH, SMALL, floor_mask
+        from parse import load_top_rounds
+        files = sorted((OUT / "derived").glob("map-*.json"))
+        cache = OUT / "cache" / "rounds-top.pkl"
+        if not files or not cache.exists():
+            self.skipTest("no built maps")
+        rounds = load_top_rounds()
+        self.assertEqual(len(files), 11)
+        for f in files:
+            m = json.loads(f.read_text())
+            n, keep = floor_mask(m["fine"])
+            meta = map_meta(m["map"])
+            frame, reg = Frame(meta), Regions(meta)
+            plants = [(reg.site(r.plant["at"]), *frame(*r.plant["at"])) for r in rounds
+                      if r.map == m["map"] and r.plant and r.plant["at"]]
+            every = m["sites"] + m["callouts"]
+            for s in m["sites"]:
+                where = f'{m["map"]} {s["super"]}'
+                x, y = s["letter"]
+                for size in (SMALL, LARGE):
+                    hw, hh = size * 0.36, size * 0.5
+                    on = sum(keep[math.floor((y + b / 4 * hh) * n) * n + math.floor((x + a / 4 * hw) * n)]
+                             for a in range(-4, 5) for b in range(-4, 5)) / 81
+                    self.assertGreaterEqual(on, 0.95, where)
+                P = [(px, py) for q, px, py in plants if q == s["super"]]
+                mid = min(P, key=lambda p: sum(math.hypot(o[0] - p[0], o[1] - p[1]) for o in P))
+                self.assertLessEqual(math.hypot(x - mid[0], y - mid[1]), SEARCH + 1e-6, where)
+                near = min(every, key=lambda c: (c["at"][0] - x) ** 2 + (c["at"][1] - y) ** 2)
+                self.assertEqual(near["super"], s["super"], where)

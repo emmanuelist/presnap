@@ -10,6 +10,7 @@
   --tb-attack: #ff6a3d;
   --tb-attack-side: #a8391b;
   --tb-defend: #8fc6ec;
+  --tb-you: #8fc6ec; /* you are always a defender: your calls, your record, your focus. Orange is only the attackers. */
   --tb-key: #ecebe6;
   --tb-key-edge: #9c998f;
   position: fixed; inset: 0;
@@ -107,7 +108,7 @@
 .tb-rewatch:hover, .tb-btn:hover { color: var(--tb-text); }
 .tb-btn.is-primary { background: var(--tb-key); color: #121316; border-color: var(--tb-key); }
 .tb-btn.is-primary kbd { color: #4a4840; border-color: rgb(0 0 0 / 0.2); }
-.tb-rewatch:focus-visible, .tb-btn:focus-visible { outline: 2px solid var(--tb-attack); outline-offset: 2px; }
+.tb-rewatch:focus-visible, .tb-btn:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
 
 .tb-roll { display: grid; gap: 8px; }
 .tb-roll p { color: var(--tb-soft); font: 400 14px/1.4 var(--sans); }
@@ -128,7 +129,7 @@
   transform: translateY(6px);
   box-shadow: 0 2px 0 var(--tb-key-edge), 0 4px 8px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff;
 }
-.tb-key:focus-visible { outline: 2px solid var(--tb-attack); outline-offset: 5px; }
+.tb-key:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 5px; }
 
 /* the reveal's count: one tick per real round */
 .tb-land { display: grid; gap: 12px; }
@@ -228,9 +229,9 @@
 .tb-progress ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 /* filled: read right; outlined: read wrong; orange edge: this round; faint: still to come */
 .tb-progress li { width: 14px; height: 6px; border-radius: 1px; background: var(--tb-hair); box-shadow: none; }
-.tb-progress li.is-right { background: var(--tb-text); }
-.tb-progress li.is-wrong { background: transparent; box-shadow: inset 0 0 0 1px var(--tb-soft); }
-.tb-progress li.is-now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tb-attack); }
+.tb-progress li.is-right { background: var(--tb-you); }
+.tb-progress li.is-wrong { background: transparent; box-shadow: inset 0 0 0 1px var(--tb-you); }
+.tb-progress li.is-now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tb-you); }
 .is-phone .tb-progress { margin-top: 6px; }
 .is-phone .tb-progress li { width: 10px; height: 5px; }
 
@@ -241,7 +242,7 @@
   text-decoration: underline; text-decoration-color: var(--tb-hair); text-underline-offset: 4px;
 }
 .tb-text:hover { color: var(--tb-text); }
-.tb-text:focus-visible { outline: 2px solid var(--tb-attack); outline-offset: 2px; }
+.tb-text:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
 
 /* after a session's last round: plain for now, the real end screen comes next */
 .tb-end-head { margin: 6px 0 12px; font: 600 22px/1.2 var(--sans); }

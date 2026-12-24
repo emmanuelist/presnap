@@ -4,7 +4,7 @@ import type { Drill, MapData, Site, XY } from "../types";
 import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
 import type { RoundRecord } from "../session";
 import { possessive, shortTeam } from "../teams";
-import { declutter, inMapOrder, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
+import { declutter, inMapOrder, overlaps, placeTags, type Rect2 } from "./layout";
 import { EndPanel, NextPanel, ResultPanel, StartPanel, useFocus, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
 import { floorMask, renderSlab } from "./slab";
@@ -63,7 +63,6 @@ const CAMERA_MS = 800; // playing view -> table, under a second
 const TILT = 24;
 const LAND_TOTAL_MS = 4200; // every similar round lands inside this (brief: under 5 s)
 const PHONE_MAX = 700;
-const HIT_SCALE = 1.2; // the planted site's letter grows by this at the verdict (table.css .tb-site.is-hit)
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
@@ -129,7 +128,6 @@ export function TableScreen(props: Props) {
   const [stageRef, size] = useSize<HTMLDivElement>();
   const phone = size.w > 0 && size.w < PHONE_MAX;
   const slab = useMemo(() => renderSlab(map, 2400), [map]);
-  const mask = useMemo(() => floorMask(map), [map]);
   const fbox = useMemo(() => pad(floorBox(map), 0.01), [map]);
   const looks = drill.evidence.lookalikes;
 
@@ -243,30 +241,11 @@ export function TableScreen(props: Props) {
     return new Map(pieces.map((p, i) => [p.id, sep[i]]));
   }, [cam, pieces, puckR]);
 
-  // ── site letters: on clear floor near the site, never over a hole or a player
+  // ── site letters: one fixed spot per map and site, worked out in the pipeline, the same in
+  // every round and every step (a player answers by letter, so it must always mean the same place)
   const sites = useMemo(() => map.sites.filter((s) => s.super === "A" || s.super === "B" || s.super === "C"), [map]);
   const letterPx = cams ? (phone ? 34 : Math.max(52, cams.table.K * 0.07)) : 52;
-  const letters = useMemo(() => {
-    if (!cams) return [];
-    const K = cams.table.K;
-    // clear of every player at the freeze, and of every plant marker the reveal will land
-    // (a marker carries a count label to its right, so it gets a wider berth)
-    const plantR = (phone ? 34 : 40) / K;
-    // ...and of every living player on the start screen and at the verdict, when the planted site's letter lights up
-    const alive = (p: { id: string }, at: number) => (deathTime(drill.kills, p.id) ?? Infinity) > at;
-    const avoid: ([number, number] | [number, number, number])[] = [
-      ...[drill.tapeStart, drill.freezeAt, props.revealUntil].flatMap((when) => drill.players.flatMap((p) => {
-        const at = alive(p, when) ? positionAt(drill.tracks[p.id] ?? [], when) : null;
-        return at ? [at] : [];
-      })),
-    ];
-    const plants = [...looks.map((l) => l.plant.at), drill.plant.at].map(([x, y]): [number, number, number] => [x, y, plantR]);
-    return sites.map((s) => ({
-      site: s.super as Site,
-      // sized as it will be when lit at the verdict (CSS scales the hit letter by HIT_SCALE)
-      at: placeSiteLetter(mask, s.at, (letterPx * 0.36 * HIT_SCALE) / K, (letterPx * 0.5 * HIT_SCALE) / K, avoid, (puckR + 6) / K, plants),
-    }));
-  }, [cams, sites, mask, drill, looks, letterPx, puckR, phone, props.revealUntil]);
+  const letters = useMemo(() => sites.map((s) => ({ site: s.super as Site, at: s.letter ?? s.at })), [sites]);
 
   // keys follow the map: order by where each site sits on screen
   const keyOrder = useMemo(() => {

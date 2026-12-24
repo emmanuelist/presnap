@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inMapOrder, declutter, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
+import { inMapOrder, declutter, overlaps, placeTags, type Rect2 } from "./layout";
 
 describe("declutter", () => {
   it("separates players standing on the same spot, by a bounded amount", () => {
@@ -43,25 +43,6 @@ describe("placeTags", () => {
     const panel = { x0: 420, y0: 200, x1: 800, y1: 400 };
     const [t] = placeTags([{ id: "a", x: 410, y: 300, w: 80, h: 34 }], [panel], bounds);
     expect(overlaps({ x0: t.x, y0: t.y, x1: t.x + t.w, y1: t.y + t.h }, panel)).toBe(false);
-  });
-});
-
-describe("placeSiteLetter", () => {
-  // 20x20 floor, all walkable except a hole in the middle where the site point is
-  const n = 20;
-  const keep = new Uint8Array(n * n).fill(1);
-  for (let j = 8; j < 12; j++) for (let i = 8; i < 12; i++) keep[j * n + i] = 0;
-  const mask = { n, keep };
-  it("moves the letter off a hole onto clear floor, near the site", () => {
-    const at = placeSiteLetter(mask, [0.5, 0.5], 0.06, 0.06, [], 0);
-    const onFloor = (x: number, y: number) => keep[Math.floor(y * n) * n + Math.floor(x * n)] === 1;
-    for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) expect(onFloor(at[0] + dx, at[1] + dy)).toBe(true);
-    expect(Math.hypot(at[0] - 0.5, at[1] - 0.5)).toBeLessThan(0.25);
-  });
-  it("keeps clear of players", () => {
-    const player: [number, number] = [0.5, 0.25];
-    const at = placeSiteLetter({ n, keep: new Uint8Array(n * n).fill(1) }, [0.5, 0.25], 0.05, 0.05, [player], 0.04);
-    expect(Math.max(Math.abs(at[0] - player[0]), Math.abs(at[1] - player[1]))).toBeGreaterThan(0.05 + 0.04 - 1e-9);
   });
 });
 

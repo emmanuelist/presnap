@@ -94,7 +94,8 @@ export interface MapData {
   grid: { n: number; data: string };
   /** finer traffic grid for the slab (optional: older map files lack it) */
   fine?: { n: number; data: string };
-  sites: { super: string; region: string; at: XY }[];
+  /** `letter`: where the site's letter always sits (pipeline/letters.py) */
+  sites: { super: string; region: string; at: XY; letter?: XY }[];
   callouts: { super: string; region: string; at: XY }[];
   provenance: { samples: number; rounds: number; series: number; callouts: string };
 }
