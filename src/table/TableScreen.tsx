@@ -3,16 +3,17 @@ import { deathTime, formatClock, positionAt, trailUntil } from "../tape";
 import type { Drill, MapData, Site, XY } from "../types";
 import { boxOf, fit, lerpCam, pad, project, tiltStyle, type Box, type Cam, type Rect } from "./camera";
 import { declutter, overlaps, placeSiteLetter, placeTags, type Rect2 } from "./layout";
+import { ResultPanel, StartPanel, type Method } from "./panels";
 import { landingAt, readOf, skips } from "./reveal";
 import { floorMask, renderSlab } from "./slab";
 import "./table.css";
 
-// The tactics table: one stage for the playing tape, the freeze, the round
-// playing on, the verdict, the rewind and the similar rounds landing. On
-// desktop the camera looks straight down while the tape plays, then tilts to
-// the table at the freeze.
+// The tactics table: one stage for the whole drill. The start, the playing
+// tape, the freeze, the round playing on, the verdict, the rewind, the similar
+// rounds landing, and the result. On desktop the camera looks straight down
+// while the tape plays, then tilts to the table at the freeze.
 
-export type TablePhase = "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing";
+export type TablePhase = "brief" | "rolling" | "call" | "reveal" | "verdict" | "rewind" | "landing" | "result";
 
 interface Props {
   drill: Drill;
@@ -29,6 +30,10 @@ interface Props {
   onTogglePlay: () => void;
   onSpeed: (s: number) => void;
   onDone: () => void;
+  onRoll: () => void;
+  onAgain: () => void;
+  /** the method's score on every testable round, from the pipeline */
+  method: Method | null;
 }
 
 const TRAIL_SECONDS = 5;
@@ -119,13 +124,14 @@ export function TableScreen(props: Props) {
       const r = el.getBoundingClientRect();
       return [{ x0: r.left - stage.left, y0: r.top - stage.top, x1: r.right - stage.left, y1: r.bottom - stage.top }];
     }));
-  }, [size, phone, stageRef]);
+  }, [size, phone, stageRef, phase === "result"]);
 
   // ── every position each camera must show: the playing view holds the tape up to the
   // freeze; the table holds the freeze, the similar rounds, and the round playing out
   const positions = useMemo(() => {
     const play: XY[] = [];
     const table: XY[] = [];
+    const rest: XY[] = []; // after the plant, for the result view's "play on"
     for (const p of drill.players) {
       const tr = drill.tracks[p.id] ?? [];
       const dead = deathTime(drill.kills, p.id) ?? Infinity;
@@ -133,15 +139,16 @@ export function TableScreen(props: Props) {
         if (st > dead) break;
         if (st >= drill.tapeStart && st <= drill.freezeAt) play.push([x, y]);
         if (st >= drill.freezeAt && st <= props.revealUntil) table.push([x, y]);
+        if (st > props.revealUntil) rest.push([x, y]);
       }
       const f = positionAt(tr, drill.freezeAt);
       if (f && dead > drill.freezeAt) { play.push(f); table.push(f); }
     }
     for (const l of looks) table.push(...l.positions, l.plant.at);
     table.push(drill.plant.at);
-    return { play, table };
+    return { play, table, result: [...table, ...rest] };
   }, [drill, looks, props.revealUntil]);
-  const everyPos = useMemo(() => [...positions.play, ...positions.table], [positions]);
+  const everyPos = useMemo(() => [...positions.play, ...positions.result], [positions]);
 
   const puckR = phone ? 9 : 13;
 
@@ -158,15 +165,20 @@ export function TableScreen(props: Props) {
       const b = { x0: box.x0 - m, y0: box.y0 - m, x1: box.x1 + m, y1: box.y1 + m };
       const K = (w - 16) / (b.x1 - b.x0);
       const cam: Cam = { K, ox: 8 - b.x0 * K, oy: 4 - b.y0 * K, tilt: 0, P: 900, cx: w / 2, cy: 0 };
-      return { play: cam, table: cam, box: b };
+      return { play: cam, table: cam, result: cam, box: b };
     }
     const play = fitVisible(fbox, { x: 300, y: 20, w: w - 600, h: h - 40 }, 0, 1100, positions.play, size, panels, margin);
+    if (phase === "result") {
+      // the evidence column takes the right of the screen; the table holds the whole round
+      const result = fitVisible(fbox, { x: 10, y: 14, w: w - 430, h: h + 34 }, TILT, 1100, positions.result, size, panels, margin);
+      return { play, table: result, result, box: fbox };
+    }
     const table = fitVisible(fbox, { x: 10, y: 14, w: w - 20, h: h + 34 }, TILT, 1100, positions.table, size, panels, margin);
-    return { play, table, box: fbox };
-  }, [size, phone, fbox, everyPos, positions, panels, puckR]);
+    return { play, table, result: table, box: fbox };
+  }, [size, phone, fbox, everyPos, positions, panels, puckR, phase]);
 
   // camera position: 0 = playing view, 1 = table. Moves at the freeze; cuts with reduced motion.
-  const target = phase === "rolling" ? 0 : 1;
+  const target = phase === "rolling" || phase === "brief" ? 0 : 1;
   const [camT, setCamT] = useState(target);
   const camTRef = useRef(camT);
   camTRef.current = camT;
@@ -218,10 +230,10 @@ export function TableScreen(props: Props) {
     // clear of every player at the freeze, and of every plant marker the reveal will land
     // (a marker carries a count label to its right, so it gets a wider berth)
     const plantR = (phone ? 34 : 40) / K;
-    // ...and of every living player at the verdict, when the planted site's letter lights up
+    // ...and of every living player on the start screen and at the verdict, when the planted site's letter lights up
     const alive = (p: { id: string }, at: number) => (deathTime(drill.kills, p.id) ?? Infinity) > at;
     const avoid: ([number, number] | [number, number, number])[] = [
-      ...[drill.freezeAt, props.revealUntil].flatMap((when) => drill.players.flatMap((p) => {
+      ...[drill.tapeStart, drill.freezeAt, props.revealUntil].flatMap((when) => drill.players.flatMap((p) => {
         const at = alive(p, when) ? positionAt(drill.tracks[p.id] ?? [], when) : null;
         return at ? [at] : [];
       })),
@@ -266,7 +278,8 @@ export function TableScreen(props: Props) {
   const landing = phase === "landing";
   const land = landingAt(landMs, looks.length, landEnd);
   const landDone = landing && land.done;
-  const plantsShown = landing ? looks.filter((_, i) => land.planted(i)) : [];
+  // in the result every similar round's plant stays on the table
+  const plantsShown = landing ? looks.filter((_, i) => land.planted(i)) : phase === "result" ? looks : [];
   const read = call ? readOf(call, drill.plant.site, looks) : null;
 
   // ── keyboard: A/B press the key; during the reveal any key skips, G replays
@@ -346,12 +359,12 @@ export function TableScreen(props: Props) {
 
   // ── light, on the floor only: at the freeze everything but the attackers and the two
   // sites dims; at the verdict, the light falls on the planted site
-  const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : 0;
+  const focus = phase === "call" || phase === "verdict" ? 1 : phase === "landing" ? 0.8 : phase === "result" ? 0.6 : 0;
   const spots = useMemo(() => {
     if (!cam) return [];
     const r = (phone ? 110 : 250) / cam.K; // floor units
     const hit = letters.find((l) => l.site === drill.plant.site);
-    if (phase === "verdict") return [
+    if (phase === "verdict" || phase === "result") return [
       { xy: drill.plant.at, r: r * 1.1 },
       ...(hit ? [{ xy: hit.at, r: r * 0.7 }] : []),
     ];
@@ -368,8 +381,8 @@ export function TableScreen(props: Props) {
   const freezeClock = formatClock(drill.roundClock - drill.freezeAt);
   const afterCall = phase === "reveal" || phase === "verdict" || phase === "rewind";
   // the real plant stays marked from the moment it happens until the drill ends
-  const plantShown = landing || (afterCall && (phase === "rewind" || t >= drill.plant.t));
-  const answered = phase === "verdict" || phase === "rewind" || landing;
+  const plantShown = landing || phase === "result" || (afterCall && (phase === "rewind" || t >= drill.plant.t));
+  const answered = phase === "verdict" || phase === "rewind" || landing || phase === "result";
   const planter = drill.players.find((p) => p.id === drill.plant.player)?.name ?? team;
   const current = landing ? looks[land.current] : undefined;
   const quiet = landing || phase === "rewind"; // tags, trails and defenders step back
@@ -381,7 +394,7 @@ export function TableScreen(props: Props) {
     plantsShown.forEach((l, i) => {
       const [x, y] = project(cam, l.plant.at[0], l.plant.at[1]);
       const g = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 8);
-      const newest = i === plantsShown.length - 1 && !landDone;
+      const newest = landing && !landDone && i === plantsShown.length - 1;
       if (g) { g.n++; g.newest ||= newest; } else groups.push({ x, y, site: l.site, n: 1, newest });
     });
     return groups;
@@ -415,6 +428,11 @@ export function TableScreen(props: Props) {
 
   const callPanel = (
     <>
+      {phase === "brief" && <StartPanel drill={drill} order={keyOrder} onRoll={props.onRoll} phone={phone} />}
+      {phase === "result" && read && call && (
+        <ResultPanel drill={drill} call={call} read={read} method={props.method} order={keyOrder}
+          onAgain={props.onAgain} onPlayOn={props.onTogglePlay} playing={props.playing} phone={phone} />
+      )}
       {phase === "rolling" && (
         <div className="tb-roll">
           <h1>The tape stops at <span className="num">{freezeClock}</span>.</h1>
@@ -570,7 +588,7 @@ export function TableScreen(props: Props) {
                   </g>
                 );
               })()}
-              {landing && (
+              {(landing || phase === "result") && (
                 <g className="tb-ghosts">
                   {current && <CurrentRound key={land.current} cam={cam} positions={current.positions} pop={Math.min(1, land.slot(land.current) / 0.2)} phone={phone} />}
                   {plantGroups.map((g, i) => {
@@ -602,7 +620,8 @@ export function TableScreen(props: Props) {
 
         {!phone && <ClockPanel ref={clockRef} drill={drill} time={formatClock(clock.seconds)} label={clockLabel} stopped={stopped} />}
         {!phone && (
-          <section ref={boxRef} className="tb-panel tb-callbox" aria-label="Your call">
+          <section ref={boxRef} className={`tb-panel ${phase === "result" ? "tb-resultbox" : "tb-callbox"}`}
+            aria-label={phase === "result" ? "The evidence" : phase === "brief" ? "The drill" : "Your call"}>
             {callPanel}
           </section>
         )}
@@ -620,7 +639,7 @@ export function TableScreen(props: Props) {
             {" · "}loadout <span className="num">{s.loadout.attack.toLocaleString("en-US")}</span> v{" "}
             <span className="num">{s.loadout.defend.toLocaleString("en-US")}</span>
           </p>
-          <section className="tb-dock" aria-label="Your call">{callPanel}</section>
+          <section className="tb-dock" aria-label={phase === "result" ? "The evidence" : phase === "brief" ? "The drill" : "Your call"}>{callPanel}</section>
         </>
       )}
       <div className="sr-only" aria-live="polite">

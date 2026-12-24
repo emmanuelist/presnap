@@ -152,6 +152,37 @@
 .tb-verdict.is-pending { color: var(--tb-soft); font-size: 22px; }
 .is-phone .tb-verdict { font-size: 24px; }
 
+/* the start: one short panel in the call box's place */
+.tb-start { display: grid; gap: 8px; }
+.tb-start-file { display: grid; gap: 4px; }
+.tb-start-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* thin ticks, one per real round, grouped by site in map order */
+.tb-split { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+.tb-split-site { display: inline-flex; align-items: center; gap: 7px; font: 500 13px var(--mono); color: var(--tb-soft); }
+.tb-split-site b { font: 600 14px var(--sans); color: var(--tb-text); }
+.tb-split-ticks { display: inline-flex; gap: 2px; }
+.tb-split-ticks i { width: 3px; height: 14px; background: var(--tb-key); border-radius: 1px; }
+
+/* the result: the evidence in one column over the table, strongest clue first */
+.tb-resultbox {
+  right: 20px; top: 20px; bottom: 20px; width: 392px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+}
+.tb-result { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.tb-judge { font: 400 15px/1.4 var(--sans); color: var(--tb-soft); }
+.tb-clue { display: grid; gap: 9px; padding-top: 14px; border-top: 1px solid var(--tb-hair); }
+.tb-clue h2 { font: 600 20px/1.2 var(--sans); }
+.tb-clue h2 b { font-weight: 700; }
+.tb-clue h2 .num, .tb-clue h3 .num { font-family: inherit; }
+.tb-clue h3 { font: 500 14px/1.3 var(--sans); color: var(--tb-text); margin-top: 4px; }
+.tb-clue:not(.is-lead) { gap: 7px; }
+.tb-ticks li.is-odd { background: transparent; color: var(--tb-text); border-color: var(--tb-soft); }
+.tb-method { padding-top: 12px; border-top: 1px solid var(--tb-hair); font: 400 12px/1.5 var(--mono); color: var(--tb-soft); }
+.tb-method .num { font-family: inherit; color: var(--tb-text); }
+.tb-result-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; padding-top: 4px; }
+.is-phone .tb-resultbox, .is-phone .tb-result { min-height: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .tb-key, .tb-floor-dim, .tb-site, .tb-defenders, .tb-trails, .tb-leaders, .tb-tags { transition: none; }
 }
