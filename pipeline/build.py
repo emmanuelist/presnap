@@ -749,6 +749,7 @@ def main() -> None:
     # the scouting page: every opponent's habits, the night before each match (scout.py)
     import scout
     scout.write_all(out, rounds)
+    scout.write_gc(out)  # the second competition, Game Changers NA, into derived/gc/, when its data is there
 
     # the map as a model: heights and paths, then two pictures per map (ground.py, floor.mjs)
     import ground

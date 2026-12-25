@@ -64,9 +64,9 @@ def near(a, b, r: float = NEAR) -> bool:
 def parse_casts(args) -> list[dict]:
     """One match: per round, who played what, who held an Operator at barrier drop, and every cast.
     A cast takes the supplement's position and view when its quality is "ok", else the in-game position."""
-    sid, path, valid = args
+    sid, path, valid, folder = args
     sup = {}
-    with zstd.open(DATA / "val-ability-supplements" / f"{sid}.jsonl.zst", "rt", encoding="utf-8") as f:
+    with zstd.open(Path(folder) / "val-ability-supplements" / f"{sid}.jsonl.zst", "rt", encoding="utf-8") as f:
         for line in f:
             o = json.loads(line)
             if o["grid_event_id"]:
@@ -139,9 +139,12 @@ def parse_casts(args) -> list[dict]:
     return keep
 
 
-def load_casts(refresh: bool = False) -> list[dict]:
-    """Every round of the 129 matches with usable rounds, with its casts; cached outside the repo (about a minute to build)."""
-    cache = OUT / "cache" / "scout-casts.pkl"
+def load_casts(refresh: bool = False, comp=None) -> list[dict]:
+    """Every round of the competition's matches with usable rounds (VCT: 129), with its casts; cached outside
+    the repo (about a minute to build)."""
+    from parse import VCT, top_series
+    comp = comp or VCT
+    cache = OUT / "cache" / comp.casts_cache
     if cache.exists() and not refresh:
         return pickle.loads(cache.read_bytes())
     t = time.time()
@@ -149,8 +152,8 @@ def load_casts(refresh: bool = False) -> list[dict]:
     for g in read_csv(DATA / "meta" / "games.csv"):
         if g["session_valid"] == "True":
             valid[g["series_id"]].add(g["game_id"])
-    files = sorted((DATA / "val").glob("events_*"))
-    jobs = [(p.name.split("_")[1], str(p), valid[p.name.split("_")[1]]) for p in files]
+    files = sorted((comp.folder / s["file"] for s in top_series(comp)), key=lambda p: p.name)
+    jobs = [(p.name.split("_")[1], str(p), valid[p.name.split("_")[1]], str(comp.folder)) for p in files]
     with Pool(6) as pool:
         rounds = [r for part in pool.map(parse_casts, jobs, chunksize=1) for r in part]
     cache.parent.mkdir(parents=True, exist_ok=True)
@@ -675,18 +678,19 @@ def honesty(findings: list[dict]) -> dict:
 
 class Scout:
     """The whole scouting computation. Casts are cached; the rest takes about half a minute."""
-    def __init__(self, rounds: list | None = None):
+    def __init__(self, rounds: list | None = None, comp=None):
         import build as B
-        from parse import load_top_rounds
+        from parse import VCT, load_top_rounds
+        self.comp = comp or VCT
         self.series = {s["series_id"]: s for s in read_csv(DATA / "val" / "series.csv")}
         self.when = lambda s: self.series[s]["scheduled_start"]
-        self.U = load_casts()
+        self.U = load_casts(comp=self.comp)
         self.use = uses(self.U, self.when)
         self.pairs = forecast_pairs(self.use)
         self.Z = [x for x in self.pairs if not is_shared(x)]
         self.expect = Expect(self.Z)
         self.book = Book(self.U, self.use, self.when)
-        self.rounds = rounds if rounds is not None else load_top_rounds()
+        self.rounds = rounds if rounds is not None else load_top_rounds(comp=self.comp)
         self._regs: dict[str, object] = {}
         self.H = operator_rows(self.U, self.rounds, self.when, B.map_meta, B.Regions, B.position_at, B.dead_by)
         self.OW = operator_pairs(self.H)
@@ -776,7 +780,8 @@ class Writer:
 
     def team(self, t: str) -> dict:
         n = short_team(self.bk.teams[t])
-        return {"id": t, "name": n, "slug": self.B.slug(n), "full": self.B.display_team(self.bk.teams[t])}
+        # a name of only symbols ("^-^", in Game Changers) has no letters for a link: its id stands in
+        return {"id": t, "name": n, "slug": self.B.slug(n) or f"team-{t}", "full": self.B.display_team(self.bk.teams[t])}
 
     def opponent(self, s: str, t: str) -> str:
         o = self.bk.opp.get((s, t))
@@ -877,7 +882,7 @@ class Writer:
             pg["upTo"] = last
             (d / f"{pg['team']['slug']}.{m}.all.json").write_text(json.dumps(pg, ensure_ascii=False, separators=(",", ":")))
             index.setdefault(pg["team"]["slug"], {**pg["team"], "maps": {}})["maps"].setdefault(m, [])
-        C9 = next(t for t, n in self.bk.teams.items() if n == "Cloud9")
+        C9 = next(t for t, n in self.bk.teams.items() if n == self.sc.comp.focus)
         hon = honesty([x for p in pages for x in shown(p[4])])
         teams = sorted(index.values(), key=lambda e: (e["id"] != C9, e["name"].lower()))
         for e in teams:
@@ -889,14 +894,30 @@ class Writer:
         return summary
 
 
-def write_all(out: Path, rounds: list | None = None) -> None:
+def write_all(out: Path, rounds: list | None = None, comp=None) -> None:
     t = time.time()
-    sc = Scout(rounds)
+    out.mkdir(parents=True, exist_ok=True)
+    sc = Scout(rounds, comp)
     sc.repeats_cache = rep = sc.repeats()
     (out / "repeats.json").write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")))
     s = Writer(sc).write(out)
     print(f"  scout     {s['pages']} pages, Expect said {s['honesty']['said']}, came back {s['honesty']['cameBack']} ({time.time() - t:.0f}s)")
 
 
+def write_gc(out: Path) -> None:
+    """The second competition, Game Changers NA: the same scouting, from its own matches only, into derived/gc/."""
+    import build as B
+    from parse import GC, load_top_rounds
+    if not (GC.folder / "val").is_dir():
+        print(f"  gc        no Game Changers data at {GC.folder} (PRESNAP_GC_DATA_DIR); left out")
+        return
+    rounds = load_top_rounds(comp=GC)
+    B.fix_names(rounds)
+    write_all(out / GC.out, rounds, GC)
+
+
 if __name__ == "__main__":
-    write_all(OUT / "derived")
+    if sys.argv[1:] == ["gc"]:
+        write_gc(OUT / "derived")
+    else:
+        write_all(OUT / "derived")

@@ -1,0 +1,1335 @@
+{
+ "note": "Game Changers NA, the second test: the second session's reference numbers, counted again in its own code (copied here because internal/ never goes into a commit).",
+ "matches": 189,
+ "matches with rounds": 183,
+ "rounds": 9155,
+ "nights": 429,
+ "pages": 608,
+ "repeats": {
+  "agent": {
+   "group": "players",
+   "nextMatch": [
+    2284,
+    3136
+   ],
+   "everyoneElsesFavourite": [
+    418,
+    3136
+   ]
+  },
+  "operator": {
+   "group": "players",
+   "before": 0.792,
+   "nextMatch": [
+    1023,
+    1655
+   ]
+  },
+  "spot0": {
+   "group": "players",
+   "band": [
+    0.0,
+    0.4
+   ],
+   "before": 0.298,
+   "nextMatch": [
+    667,
+    4186
+   ],
+   "everyoneElsesFavourite": [
+    290,
+    2907
+   ]
+  },
+  "spot1": {
+   "group": "players",
+   "band": [
+    0.4,
+    0.5
+   ],
+   "before": 0.444,
+   "nextMatch": [
+    820,
+    2354
+   ],
+   "everyoneElsesFavourite": [
+    315,
+    2121
+   ]
+  },
+  "spot2": {
+   "group": "players",
+   "band": [
+    0.5,
+    0.6
+   ],
+   "before": 0.541,
+   "nextMatch": [
+    982,
+    2351
+   ],
+   "everyoneElsesFavourite": [
+    496,
+    2198
+   ]
+  },
+  "spot3": {
+   "group": "players",
+   "band": [
+    0.6,
+    0.7
+   ],
+   "before": 0.646,
+   "nextMatch": [
+    835,
+    1572
+   ],
+   "everyoneElsesFavourite": [
+    429,
+    1519
+   ]
+  },
+  "spot4": {
+   "group": "players",
+   "band": [
+    0.7,
+    0.8
+   ],
+   "before": 0.747,
+   "nextMatch": [
+    870,
+    1413
+   ],
+   "everyoneElsesFavourite": [
+    513,
+    1347
+   ]
+  },
+  "spot5": {
+   "group": "players",
+   "band": [
+    0.8,
+    1
+   ],
+   "before": 0.884,
+   "nextMatch": [
+    1125,
+    1515
+   ],
+   "everyoneElsesFavourite": [
+    764,
+    1460
+   ]
+  },
+  "site": {
+   "group": "plans",
+   "before": 0.556,
+   "nextMatch": [
+    1518,
+    3067
+   ],
+   "everyoneElsesFavourite": [
+    1455,
+    3055
+   ],
+   "pairs": 420,
+   "matches": 150
+  },
+  "spike": {
+   "group": "plans",
+   "before": 0.533,
+   "nextMatch": [
+    1000,
+    2306
+   ],
+   "everyoneElsesFavourite": [
+    1018,
+    2279
+   ],
+   "pairs": 657,
+   "matches": 143
+  },
+  "style": {
+   "slope": 0.59,
+   "correlation": 0.43,
+   "spread": 5.9,
+   "carried": 3.5,
+   "pairs": 288
+  },
+  "matches": 183,
+  "defenders": {
+   "group": "plans",
+   "before": 0.242,
+   "nextMatch": [
+    384,
+    2527
+   ],
+   "everyoneElsesFavourite": [
+    431,
+    2512
+   ],
+   "pairs": 397,
+   "matches": 146
+  },
+  "attackers": {
+   "group": "plans",
+   "before": 0.214,
+   "nextMatch": [
+    324,
+    2411
+   ],
+   "everyoneElsesFavourite": [
+    383,
+    2411
+   ],
+   "pairs": 397,
+   "matches": 149
+  },
+  "operator-side0": {
+   "group": "plans",
+   "before": 0.552,
+   "nextMatch": [
+    278,
+    573
+   ],
+   "everyoneElsesFavourite": [
+    243,
+    571
+   ],
+   "pairs": 155,
+   "matches": 89
+  },
+  "operator-spot0": {
+   "group": "plans",
+   "before": 0.313,
+   "nextMatch": [
+    106,
+    573
+   ],
+   "everyoneElsesFavourite": [
+    114,
+    571
+   ],
+   "pairs": 155,
+   "matches": 89
+  },
+  "operator-side1": {
+   "group": "plans",
+   "before": 0.538,
+   "nextMatch": [
+    204,
+    466
+   ],
+   "everyoneElsesFavourite": [
+    197,
+    466
+   ],
+   "pairs": 133,
+   "matches": 75
+  },
+  "operator-spot1": {
+   "group": "plans",
+   "before": 0.248,
+   "nextMatch": [
+    60,
+    466
+   ],
+   "everyoneElsesFavourite": [
+    66,
+    466
+   ],
+   "pairs": 133,
+   "matches": 75
+  }
+ },
+ "honesty": {
+  "findings": 1118,
+  "notUsed": 239,
+  "scored": 847,
+  "rounds": 7723,
+  "said": 3787,
+  "cameBack": 3925,
+  "plain": 4789,
+  "miss": 21.8
+ },
+ "4 or more in 10": {
+  "nextMatch": [
+   4632,
+   9205
+  ],
+  "everyoneElsesFavourite": [
+   2517,
+   8645
+  ]
+ },
+ "cloud9GcNights": {
+  "3.lotus.2972904": {
+   "operator": null,
+   "findings": [
+    {
+     "half": "defender",
+     "player": "Elab0rate",
+     "agent": "vyse",
+     "ability": "shear",
+     "place": "C Main",
+     "before": [
+      25,
+      36
+     ],
+     "others": [
+      160,
+      678
+     ],
+     "expect": 0.5331,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "Kestrel",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "B Site",
+     "before": [
+      19,
+      31
+     ],
+     "others": [
+      288,
+      888
+     ],
+     "expect": 0.5331,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "Elab0rate",
+     "agent": "vyse",
+     "ability": "razorvine",
+     "place": "B Site",
+     "before": [
+      16,
+      35
+     ],
+     "others": [
+      53,
+      633
+     ],
+     "expect": 0.3451,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "LunaFox",
+     "agent": "skye",
+     "ability": "guiding-light",
+     "place": "A Lobby",
+     "before": [
+      20,
+      30
+     ],
+     "others": [
+      13,
+      49
+     ],
+     "expect": 0.5331,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "Kestrel",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "A Lobby",
+     "before": [
+      16,
+      29
+     ],
+     "others": [
+      280,
+      929
+     ],
+     "expect": 0.4172,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "Elab0rate",
+     "agent": "vyse",
+     "ability": "shear",
+     "place": "A Lobby",
+     "before": [
+      15,
+      30
+     ],
+     "others": [
+      34,
+      686
+     ],
+     "expect": 0.4172,
+     "then": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "3.split.2972904": {
+   "operator": null,
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "Elab0rate",
+     "agent": "vyse",
+     "ability": "shear",
+     "place": "A Lobby",
+     "before": [
+      10,
+      19
+     ],
+     "others": [
+      6,
+      169
+     ],
+     "expect": 0.4172,
+     "then": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.haven.2972924": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     18,
+     20
+    ],
+    "expect": 0.8217,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "cypher",
+     "ability": "trapwire",
+     "place": "A Garden",
+     "before": [
+      43,
+      79
+     ],
+     "others": [
+      278,
+      1094
+     ],
+     "expect": 0.4135,
+     "then": [
+      2,
+      12
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.haven.2972931": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     11,
+     15
+    ],
+    "expect": 0.3956,
+    "then": [
+     0,
+     4
+    ]
+   },
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "cypher",
+     "ability": "trapwire",
+     "place": "C Lobby",
+     "before": [
+      47,
+      91
+     ],
+     "others": [
+      227,
+      1094
+     ],
+     "expect": 0.4157,
+     "then": [
+      5,
+      7
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.lotus.2972904": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     27,
+     27
+    ],
+    "expect": 0.8211,
+    "then": [
+     3,
+     3
+    ]
+   },
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      28,
+      42
+     ],
+     "others": [
+      0,
+      470
+     ],
+     "expect": 0.5331,
+     "then": [
+      11,
+      12
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "C Lobby",
+     "before": [
+      10,
+      22
+     ],
+     "others": [
+      29,
+      936
+     ],
+     "expect": 0.3451,
+     "then": [
+      4,
+      11
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.lotus.2972913": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     22,
+     24
+    ],
+    "expect": 0.8213,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      40,
+      54
+     ],
+     "others": [
+      0,
+      470
+     ],
+     "expect": 0.606,
+     "then": [
+      7,
+      8
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "C Lobby",
+     "before": [
+      14,
+      33
+     ],
+     "others": [
+      29,
+      943
+     ],
+     "expect": 0.3452,
+     "then": [
+      3,
+      7
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.lotus.2972924": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     18,
+     20
+    ],
+    "expect": 0.8217,
+    "then": [
+     0,
+     3
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "B Site",
+     "before": [
+      21,
+      44
+     ],
+     "others": [
+      14,
+      365
+     ],
+     "expect": 0.3455,
+     "then": [
+      4,
+      6
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      47,
+      62
+     ],
+     "others": [
+      0,
+      470
+     ],
+     "expect": 0.6075,
+     "then": [
+      12,
+      12
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "C Lobby",
+     "before": [
+      17,
+      40
+     ],
+     "others": [
+      29,
+      955
+     ],
+     "expect": 0.3455,
+     "then": [
+      7,
+      11
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.lotus.2972926": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     12,
+     17
+    ],
+    "expect": 0.3831,
+    "then": [
+     1,
+     1
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "B Site",
+     "before": [
+      25,
+      50
+     ],
+     "others": [
+      14,
+      365
+     ],
+     "expect": 0.4122,
+     "then": [
+      5,
+      9
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      59,
+      74
+     ],
+     "others": [
+      0,
+      470
+     ],
+     "expect": 0.6109,
+     "then": [
+      12,
+      12
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "C Lobby",
+     "before": [
+      25,
+      51
+     ],
+     "others": [
+      26,
+      962
+     ],
+     "expect": 0.3477,
+     "then": [
+      8,
+      12
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.lotus.2972936": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     14,
+     22
+    ],
+    "expect": 0.399,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "B Site",
+     "before": [
+      30,
+      59
+     ],
+     "others": [
+      14,
+      373
+     ],
+     "expect": 0.4171,
+     "then": [
+      6,
+      10
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      71,
+      86
+     ],
+     "others": [
+      0,
+      482
+     ],
+     "expect": 0.7412,
+     "then": [
+      8,
+      8
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "C Lobby",
+     "before": [
+      33,
+      63
+     ],
+     "others": [
+      28,
+      974
+     ],
+     "expect": 0.4171,
+     "then": [
+      3,
+      8
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "yunie",
+     "agent": "vyse",
+     "ability": "shear",
+     "place": "Attacker Side Spawn",
+     "before": [
+      39,
+      95
+     ],
+     "others": [
+      61,
+      678
+     ],
+     "expect": 0.3478,
+     "then": [
+      4,
+      8
+     ]
+    }
+   ]
+  },
+  "cloud9-gc.summit.2972926": {
+   "operator": {
+    "player": "marceline",
+    "before": [
+     12,
+     17
+    ],
+    "expect": 0.3831,
+    "then": [
+     2,
+     2
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Site",
+     "before": [
+      24,
+      24
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.7374,
+     "then": [
+      10,
+      10
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "A Garden",
+     "before": [
+      15,
+      20
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.6109,
+     "then": [
+      7,
+      8
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "yunie",
+     "agent": "deadlock",
+     "ability": "sonic-sensor",
+     "place": "B Site",
+     "before": [
+      11,
+      21
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.4122,
+     "then": [
+      4,
+      8
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Lobby",
+     "before": [
+      19,
+      19
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.7374,
+     "then": [
+      12,
+      12
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "sarie",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "A Lobby",
+     "before": [
+      7,
+      12
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.4122,
+     "then": [
+      2,
+      7
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "leelee",
+     "agent": "fade",
+     "ability": "prowler",
+     "place": "B Lobby",
+     "before": [
+      8,
+      18
+     ],
+     "others": [
+      0,
+      0
+     ],
+     "expect": 0.3477,
+     "then": [
+      2,
+      11
+     ]
+    }
+   ]
+  },
+  "flyquest-red.haven.2972883": {
+   "operator": {
+    "player": "edith",
+    "before": [
+     33,
+     40
+    ],
+    "expect": 0.8197,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "Jazzyk1ns",
+     "agent": "killjoy",
+     "ability": "alarmbot",
+     "place": "B Site",
+     "before": [
+      58,
+      99
+     ],
+     "others": [
+      3,
+      285
+     ],
+     "expect": 0.4161,
+     "then": [
+      8,
+      11
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "Jazzyk1ns",
+     "agent": "killjoy",
+     "ability": "turret",
+     "place": "C Garage",
+     "before": [
+      63,
+      108
+     ],
+     "others": [
+      36,
+      320
+     ],
+     "expect": 0.4161,
+     "then": [
+      6,
+      12
+     ]
+    },
+    {
+     "half": "defender",
+     "player": "melya",
+     "agent": "viper",
+     "ability": "poison-cloud",
+     "place": "C Link",
+     "before": [
+      47,
+      88
+     ],
+     "others": [
+      0,
+      147
+     ],
+     "expect": 0.4161,
+     "then": [
+      0,
+      10
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "Jazzyk1ns",
+     "agent": "killjoy",
+     "ability": "alarmbot",
+     "place": "C Lobby",
+     "before": [
+      38,
+      76
+     ],
+     "others": [
+      43,
+      265
+     ],
+     "expect": 0.4161,
+     "then": [
+      5,
+      8
+     ]
+    }
+   ]
+  },
+  "flyquest-red.pearl.2972883": {
+   "operator": {
+    "player": "edith",
+    "before": [
+     33,
+     40
+    ],
+    "expect": 0.8197,
+    "then": [
+     1,
+     1
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "evv",
+     "agent": "fade",
+     "ability": "haunt",
+     "place": "A Main",
+     "before": [
+      16,
+      21
+     ],
+     "others": [
+      58,
+      274
+     ],
+     "expect": 0.6053,
+     "then": [
+      7,
+      10
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "melya",
+     "agent": "killjoy",
+     "ability": "turret",
+     "place": "Mid Plaza",
+     "before": [
+      14,
+      23
+     ],
+     "others": [
+      30,
+      124
+     ],
+     "expect": 0.5352,
+     "then": [
+      8,
+      12
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "Jazzyk1ns",
+     "agent": "kay/o",
+     "ability": "zero-point",
+     "place": "A Restaurant",
+     "before": [
+      10,
+      22
+     ],
+     "others": [
+      8,
+      81
+     ],
+     "expect": 0.343,
+     "then": [
+      9,
+      12
+     ]
+    }
+   ]
+  },
+  "sen-otters.lotus.2972926": {
+   "operator": {
+    "player": "oasis",
+    "before": [
+     16,
+     16
+    ],
+    "expect": 0.8189,
+    "then": [
+     0,
+     2
+    ]
+   },
+   "findings": []
+  },
+  "sen-otters.split.2972926": {
+   "operator": {
+    "player": "oasis",
+    "before": [
+     16,
+     16
+    ],
+    "expect": 0.8189,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "attacker",
+     "player": "avery",
+     "agent": "fade",
+     "ability": "prowler",
+     "place": "Mid Bottom",
+     "before": [
+      6,
+      15
+     ],
+     "others": [
+      31,
+      212
+     ],
+     "expect": 0.3477,
+     "then": [
+      5,
+      10
+     ]
+    }
+   ]
+  },
+  "swimtrek-blue.haven.2972931": {
+   "operator": {
+    "player": "Bob",
+    "before": [
+     10,
+     20
+    ],
+    "expect": 0.3656,
+    "then": [
+     0,
+     0
+    ]
+   },
+   "findings": [
+    {
+     "half": "defender",
+     "player": "K0rupt",
+     "agent": "viper",
+     "ability": "toxic-screen",
+     "place": "A Sewer",
+     "before": [
+      7,
+      16
+     ],
+     "others": [
+      9,
+      253
+     ],
+     "expect": 0.3488,
+     "then": [
+      0,
+      0
+     ]
+    },
+    {
+     "half": "attacker",
+     "player": "K0rupt",
+     "agent": "viper",
+     "ability": "snake-bite",
+     "place": "A Lobby",
+     "before": [
+      7,
+      17
+     ],
+     "others": [
+      3,
+      157
+     ],
+     "expect": 0.3488,
+     "then": [
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "sarieLotusSmokeWallByMatch": [
+  [
+   "2026-05-29 Ghost Gaming",
+   0,
+   12
+  ],
+  [
+   "2026-06-03 Ghost Gaming",
+   5,
+   6
+  ],
+  [
+   "2026-07-13 ROSO GC",
+   11,
+   12
+  ],
+  [
+   "2026-07-27 The Spiders",
+   12,
+   12
+  ],
+  [
+   "2026-08-03 :3",
+   12,
+   12
+  ],
+  [
+   "2026-08-10 Revitalize GC",
+   7,
+   8
+  ],
+  [
+   "2026-08-12 Los Chudeles",
+   12,
+   12
+  ],
+  [
+   "2026-08-17 SEN Otters",
+   12,
+   12
+  ],
+  [
+   "2026-09-02 HIMMERS",
+   8,
+   8
+  ]
+ ],
+ "rounds played twice": [
+  {
+   "series": "2833684",
+   "map": "haven",
+   "round": 2
+  },
+  {
+   "series": "2934525",
+   "map": "pearl",
+   "round": 14
+  },
+  {
+   "series": "2934571",
+   "map": "split",
+   "round": 14
+  }
+ ],
+ "rounds played twice, VCT": [
+  {
+   "series": "2748744",
+   "map": "lotus",
+   "round": 11
+  }
+ ]
+}
