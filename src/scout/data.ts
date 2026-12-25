@@ -110,6 +110,14 @@ export const tenths = (x: number | null) => (x === null ? null : Math.floor(x * 
 export const plural = (n: number, w: string, ws = `${w}s`) => `${n} ${n === 1 ? w : ws}`;
 
 /** "Left out: 3 weaker habits and 1 that most teams share." */
+/** When this half has no habits and the other has some: where to look instead, "2 habits when they attack". */
+export function otherHalf(findings: Finding[], half: Half): { half: Half; words: string } | null {
+  if (findings.some((f) => f.side === half)) return null;
+  const other: Half = half === "defender" ? "attacker" : "defender";
+  const n = findings.filter((f) => f.side === other).length;
+  return n ? { half: other, words: `${plural(n, "habit")} when they ${other === "defender" ? "defend" : "attack"}` } : null;
+}
+
 export function leftOutWords(weaker: number, shared: number) {
   const parts = [weaker ? plural(weaker, "weaker habit") : "", shared ? `${shared} that most teams share` : ""].filter(Boolean);
   if (weaker === 0 && shared) parts[0] = `${plural(shared, "habit")} that most teams share`;

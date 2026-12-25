@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySide, label, leftOutWords, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks, keyOf } from "./data";
+import { bySide, label, leftOutWords, otherHalf, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks, keyOf } from "./data";
 
 const f = (o: Partial<Finding>): Finding => ({
   side: "defender", player: "s0m", agent: "viper", ability: "toxic-screen", official: "Toxic Screen", place: "A Sewer",
@@ -96,5 +96,17 @@ describe("keyOf: Opponents remembers only a page that loaded", () => {
   });
   it("never matches an address that asked for something else (a missing page keeps the last good one)", () => {
     expect(keyOf({ team, map: "haven", series: "2843069" })).not.toBe("fnatic.haven.1");
+  });
+});
+
+describe("a half with nothing in it points to the other", () => {
+  const f = (side: "defender" | "attacker") => ({ side }) as Finding;
+  it("names the other half's habits when this one has none", () => {
+    expect(otherHalf([f("attacker"), f("attacker")], "defender")).toEqual({ half: "attacker", words: "2 habits when they attack" });
+    expect(otherHalf([f("defender")], "attacker")).toEqual({ half: "defender", words: "1 habit when they defend" });
+  });
+  it("says nothing when this half has habits, or neither has", () => {
+    expect(otherHalf([f("defender"), f("attacker")], "defender")).toBeNull();
+    expect(otherHalf([], "attacker")).toBeNull();
   });
 });

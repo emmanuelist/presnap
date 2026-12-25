@@ -17,7 +17,7 @@ import { agentName } from "../table/panels";
 import { loadQuiet, mapTitle, type QuietIndex } from "../quiet/data";
 import { cellKey } from "../library/data";
 import {
-  bySide, fiveMarks, keyOf, label, leftOutWords, loadPage, nightOn, operatorWords, pageFor, readAddress, sentence, shortDate, stripTitle,
+  bySide, fiveMarks, keyOf, label, leftOutWords, loadPage, nightOn, operatorWords, otherHalf, pageFor, readAddress, sentence, shortDate, stripTitle,
   tenths, topLine, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
 } from "./data";
 import { lastScout, Nav, rememberScout } from "../nav";
@@ -92,6 +92,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   const shown = addr.shown && !all;
   const half = addr.half;
   const rows = page.findings.filter((f) => f.side === half);
+  const other = otherHalf(page.findings, half);
   const op = half === "defender" ? page.operator : null;
   const pick = typeof addr.pick === "number" ? rows[addr.pick] ?? null : null;
   const opOn = addr.pick === "op" && op ? op : null;
@@ -173,7 +174,13 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
               {phone && addr.pick === i && <Strip f={f} shown={shown} opponent={page.opponent} date={page.date} />}
             </li>
           ))}
-          {!rows.length && <li className="sc-none">No spot repeats often enough to plan around.</li>}
+          {!rows.length && (
+            <li className="sc-none">
+              No spot repeats often enough to plan around.
+              {/* inside a span: the rows' own buttons are the li's direct children */}
+              {other && <span>{" "}<button type="button" className="sc-other" onClick={() => set({ half: other.half, pick: null })}>{other.words}</button></span>}
+            </li>
+          )}
         </ol>
 
         {half === "attacker" && (

@@ -51,6 +51,9 @@
 .sc-num.is-none { align-self: center; font-size: 12px; white-space: normal; line-height: 1.2; }
 .is-shown .sc-num.is-expect b { font-size: 20px; color: var(--tb-soft); }
 .sc-none { padding: 16px 20px 4px; font: 400 15px/1.4 var(--sans); color: var(--tb-mute); }
+.sc-other { all: unset; cursor: pointer; padding: 12px 0; margin: -12px 0; /* a taller target, same line */ font: inherit; color: var(--tb-soft); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.3); }
+.sc-other:hover { color: var(--tb-text); }
+.sc-other:focus-visible { outline: 2px solid var(--tb-you); outline-offset: 2px; }
 .sc-site { margin-top: 12px; padding: 14px 0 2px; border-top: 1px solid rgb(255 255 255 / 0.08); font: 400 15px/1.4 var(--sans); color: var(--tb-soft); }
 .sc-site b { font-weight: 600; color: var(--tb-text); }
 .sc-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; }
