@@ -1,0 +1,9 @@
+format: 1
+id: round-desk
+name: Round desk
+description: Play Presnap's opening rounds and the rounds Cloud9 defended, mark each Fine or Problem, and hand a problem to the agent. A mark never changes which rounds are drills.
+server:
+  command: node
+  args: [.air/apps/round-desk.mjs]
+agent:
+  tools: model

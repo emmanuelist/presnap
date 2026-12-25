@@ -38,7 +38,7 @@ A player's habit comes back well above the guess; a team's plan doesn't. So Oppo
 - **JetBrains Air** ran the coding agent as a session inside WebStorm. It wrote the code, ran the tests and committed step by step. Air's IDE browser checked the still screens and caught a real bug: a dimming mask that was in the page but never drawn.
 - **A second agent session**, outside the IDE, wrote the briefs and reviewed each step on a clean copy. The log says what came from it.
 - **One person directs it:** chose the project's name and the look, and decides what gets published.
-<!-- ROUND DESK: add a line here once the user has approved it in WebStorm and it has been seen to render -->
+- **Round desk**, an Air app in this repo (`.air/apps/round-desk.yaml`): a panel in the WebStorm session that lists the 16 opening rounds and the 175 rounds Cloud9 defended. Each round opens in Presnap with one click and can be marked Fine or Problem, and a Problem goes to the agent, which checks the built round against the GRID match it came from. A mark never changes which rounds are drills. It needs the full data and `npm run dev`.
 <!-- PICTURE: one screenshot of the work in WebStorm and Air goes here -->
 
 What was used, job by job: [docs/JETBRAINS_LOG.md](docs/JETBRAINS_LOG.md). How it went: [AI_SHOWCASE.md](AI_SHOWCASE.md).

@@ -285,3 +285,18 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 - App tests (127), pipeline tests (45), the typecheck.
 - **Afterwards, the first screen on a far connection** (7a0d2e0): a small boot script starts the first round, its map and its pictures at once, and the four fonts the first screen uses are inside the CSS. The README gives both measurements and how each was taken.
 - **A fault in the test browser, not in Presnap:** in the WebKit that Playwright installs (webkit-2405), mouse clicks sometimes land in the wrong place. A click on the end screen's Next button failed on both the live build and the new one at 1440×900, although the button was under the pointer; the second session measured the error (an offset and a scale of about 1.11). Keys and touch work, so the WebKit checks use those.
+
+## 2026-12-25 (night): Round desk, an Air app (job 6)
+
+### JetBrains tools: what was used
+- **Air app:** `.air/apps/round-desk.yaml` starts `.air/apps/round-desk.mjs` (committed earlier in e464354), a small server that Air runs beside the session. Its view lists the 16 opening rounds or the 175 rounds Cloud9 defended. For each round it shows the facts from the built round file, a Play it button, a note field, and Fine, Problem and Ask the agent. Marks are kept outside git in `.awb/`.
+- **Air's approval:** Air would not start the app until the user allowed it. The request is a banner at the top of the building session's own view, with Allow Once, Always Allow in This Project and Deny. The first approvals went to other prompts. The second session found the right banner from the user's screenshot.
+- **Air's view checks:** `air-ide ui check` passed all six states of the view it was given before approval, the no-data one among them. Once approved, `air-ide app call round-desk show` answered RENDERED, and `air-ide ui screenshot` showed the view in the IDE's dark theme.
+- **IDE browser:** opened the first opening round's Play it address and read the page: Split, round 14, G2 Esports attacking MIBR, 6–7, the tape stops at 1:18, the same as the view says.
+- **Not checked:** the light theme. The view uses only Air's own components, with no colours of its own, but it was not switched to light and looked at, because that would change the user's IDE theme.
+
+### What came from the second Claude session
+- **The brief and the steps**, and the rule that only the user marks rounds. No round was marked here: the marks file does not exist yet.
+
+### Checked
+- The server's tests (11, on a made-up data folder): the lists, a round's facts, a mark kept across a restart, a broken marks file, refused ids and paths, no data, the protocol and that every part of the view is reachable.
