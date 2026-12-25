@@ -2,6 +2,11 @@
   "name": "presnap",
   "private": true,
   "version": "0.1.0",
+  "homepage": "https://presnap-valorant.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emmanuelist/presnap.git"
+  },
   "type": "module",
   "description": "Rehearse an opponent's real VALORANT rounds: the tape stops before they commit, you call the site, then see what they did and the evidence behind it.",
   "license": "MIT",
