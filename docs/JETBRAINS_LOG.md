@@ -235,7 +235,7 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ## 2026-12-24 (late): one look for every screen (from the second session)
 
 ### What came from the second Claude session
-- **A code patch, applied as given** (`one-language.patch`, commit 2e93698). The second session wrote it on a clean copy of 953efb4 after reviewing part B and job 3 (`internal/REVIEW-2B-3.md`), with pictures `one-*.png`. It fixes a sentence that contradicted itself on three-site maps, quiet-page ticks that vanished (Lotus B) and overflowed a phone, chip stacks sliding off the map at the end of a match, unreadable S and L hints, captions cut off at 1024, and attackers' names covering mid on a phone. It also gives every screen one look: the typewriter face only for the running clock, sentence case, and three colours with one meaning each.
+- **A code patch, applied as given** (`one-language.patch`, commit 42fa29f). The second session wrote it on a clean copy of c5cb7a0 after reviewing part B and job 3 (`internal/REVIEW-2B-3.md`), with pictures `one-*.png`. It fixes a sentence that contradicted itself on three-site maps, quiet-page ticks that vanished (Lotus B) and overflowed a phone, chip stacks sliding off the map at the end of a match, unreadable S and L hints, captions cut off at 1024, and attackers' names covering mid on a phone. It also gives every screen one look: the typewriter face only for the running clock, sentence case, and three colours with one meaning each.
 - I read the patch before applying it, then checked one round of call the site (Lotus round 20, the three-way case), one of stay or leave, and quiet sites for Lotus B at 390×844 (504 ticks, no overflow). No console errors.
 
 ### Done here after it
@@ -267,7 +267,7 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ## 2026-12-24 (night): the online demo, a static site (job 5 and its review)
 
 ### JetBrains tools: what was used
-- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (59823de, fe940a1).
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (fb3762a, 0565955).
 - **IDE browser:** not used. Each pass plays the three opening matches by keys and reloads 13 pages at several sizes, in Chromium and in WebKit, so it ran in Playwright scripts.
 - **Not mine:** `.idea/jsLibraryMappings.xml` is still left out of every commit.
 
@@ -282,13 +282,13 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ### Checked
 - On the built demo, Chromium at 1440×900 and 390×664 and WebKit at 1440×900 and 375×553: the three opening matches to their end screens, 13 pages each reloaded, no console errors, no 404s, no outside requests, no sideways scroll, and the question and keys inside the window at every call.
 - App tests (127), pipeline tests (45), the typecheck.
-- **Afterwards, the first screen on a far connection** (7a0d2e0): a small boot script starts the first round, its map and its pictures at once, and the four fonts the first screen uses are inside the CSS. The README gives both measurements and how each was taken.
+- **Afterwards, the first screen on a far connection** (980de00): a small boot script starts the first round, its map and its pictures at once, and the four fonts the first screen uses are inside the CSS. The README gives both measurements and how each was taken.
 - **A fault in the test browser, not in Presnap:** in the WebKit that Playwright installs (webkit-2405), mouse clicks sometimes land in the wrong place. A click on the end screen's Next button failed on both the live build and the new one at 1440×900, although the button was under the pointer; the second session measured the error (an offset and a scale of about 1.11). Keys and touch work, so the WebKit checks use those.
 
 ## 2026-12-25 (night): Round desk, an Air app (job 6)
 
 ### JetBrains tools: what was used
-- **Air app:** `.air/apps/round-desk.yaml` starts `.air/apps/round-desk.mjs` (committed earlier in e464354), a small server that Air runs beside the session. Its view lists the 16 opening rounds or the 175 rounds Cloud9 defended. For each round it shows the facts from the built round file, a Play it button, a note field, and Fine, Problem and Ask the agent. Marks are kept outside git in `.awb/`.
+- **Air app:** `.air/apps/round-desk.yaml` starts `.air/apps/round-desk.mjs` (committed earlier in 743b8db), a small server that Air runs beside the session. Its view lists the 16 opening rounds or the 175 rounds Cloud9 defended. For each round it shows the facts from the built round file, a Play it button, a note field, and Fine, Problem and Ask the agent. Marks are kept outside git in `.awb/`.
 - **Air's approval:** Air would not start the app until the user allowed it. The request is a banner at the top of the building session's own view, with Allow Once, Always Allow in This Project and Deny. The user's first approvals did not reach it. The second session found the right banner from the user's screenshot.
 - **Air's view checks:** `air-ide ui check` passed all six states of the view it was given before approval, the no-data one among them. Once approved, `air-ide app call round-desk show` answered RENDERED, and `air-ide ui screenshot` showed the view in the IDE's dark theme.
 - **IDE browser:** opened the first opening round's Play it address and read the page: Split, round 14, G2 Esports attacking MIBR, 6–7, the tape stops at 1:18, the same as the view says.
@@ -303,7 +303,7 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ## 2026-12-25 (early morning): the plant time in the text (job 9)
 
 ### JetBrains tools: what was used
-- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (8eea83c).
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (55ed847).
 - **Round desk:** the user approved the app in the session's banner and tried its buttons; the marks were saved.
 
 ### What came from the second Claude session
@@ -322,7 +322,7 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ## 2026-12-25 (morning): ready to be judged (job 12)
 
 ### JetBrains tools: what was used
-- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (166cb16, 72997b8, 77c0c16, 3a272cb, 5856a28 and this entry's commit). Nothing pushed.
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (6a66267, 6581b56, 083ca0d, 80fa5f7, 6b5a49f and this entry's commit). Nothing pushed.
 - **IDE browser:** not used. The checks time the first screen through a slow proxy in two engines and measure layout shifts, so they ran in Playwright.
 
 ### What came from the second Claude session
