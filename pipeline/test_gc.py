@@ -31,6 +31,22 @@ class Apart(unittest.TestCase):
         w.B = B
         self.assertEqual([w.team("4557")["slug"], w.team("55261")["slug"]], ["team-4557", "3"])
 
+    def test_a_loose_piece_off_the_main_floor_is_dropped(self):
+        import build as B
+        n = 192
+        hits = [0] * (n * n)
+        for j in range(40, 120):
+            for i in range(40, 120):
+                hits[j * n + i] = 5          # the floor
+        for j in range(60, 70):
+            for i in range(150, 160):
+                hits[j * n + i] = 2          # a piece 30 cells away
+        hits[50 * n + 121] = 1               # 2 cells off the floor: still the floor (the closing reach)
+        kept = B.main_floor(hits, n)
+        self.assertEqual(sum(1 for h in kept[60 * n + 150:60 * n + 160] if h), 0)
+        self.assertEqual(kept[50 * n + 121], 1)
+        self.assertEqual(sum(kept), sum(hits) - 2 * 100)
+
     def test_two_competitions_two_caches_two_folders(self):
         self.assertNotEqual(P.VCT.rounds_cache, P.GC.rounds_cache)
         self.assertNotEqual(P.VCT.casts_cache, P.GC.casts_cache)

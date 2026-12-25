@@ -909,16 +909,17 @@ def write_all(out: Path, rounds: list | None = None, comp=None) -> None:
     print(f"  scout     {s['pages']} pages, Expect said {s['honesty']['said']}, came back {s['honesty']['cameBack']} ({time.time() - t:.0f}s)")
 
 
-def write_gc(out: Path) -> None:
+def write_gc(out: Path):
     """The second competition, Game Changers NA: the same scouting, from its own matches only, into derived/gc/."""
     import build as B
     from parse import GC, load_top_rounds
     if not (GC.folder / "val").is_dir():
         print(f"  gc        no Game Changers data at {GC.folder} (PRESNAP_GC_DATA_DIR); left out")
-        return
+        return None
     rounds = load_top_rounds(comp=GC)
     B.fix_names(rounds)
     write_all(out / GC.out, rounds, GC)
+    return rounds, GC.folder
 
 
 if __name__ == "__main__":

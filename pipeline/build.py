@@ -134,6 +134,35 @@ def walkable_grid(rounds: list[Round], frame: Frame, n: int = GRID_CELLS) -> tup
     return hits, samples
 
 
+def main_floor(hits: list[int], n: int) -> list[int]:
+    """Only the piece that holds most of the floor: cells within the floor's closing reach of each other
+    (2 cells at 192, as src/table/slab.ts closes it) are one piece. For maps only Game Changers plays
+    (Summit), where a few stray positions stand off the map as a loose piece."""
+    reach = max(1, round(2 * n / 192))
+    on = [k for k in range(n * n) if hits[k]]
+    piece = {}
+    pieces = []
+    for k in on:
+        if k in piece:
+            continue
+        stack, comp = [k], []
+        piece[k] = len(pieces)
+        while stack:
+            c = stack.pop()
+            comp.append(c)
+            i, j = c % n, c // n
+            for dj in range(-reach, reach + 1):
+                for di in range(-reach, reach + 1):
+                    a, b = i + di, j + dj
+                    q = b * n + a
+                    if 0 <= a < n and 0 <= b < n and hits[q] and q not in piece:
+                        piece[q] = len(pieces)
+                        stack.append(q)
+        pieces.append(comp)
+    big = max(range(len(pieces)), key=lambda p: sum(hits[c] for c in pieces[p]), default=None)
+    return [h if piece.get(k) == big else 0 for k, h in enumerate(hits)]
+
+
 def encode_grid(hits: list[int], n: int) -> str:
     """Log-scaled density, one byte per cell, base64."""
     top = max(hits) or 1
@@ -556,12 +585,14 @@ def play_order(call: list[dict], stay: list[dict]) -> list[dict]:
     return [call[0], stay[0], *call[1:k], *call[k:], *stay[1:]]
 
 
-def build_map(name: str, rounds: list[Round]) -> dict:
+def build_map(name: str, rounds: list[Round], main_only: bool = False) -> dict:
     m = map_meta(name)
     frame = Frame(m)
     on_map = [r for r in rounds if r.map == name]
     hits, samples = walkable_grid(on_map, frame)
     fine, _ = walkable_grid(on_map, frame, FINE_CELLS)
+    if main_only:  # loose pieces off the main floor are dropped (maps only Game Changers plays)
+        hits, fine = main_floor(hits, GRID_CELLS), main_floor(fine, FINE_CELLS)
     sites, callouts = [], []
     for c in m["callouts"]:
         u, v = frame(c["location"]["x"], c["location"]["y"])
@@ -749,13 +780,32 @@ def main() -> None:
     # the scouting page: every opponent's habits, the night before each match (scout.py)
     import scout
     scout.write_all(out, rounds)
-    scout.write_gc(out)  # the second competition, Game Changers NA, into derived/gc/, when its data is there
+    gc = scout.write_gc(out)  # the second competition, Game Changers NA, into derived/gc/, when its data is there
 
     # the map as a model: heights and paths, then two pictures per map (ground.py, floor.mjs)
     import ground
     maps = sorted(F)
     ground.write_all(OUT / "cache" / "ground", rounds, maps)
     ground.draw_all(out, OUT / "cache" / "ground", maps)
+
+    # maps only Game Changers plays (Summit): the same steps from its own rounds; the others keep their pictures
+    if gc:
+        gc_maps(out, *gc, have=maps)
+
+
+def gc_maps(out: Path, rounds: list[Round], folder: Path, have: list[str] | None = None) -> list[str]:
+    import ground
+    """Maps in the second competition that VCT doesn't have: their file and pictures, from that competition's rounds."""
+    have = have if have is not None else sorted(p.stem[6:] for p in out.glob("quiet-*.json"))  # VCT's maps: each has a quiet sites file
+    new = sorted({r.map for r in rounds if r.map} - set(have))
+    if not new:
+        return new
+    on = [r for r in rounds if r.map in new]
+    for name in new:
+        (out / f"map-{name}.json").write_text(json.dumps(build_map(name, on, main_only=True), separators=(",", ":")))
+    ground.write_all(OUT / "cache" / "ground", on, new, folder)
+    ground.draw_all(out, OUT / "cache" / "ground", new)
+    return new
 
 
 if __name__ == "__main__":

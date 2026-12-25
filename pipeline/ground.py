@@ -82,11 +82,11 @@ def _heights(args) -> list[tuple[str, float, float, float]]:
     return out
 
 
-def heights(rounds) -> dict[str, list[tuple[float, float, float]]]:
-    """Game-unit (x, y, z) per map, every top-level match."""
+def heights(rounds, folder: Path | None = None) -> dict[str, list[tuple[float, float, float]]]:
+    """Game-unit (x, y, z) per map, every match given (the supplements in folder: VCT's, or Game Changers')."""
     games = {r.game: r.map for r in rounds}
     series = sorted({r.series for r in rounds})
-    files = [(build.DATA / "val-ability-supplements" / f"{s}.jsonl.zst", games) for s in series]
+    files = [((folder or build.DATA) / "val-ability-supplements" / f"{s}.jsonl.zst", games) for s in series]
     files = [a for a in files if a[0].exists()]
     by: dict[str, list] = defaultdict(list)
     with Pool(6) as pool:
@@ -96,11 +96,13 @@ def heights(rounds) -> dict[str, list[tuple[float, float, float]]]:
     return by
 
 
-def write_all(cache: Path, rounds, maps) -> dict:
-    """Write <map>.paths, <map>.heights and ground.json (the scale per map) into cache; return the summary."""
+def write_all(cache: Path, rounds, maps, folder: Path | None = None) -> dict:
+    """Write <map>.paths, <map>.heights and ground.json (the scale per map) into cache; return the summary.
+    ground.json keeps the maps it already has, so a second competition's maps add to it."""
     cache.mkdir(parents=True, exist_ok=True)
-    by = heights(rounds)
-    info = {}
+    by = heights(rounds, folder)
+    old = cache / "ground.json"
+    info = json.loads(old.read_text()) if old.exists() else {}
     for name in maps:
         m = build.map_meta(name)
         frame = build.Frame(m)
