@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatClock } from "../tape";
 import { aside, comparison, countSite, headline, heroIndex, mapPoint, type EndRound, type QuietTable } from "./story";
 
 const R = (n: number, site: "A" | "B" | "C", quiet: ("A" | "B" | "C")[], extra: Partial<EndRound> = {}): EndRound => ({
@@ -54,7 +55,7 @@ describe("the text beside it", () => {
     })];
     expect(aside(rs, ctx)).toEqual({
       heading: "On Ascent, quiet isn't safe.",
-      text: ["All seven similar rounds said A.", "Cloud9 kept OXY on B anyway.", "G2 planted there with 0:05 left, and Cloud9 defused it and won the round."],
+      text: ["All seven similar rounds said A.", "Cloud9 kept OXY on B anyway.", "G2 planted there with 0:06 left, and Cloud9 defused it and won the round."],
     });
   });
   it("a hit on a site rarely planted when quiet; nobody there; six of seven", () => {
@@ -63,6 +64,13 @@ describe("the text beside it", () => {
       heading: "Quiet isn't always safe.",
       text: ["Six of the seven similar rounds said B.", "Cloud9 had nobody there.", "G2 planted there with 0:41 left, and it went off."],
     });
+  });
+  it("says the plant time as the running clock shows it, never 0:00 with a minute left", () => {
+    const said = (plantLeft: number) => aside([R(4, "A", ["A"], { footage: { site: "B", agree: 6, of: 7 }, plantLeft })], { ...ctx, share: () => 0.07 }).text[2];
+    expect(said(59.95)).toContain("with 1:00 left");
+    expect(said(59.5)).toContain("with 1:00 left");
+    expect(said(119.6)).toContain("with 2:00 left");
+    for (const s of [0, 0.04, 5.17, 30, 41, 59.99, 60.01, 87.25]) expect(said(s)).toContain(`with ${formatClock(s)} left`);
   });
   it("map point: 12 and ahead, or ahead in overtime", () => {
     expect(mapPoint(R(1, "A", [], { score: { attack: 12, defend: 10 } }))).toBe(true);

@@ -1,6 +1,7 @@
 // The end of a match, in words. Every rule here is from the brief (JOB-2B, B4) and tested.
 // Never say quiet was safe, or that leaving defenders there cost the round: that doesn't hold.
 
+import { formatClock } from "../tape";
 import type { Site } from "../types";
 
 export type EndRound = {
@@ -27,7 +28,6 @@ const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 export const word = (n: number) => WORDS[n] ?? String(n);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-export const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.round(Math.max(0, s)) % 60).padStart(2, "0")}`;
 
 /** Rounds where the spike went to a quiet site. */
 export const hits = (rs: EndRound[]) => rs.filter((r) => r.quiet.includes(r.site));
@@ -96,7 +96,7 @@ export function aside(rs: EndRound[], c: Context): { heading: string; text: stri
     text: [
       f.agree === f.of ? `All ${word(f.of)} similar rounds said ${f.site}.` : `${cap(word(f.agree))} of the ${word(f.of)} similar rounds said ${f.site}.`,
       kept.length ? `${c.defend} kept ${list(kept)} on ${s} anyway.` : `${c.defend} had nobody there.`,
-      `${c.attack} planted there with ${clock(hero.plantLeft)} left, and ${end}.`,
+      `${c.attack} planted there with ${formatClock(Math.max(0, hero.plantLeft))} left, and ${end}.`,
     ],
   };
 }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { StayDrill } from "../types";
+import { formatClock } from "../tape";
 import { came, midWords, weigh, whatHappened, whoYouAre } from "./story";
 
-// Ascent round 8, G2 v Cloud9: OXY alone on quiet B, one in mid; G2 planted B with 0:05 left, defused.
+// Ascent round 8, G2 v Cloud9: OXY alone on quiet B, one in mid; G2 planted B with 0:06 left, defused.
 function round(over: Partial<StayDrill["stay"]> = {}, rest: Partial<StayDrill> = {}): StayDrill {
   return {
     attack: { id: "a", name: "G2 Esports" }, defend: { id: "d", name: "Cloud9" },
@@ -60,7 +61,7 @@ describe("the one sentence: four cases", () => {
 
 describe("what happened", () => {
   it("stayed, and the defenders defused", () => {
-    expect(whatHappened(round())).toBe("OXY stayed. G2 planted B with 0:05 left, and Cloud9 defused it and won the round.");
+    expect(whatHappened(round())).toBe("OXY stayed. G2 planted B with 0:06 left, and Cloud9 defused it and won the round.");
     expect(came(round())).toBe(true);
   });
   it("left, and the attackers won", () => {
@@ -70,6 +71,14 @@ describe("what happened", () => {
   });
   it("killed before the 15 s were up", () => {
     const d = round({ did: "died" }, { kills: [{ t: 25.9, killer: "k", victim: "oxy", weapon: null, at: null }] });
-    expect(whatHappened(d)).toBe("OXY was killed 6 s later. G2 planted B with 0:05 left, and Cloud9 defused it and won the round.");
+    expect(whatHappened(d)).toBe("OXY was killed 6 s later. G2 planted B with 0:06 left, and Cloud9 defused it and won the round.");
+  });
+  it("says the plant time as the running clock shows it, never 0:00 with a minute left", () => {
+    const at = (t: number) => whatHappened(round({}, { plant: { t, player: "p", site: "B", at: [0.2, 0.3] } }));
+    expect(at(100 - 59.95)).toContain("with 1:00 left");
+    expect(at(100 - 59.5)).toContain("with 1:00 left");
+    expect(at(100 - 5.1)).toContain("with 0:06 left");
+    expect(whatHappened(round({}, { roundClock: 140, plant: { t: 140 - 119.6, player: "p", site: "B", at: [0.2, 0.3] } }))).toContain("with 2:00 left");
+    for (const t of [0, 12.34, 40.05, 40.5, 59.99, 70.01, 94.9, 99.96]) expect(at(t)).toContain(`with ${formatClock(100 - t)} left`);
   });
 });

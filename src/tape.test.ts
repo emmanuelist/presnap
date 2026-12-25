@@ -62,6 +62,11 @@ describe("counts", () => {
 });
 
 describe("formatClock rounding", () => {
+  it("rounds up to the next whole second, so a minute and a bit less is 1:00", () => {
+    expect(formatClock(59.95)).toBe("1:00");
+    expect(formatClock(59.5)).toBe("1:00");
+    expect(formatClock(119.6)).toBe("2:00");
+  });
   it("reads a stop at 19.98 s the same as the running clock does (1:20, not 1:21)", () => {
     expect(formatClock(100 - 19.98)).toBe("1:20");
     expect(formatClock(clockAt(19.98, 100, null).seconds)).toBe("1:20");

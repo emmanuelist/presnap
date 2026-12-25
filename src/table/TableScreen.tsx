@@ -15,7 +15,6 @@ import { zoneCanvas } from "./zones";
 import { zoneLabelSpot } from "./zoneLabel";
 import { StayAsk, StayLand, StayResultPanel, StayStartPanel } from "../stay/StayPanels";
 import { didWord } from "../stay/story";
-import { clock as spokenClock } from "../end/story";
 import { floorBox, textW, useSize } from "./measure";
 import "./table.css";
 import { Nav } from "../nav";
@@ -346,9 +345,8 @@ export function TableScreen(props: Props) {
   }, [cam, plantShown, plantsShown, drill, looks.length, chipR, chipTh, chipC]);
   // each stack and its count, as a box the name tags keep off
   const chipFont = `700 ${phone ? 17 : 24}px "IBM Plex Sans Condensed"`;
-  // the stay answer names the plant: "planted, 0:05 left"
-  // seconds left as the sentences say them (rounded), not as the running clock shows them
-  const plantText = sd && phase === "result" && !phone ? `planted, ${spokenClock(drill.roundClock - drill.plant.t)} left` : null;
+  // the stay answer names the plant: "planted, 0:06 left", as the running clock showed it
+  const plantText = sd && phase === "result" && !phone ? `planted, ${formatClock(Math.max(0, drill.roundClock - drill.plant.t))} left` : null;
   const plantLabel = useMemo(() => {
     const q = stacks.find((x) => x.chips.some((c) => c.real));
     if (!plantText || !q) return null;
@@ -547,7 +545,7 @@ export function TableScreen(props: Props) {
           note={phase === "rewind"
             ? <>Back to <span className="num">{freezeClock}</span>, where you chose.</>
             : answered
-              ? <>{planter} plants with <span className="num">{spokenClock(drill.roundClock - drill.plant.t)}</span> left</>
+              ? <>{planter} plants with <span className="num">{formatClock(Math.max(0, drill.roundClock - drill.plant.t))}</span> left</>
               : <>The real round, at <span className="num">{props.speed}×</span></>} />
       )}
       {phase === "call" && !sd && (

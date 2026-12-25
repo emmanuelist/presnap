@@ -2,7 +2,8 @@
 // Never say safe, right, wrong or correct: even with three in mid, a quiet site was planted only
 // about a third of the time, so a drill that scored the result would teach "always leave".
 
-import { clock, word } from "../end/story";
+import { word } from "../end/story";
+import { formatClock } from "../tape";
 import { shortTeam } from "../teams";
 import type { Cell, StayDrill } from "../types";
 
@@ -48,7 +49,7 @@ export function weigh(stay: boolean, d: StayDrill): string {
 }
 
 /**
- * What the real defender did, and how the round went: "OXY stayed. G2 planted B with 0:05 left,
+ * What the real defender did, and how the round went: "OXY stayed. G2 planted B with 0:06 left,
  * and Cloud9 defused it and won the round." A defender who died: "OXY was killed 6 s later."
  */
 export function whatHappened(d: StayDrill): string {
@@ -58,7 +59,7 @@ export function whatHappened(d: StayDrill): string {
     ? `${you.name} was killed ${Math.max(1, Math.round(killed.t - d.freezeAt))} s later.`
     : `${you.name} ${did === "left" ? "left" : "stayed"}.`;
   const a = shortTeam(d.attack.name), def = shortTeam(d.defend.name);
-  const planted = `${a} planted ${d.plant.site} with ${clock(d.roundClock - d.plant.t)} left`;
+  const planted = `${a} planted ${d.plant.site} with ${formatClock(Math.max(0, d.roundClock - d.plant.t))} left`;
   const end = d.outcome.attackersWon
     ? ", and won the round."
     : d.outcome.how === "defused" ? `, and ${def} defused it and won the round.` : `, and ${def} won the round.`;
