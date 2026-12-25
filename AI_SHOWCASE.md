@@ -21,6 +21,7 @@ The checker was not fully independent. The rules for breaking ties (which spot i
 ## 3. What the checker caught
 
 - **A page that passed its tests and showed nothing.** Opened directly or reloaded, the Opponents page drew an empty table. Adding the navigation had made React replace the map's element while the size hook kept measuring the old one at zero. The tests passed throughout; the checker found it by loading the page. Fixed in `a4defc4`.
+- **A wrong time that passed 144 tests.** The checker played the opening rounds and compared them with the GRID source files in its own code. The answer said "0:00 left" for a spike planted with a full minute left, because its clock rounded the seconds but not the minutes, in 16 of 2,561 rounds. Every plant time now uses the running clock's rule: `8eea83c`.
 - **A typed-in number.** The page said a slow team stays slow "by about 4 seconds". Nothing computed it. It is now worked out in the pipeline (3.6 s, from 216 team-and-match pairs) and tested against the checker's figure: `378bdda`.
 - **Its own mistake.** The checker's briefs said 130 matches. 130 were provided, but one (Paper Rex v Gen.G) has no valid game, so 129 have rounds, and every count now says 129: `d5257ea`.
 - **And the other way round.** Late on, a WebKit test of the end screen failed after a speed change, and the builder suspected its own work. The checker found the fault in the test browser itself: its mouse clicks landed in the wrong place on a blank page too. The builder confirmed it on the build from before the change: `84327b2`.
@@ -28,8 +29,6 @@ The checker was not fully independent. The rules for breaking ties (which spot i
 ## 4. The person decided
 
 The agents proposed; the person chose. They picked the name Presnap from options the builder had checked against GitHub, in Air's own question prompt (`docs/JETBRAINS_LOG.md`), and the Table layout from three designs. They looked at the first map and asked for something more dramatic and more real. They saw the stone model that came next, asked whether going hyperrealistic would help, heard the trade-off, and chose to keep the stone map (`17c00bf`). And nothing went public without them: the demo went online only after they said yes, and only on the condition that the review's fixes passed first.
-
-<!-- ROUND DESK, held: the opening rounds the user played and marked in Round desk go here only after they have really marked them, with the real count. -->
 
 ## What we would do again, and what we wouldn't
 

@@ -300,3 +300,19 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 
 ### Checked
 - The server's tests (11, on a made-up data folder): the lists, a round's facts, a mark kept across a restart, a broken marks file, refused ids and paths, no data, the protocol and that every part of the view is reachable.
+
+## 2026-12-25 (early morning): the plant time in the text (job 9)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (8eea83c).
+- **Round desk:** the user approved the app in the session's banner and used its Fine button, and the marks were saved. Those marks show that the buttons work. They are not a review of the rounds.
+
+### What came from the second Claude session
+- **The fault and the fix to make.** It played the 16 opening rounds to their answers and compared them with the GRID files in its own code. The answer text said "0:00 left" for a spike planted with 59.5 to 60 s left, in 16 of 2,561 rounds, three of them in the demo. The text's clock also rounded differently from the running clock, a second apart in 1,169 rounds.
+
+### What was built
+- **One clock for plant times:** the end-of-match story, the stay answer and the Table's plant label now use the running clock's rule (`formatClock`), and the old rounded clock is gone. Ascent round 8's plant, 5.17 s before the end, now reads "0:06 left", as the running clock showed it.
+
+### Checked
+- Tests first: 59.95 s and 59.5 s read "1:00", 119.6 s reads "2:00", and for both kinds of round the time in the text equals the running clock's for the same number. They failed before the fix with "0:00".
+- App tests (147), pipeline tests (45), the typecheck.
