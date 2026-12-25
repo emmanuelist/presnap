@@ -2,6 +2,18 @@
 
 Presnap was built by one person and two AI agent sessions. One agent built: it ran as a JetBrains Air session inside WebStorm, wrote the code, ran the tests and committed step by step. The other checked: it worked outside the IDE, wrote the briefs, computed the numbers again on its own, and reviewed each step on a clean copy. The person set the goal, chose the name and the look, and decided what went public. Five moments, each with the commit or file that shows it.
 
+## What WebStorm and JetBrains Air did
+
+| Tool | What it did here | Where to see it |
+|---|---|---|
+| WebStorm | The project's IDE: it made the project model when the folder was opened, and hosted the agent session from the first commit to the last | `.idea/`, the log's first entry |
+| WebStorm run configurations | Five shared ones, written as files by the agent: Data — build drills, Dev server, Tests, Pipeline tests, Typecheck | `.idea/runConfigurations/` |
+| JetBrains Air, the agent session | Wrote the app and the pipeline, ran the tests, and made every commit | the git history |
+| Air's question prompt | Where the person picked the name Presnap, from five options the agent had checked against GitHub | the log's first entry |
+| Air's IDE browser | Checked the screens that hold still, and caught a dimming mask that was in the page but never drawn; the dimming became a canvas | `890947d` |
+| Air apps | Round desk: lists the opening rounds and the 175 Cloud9 defended, opens each in Presnap, keeps a Fine or Problem mark, and hands a problem to the agent. Air kept it off until the person allowed it in a banner | `.air/apps/round-desk.yaml`, `cebd459` |
+| What they couldn't do for us | The IDE browser stops animating when its tab is hidden, so the timed checks ran in Playwright. WebStorm's inspections weren't reachable from the session, so no inspection results are claimed. Junie was not used | [docs/JETBRAINS_LOG.md](docs/JETBRAINS_LOG.md) |
+
 ## 1. The idea died on the data
 
 The first idea was that a team's habits could be found in the data and drilled before match day. Before the scouting page was briefed, the checker tested that on every match. It named each habit from a team's earlier matches only, then counted it in the next match, against what everyone else does most in the same place. The builder then rebuilt those numbers in the pipeline.
@@ -41,3 +53,5 @@ Again: a checker that computes the same numbers in its own code, and tests that 
 Not again: letting the builder take its tie rules from the checker's first version, which cost us the claim of a fully independent check. And trusting a green test run to mean a page draws: the empty Opponents page passed every test. Now each screen is rendered and looked at before it counts as done.
 
 The log of what was used, job by job, is [docs/JETBRAINS_LOG.md](docs/JETBRAINS_LOG.md). The method and every number are in [docs/METHOD.md](docs/METHOD.md).
+
+The checker also filmed the video from the running app, with a synthetic narrator.
