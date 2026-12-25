@@ -18,21 +18,20 @@ A running record of what WebStorm and JetBrains Air were used for while building
   - set up the repo (git, MIT licence, ignore rules that keep GRID data and `internal/` out)
   - copied the 27 G2 feeds and `meta/` tables to a folder beside the project, verified by SHA-256
   - wrote the Python pipeline that streams GRID feeds and builds drills outside the repo
-  - found three data problems by measurement, not assumption (see README, "Data caveats"):
+  - found three data problems by measurement, not assumption (see [docs/METHOD.md](METHOD.md#data-caveats-found-while-building), "Data caveats found while building"):
     - the first seconds after barrier drop are unreliable
     - long buy phases can misplace the round start
     - a candidate round against Cloud9 was an outlier (its 15 look-alikes went A 13 times), so it was dropped as a drill
   - built the React drill UI and rendered it at desktop (1440×900) and phone (390×844) sizes. It played both the right and the wrong call through to the result, and fixed what the screenshots showed: a doubled clock, wasted map space, colliding names, trail clutter.
 - **How we know:** the `air-ide whoami` output above. The session's prompts and tool calls live in Air's session history.
 
-### Not yet used, worth trying next
-- Air's **IDE browser** (`air-ide` browser pages) for checking the running app inside the IDE. This session used a separate Playwright browser for screenshots.
-- WebStorm's **run configurations** for `npm run data` / `npm run dev`, and its **test runner** for `vitest`.
-- **Junie**, if a second agent is useful for review.
+### Worth trying next, and what became of it
+- Air's **IDE browser**: used from job 1 on for the screens that hold still, where it caught a real bug; the timed checks stayed in Playwright (see below).
+- WebStorm's **run configurations**: five, committed in `.idea/runConfigurations/`. Its test runner was not used; the tests ran from the session's terminal.
+- **Junie**: not used.
 
 ### Done by the user in the IDE
 - Opened the project in WebStorm (creating `.idea/`) and started the Air session.
-- *(Add anything else done by hand: inspections, refactors, debugging.)*
 
 ---
 
@@ -319,3 +318,23 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 
 ## 2026-12-25 (morning): Round desk in the write-ups (job 10)
 - The README's JetBrains section shows Round desk's view as Air rendered it before any marks (`docs/round-desk.png`, from the session's own screenshot), and AI_SHOWCASE.md tells its part in one short section.
+
+## 2026-12-25 (morning): ready to be judged (job 12)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only (166cb16, 72997b8, 77c0c16, 3a272cb, 5856a28 and this entry's commit). Nothing pushed.
+- **IDE browser:** not used. The checks time the first screen through a slow proxy in two engines and measure layout shifts, so they ran in Playwright.
+
+### What came from the second Claude session
+- **The brief** (`internal/JOB-12.md` and `JOB-12B.md`): what an automated first reader and a first visitor meet, Riot Games' legal sentence and where it must show, the Category 1 table, and the three findings for Cloud9 with their numbers, which it had checked against its own reference. Nothing from `internal/` is in any commit.
+
+### What was built
+- **The demo's front door:** words without JavaScript, `llms.txt`, indexable, the boot script inside the page and allowed by its hash, the phone's start screen laid out from its first frame, and Riot's sentence on the start screen and the library.
+- **Opponents:** a half with no habits links to the other half's.
+- **The README's front door:** judges start here, three things it tells Cloud9 (`docs/cloud9-own-habit.png`), the brief line by line, check it yourself. AI_SHOWCASE gained the table of what WebStorm and Air did.
+- **CI** on GitHub (`.github/workflows/ci.yml`), passing without the match data.
+
+### Checked
+- Through a proxy adding 300 ms to every request, three runs each, old against new: the start screen in 0.9 s instead of 1.1 s (Chromium) and 0.8 s instead of 1.1 s (WebKit). Layout shift on the phone's start screen 0.001, from 0.156 at 390×844 and 0.20 at 360×640; the desktop's stays 0.001.
+- The start screen at 1440×900, 1280×720, 390×844 and 360×640, old against new: stage, start panel and Roll tape in the same places; only the credit is longer. The Chromium demo pass: three opening matches and 13 pages at 1440 and 390, no errors.
+- App tests (149), pipeline tests (45), the typecheck, the demo build, and a fresh clone without the data.
