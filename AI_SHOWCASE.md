@@ -1,6 +1,6 @@
 # The agent that wasn't allowed to believe itself
 
-Presnap was built by one person and two AI agent sessions. One agent built: it ran as a JetBrains Air session inside WebStorm, wrote the code, ran the tests and committed step by step. The other checked: it worked outside the IDE, wrote the briefs, computed the numbers again on its own, and reviewed each step on a clean copy. The person set the goal, chose the name and the look, and decided what went public. Five moments, each with the commit or file that shows it.
+Presnap was built by one person and two AI agent sessions. One agent built: it ran as a JetBrains Air session inside WebStorm, wrote the code, ran the tests and committed step by step. The other checked: it worked outside the IDE, wrote the briefs, computed the numbers again on its own, and reviewed each step on a clean copy. The person set the goal, chose the name and the look, and decided what went public. Six moments, each with the commit or file that shows it.
 
 ## What WebStorm and JetBrains Air did
 
@@ -38,11 +38,17 @@ The checker was not fully independent. The rules for breaking ties (which spot i
 - **Its own mistake.** The checker's briefs said 130 matches. 130 were provided, but one (Paper Rex v Gen.G) has no valid game, so 129 have rounds, and every count now says 129: `9079648`.
 - **And the other way round.** Late on, a WebKit test of the end screen failed after a speed change, and the builder suspected its own work. The checker found the fault in the test browser itself: its mouse clicks landed in the wrong place on a blank page too. The builder confirmed it on the build from before the change: `2cd4cee`.
 
-## 4. The check became a tool
+## 4. The claim was tested again
+
+"Players repeat. Plans don't" came from one competition. So the checker found matches the method had never read, 189 from Game Changers North America in 2025 and 2026, and wrote down its own count of every number before the builder ran anything. The code that names and counts habits was already fixed; the builder only gave it the new list of events (`416dc18`). Players repeated there too, less often: the same ability from the same spot came back in 4,632 of 9,205 rounds (50%), against 2,517 of 8,645 (29%) for everyone else's favourite. Plans still didn't: the site came back in 1,518 of 3,067 (49%), against 1,455 of 3,055 (48%).
+
+The two counts agreed on everything but one planted round in 3,067. That round had been played twice: the match went back to the start of the round, and the checker had kept one play where the builder kept both. Both are counted now, because both were played. Running the new matches also turned up three faults neither count was looking for: a team called "^-^" whose nine pages were saved as hidden files, 243 habits whose match-by-match strip showed an opponent as "?" because the player was on another team then, and 12 that named the player's own team as the opponent (`84908ae`).
+
+## 5. The check became a tool
 
 The builder turned the checking into a tool in the repo: Round desk, an Air app (`.air/apps/round-desk.yaml`) that anyone who opens the project in WebStorm with Air can run. It lists the 16 opening rounds and the 175 Cloud9 defended, opens each in Presnap and keeps a Fine or Problem mark. Only on a click does it hand a problem to the agent, with the round's facts. A mark never changes which rounds are drills. It could not run until the person approved it in WebStorm. It came last, and no fault has come through it yet: the "0:00 left" came from the checker's own script.
 
-## 5. The person decided
+## 6. The person decided
 
 The agents proposed; the person chose. They picked the name Presnap from options the builder had checked against GitHub, in Air's own question prompt (`docs/JETBRAINS_LOG.md`), and the Table layout from three designs. They looked at the first map and asked for something more dramatic and more real. They saw the stone model that came next, asked whether going hyperrealistic would help, heard the trade-off, and chose to keep the stone map (`87f60b8`). And nothing went public without them: the demo went online only after they said yes, and only on the condition that the review's fixes passed first.
 

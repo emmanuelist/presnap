@@ -19,11 +19,11 @@ Before every match, coaches and players spend hours on footage to learn what an 
 1. **The video**, under three minutes. <!-- VIDEO -->
 2. **One round, one minute.** Open the [demo](https://presnap-valorant.vercel.app), press **Roll tape** and call the site. No sign-in, and it works on a phone.
 3. **The night before Cloud9 played NRG.** Read [the page](https://presnap-valorant.vercel.app/?scout=nrg.haven.2843069), then press **Show what happened**.
-4. **Cloud9's own tell.** [neT's trapwire on Pearl](https://presnap-valorant.vercel.app/?scout=cloud9.pearl.2775984&half=attacker&pick=0&shown=1), as Sentinels could have seen it the night before.
+4. **Cloud9's own tells.** [neT's trapwire on Pearl](https://presnap-valorant.vercel.app/?scout=cloud9.pearl.2775984&half=attacker&pick=0&shown=1), as Sentinels could have seen it the night before, and [sarie's smoke wall on Lotus](https://presnap-valorant.vercel.app/?scout=cloud9-gc.lotus.2972936&half=attacker&pick=0&shown=1), as HIMMERS could have seen Cloud9's Game Changers team.
 5. **What repeats, and what doesn't.** [The chart](https://presnap-valorant.vercel.app/?repeats) every claim here rests on.
 6. **How WebStorm and JetBrains Air were used.** [AI_SHOWCASE.md](AI_SHOWCASE.md), with the commit behind each story.
 
-## Three things it tells Cloud9
+## Four things it tells Cloud9
 
 **1. Before NRG, on Haven: plan for mada and s0m.** Named from NRG's matches before 29 August 2025, then counted in the match against Cloud9. [Open the page](https://presnap-valorant.vercel.app/?scout=nrg.haven.2843069&shown=1)
 
@@ -38,13 +38,17 @@ Before every match, coaches and players spend hours on footage to learn what an 
 
 ![Cloud9 on Pearl, the night before Sentinels: a tall stack of chips at Mid Shops, one for each round neT set the trapwire from there, with the 8 of 9 from the match in orange on top](docs/cloud9-own-habit.png)
 
-**3. What not to spend the evening on.** Who has the Operator comes back: 910 of 1,174 rounds. Where they stand with it doesn't: a player's usual spot in the first 20 seconds came back in 66 of 366, and everyone else's favourite spot in 76 of 356. So the page shows where they stood and says "Plan for mada, not for the angle."
+**3. What HIMMERS could know about Cloud9's Game Changers team, on Lotus.** When they attack, sarie (Viper) puts the smoke wall up from A Lobby: 71 of 86 rounds over eight matches, where other players did it in 0 of 482. Presnap said 7 in 10. Against HIMMERS on 2 September 2026 it was 8 of 8. (The 86 include 18 rounds sarie played for Ghost Gaming; for Cloud9 it was 66 of 68.) [Open the page](https://presnap-valorant.vercel.app/?scout=cloud9-gc.lotus.2972936&half=attacker&pick=0&shown=1)
+
+![Cloud9 GC on Lotus, the night before HIMMERS: a tall stack of chips at A Lobby, one for each round sarie put the smoke wall up from there, with the 8 of 8 from the match in orange on top; the strip below shows her earlier matches, the first two with Ghost Gaming](docs/cloud9-gc-own-habit.png)
+
+**4. What not to spend the evening on.** Who has the Operator comes back: 910 of 1,174 rounds. Where they stand with it doesn't: a player's usual spot in the first 20 seconds came back in 66 of 366, and everyone else's favourite spot in 76 of 356. So the page shows where they stood and says "Plan for mada, not for the angle."
 
 ## Who it is for
 
 A coach has one evening before a match: the opponent's earlier matches, and a question about the five players they will face. Then five players have to carry what the coach found into the server. The organisers describe the same problem in [the Category 1 brief](https://cloud9.devpost.com/details/submission-specifics): coaches and players "spend countless hours manually scrubbing through footage".
 
-All of it comes from the VALORANT matches of VCT Americas 2025 and Masters Toronto in the hackathon data: 874 call-the-site drills and 1,687 stay-or-leave drills from 129 matches.
+All of it comes from the VALORANT matches in the hackathon data. The drills come from VCT Americas 2025 and Masters Toronto: 874 call-the-site drills and 1,687 stay-or-leave drills from 129 matches. Opponents reads those and, on their own, 183 Game Changers North America matches from 2025 and 2026, so Cloud9's Game Changers team has the same pages, for itself and for its opponents.
 
 ## What repeats, and what doesn't
 
@@ -59,18 +63,20 @@ Each habit was named from earlier matches only, then counted in the next match. 
 | The site the team plants | 48% (1,171 of 2,448) | 47% (1,154 of 2,437) |
 | Where the spike goes down | 39% (712 of 1,817) | 40% (723 of 1,799) |
 
-A player's habit comes back well above the guess; a team's plan doesn't. So Opponents names players' habits, and the drills read the round itself. The full table, the forecast, and how every number was made and checked are in **[docs/METHOD.md](docs/METHOD.md)**.
+A player's habit comes back well above the guess; a team's plan doesn't. So Opponents names players' habits, and the drills read the round itself.
+
+**The second test.** We ran the same method, unchanged, on 183 Game Changers matches it had never read. The same ability from the same spot came back in 4,632 of 9,205 (50%, guess 29%), the same agent in 2,284 of 3,136 (73%, guess 13%), and the site in 1,518 of 3,067 (49%, guess 48%). Players repeat there too, though less often. Plans still don't. The full table, the forecast, and how every number was made and checked are in **[docs/METHOD.md](docs/METHOD.md)**.
 
 ## How it answers the Category 1 brief
 
 | The brief asks for | In Presnap |
 |---|---|
-| Where abilities are used, placed ones first | **Opponents:** trapwires, cameras, turrets, alarmbots, walls and smokes, each one a stack of chips where the player stood |
+| Where abilities are used, placed ones first | **Opponents**, for VCT Americas 2025 and Game Changers NA: trapwires, cameras, turrets, alarmbots, walls and smokes, each one a stack of chips where the player stood |
 | Who has the Operator, how often, and where they set up | **Opponents**, first row: the player, how many rounds the team had one, and where they stood from 0 to 20 and from 20 to 40 seconds |
-| Filters | Team, map and night by name; defending or attacking; one habit at a time. The library adds "only rounds Cloud9 defended" |
+| Filters | Competition (VCT Americas 2025 or Game Changers NA), team, map and night by name; defending or attacking; one habit at a time. The library adds "only rounds Cloud9 defended" |
 | Numbers a coach can read | "24 of 30", "Expect 8 in 10", one chip per real round |
 | The evidence behind a tendency | Every round, match by match, and how often other players do the same there. Only matches before the night |
-| Self-scouting | The same pages for Cloud9: "What Sentinels could know the night before" |
+| Self-scouting | The same pages for Cloud9 and for Cloud9 GC: "What Sentinels could know the night before", "What HIMMERS could know the night before" |
 | Ways to respond | It doesn't suggest a counter. The players rehearse the read: Call the site, Stay or leave, Rehearse the spots |
 
 ## Check it yourself
@@ -87,9 +93,9 @@ A fresh clone, without the match data:
 ```bash
 git clone https://github.com/emmanuelist/presnap && cd presnap
 npm ci
-npm test                 # 149 tests pass
+npm test                 # 155 tests pass
 npm run typecheck        # exits cleanly, no errors
-npm run test:pipeline    # 37 run, 15 skip: the ones that need the GRID data, the built drills or the demo folder say so
+npm run test:pipeline    # 45 run, 20 skip: the ones that need the GRID data, the built drills or the demo folder say so
 ```
 
 ## Built with JetBrains
@@ -125,16 +131,17 @@ npm run dev              # http://127.0.0.1:5199 opens and says which command to
 ```
 hackathons/
 ├── stl-hackathon-2026-grid-starter/   GRID data (read only): val/, meta/
+├── presnap-gc-data/                   optional: the Game Changers NA matches, same layout (val/, val-ability-supplements/)
 ├── presnap-derived/                   created by the pipeline: drills, map grid, caches
 └── presnap/                           this repo
 ```
 
 ```bash
-npm run data   # parse feeds -> ../presnap-derived (override with STL_DATA_DIR, PRESNAP_OUT_DIR)
+npm run data   # parse feeds -> ../presnap-derived (override with STL_DATA_DIR, PRESNAP_GC_DATA_DIR, PRESNAP_OUT_DIR)
 npm run dev    # http://127.0.0.1:5199
 ```
 
-The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing derived from GRID data is ever written inside the repo. The online demo is built the same way from a small part of it: see [docs/METHOD.md](docs/METHOD.md#the-online-demo-a-static-site).
+Without `../presnap-gc-data` the build says so in one line and leaves Game Changers out. The dev server serves `/derived/*` from `../presnap-derived/derived`. Nothing derived from GRID data is ever written inside the repo. The online demo is built the same way from a small part of it: see [docs/METHOD.md](docs/METHOD.md#the-online-demo-a-static-site).
 
 ## What we don't claim
 

@@ -8,7 +8,7 @@ The method behind [Presnap](../README.md) (try it at [presnap-valorant.vercel.ap
 
 **Only the past counts.** Every habit, forecast and set of similar rounds comes from matches played before that round or that night, by full scheduled start time, with its count beside it. The season-wide pages (Quiet sites, What repeats) count the whole season. The drill rule picks rounds without looking at their result: no round was dropped for going the wrong way, and 147 drills went against the similar rounds.
 
-**What repeats.** Named from earlier matches and counted in the next one, a player's habits come back well above what everyone else does in the same place (same agent on the map: 1,963 of 2,291); a team's plan does not (the site they plant: 1,171 of 2,448, against 1,154 of 2,437 for everyone else's favourite). So the scouting page names players' habits, and the drills read the round itself.
+**What repeats.** Named from earlier matches and counted in the next one, a player's habits come back well above what everyone else does in the same place (same agent on the map: 1,963 of 2,291); a team's plan does not (the site they plant: 1,171 of 2,448, against 1,154 of 2,437 for everyone else's favourite). So the scouting page names players' habits, and the drills read the round itself. A second test, on 183 Game Changers matches the method had never read, held too, less strongly ([below](#second-test-game-changers)).
 
 **Does it hold up.** The 7 similar rounds named the site in 2,048 of 3,059 testable rounds, and in 1,029 of 1,231 when 6 or 7 of them agreed. Simply counting earlier rounds with the same number of attackers on each site does as well (2,093 and 1,026), which is why the result panel teaches counting. Expect, the scouting forecast, said 3,771 rounds across 340 nights and the habits came back in 3,769; for one habit on one night it is still off by 18 points on average. Every number was built twice in separate code and they match, but the two are not fully independent: the tie rules came from the first version.
 
@@ -69,6 +69,7 @@ A coach's question for this category: what does this team do, and how sure can I
 - **The likely five** and their agents, then the habits, one half at a time: "s0m puts the smoke wall up from A Sewer: 23 of 30 rounds before; Expect 7 in 10." A habit is one player using one ability from one spot (within 3 m) in at least 8 earlier rounds over 2 matches, in 40% of their rounds or more. A spot most players use too is left out and counted ("Left out: 1 habit that most teams share"). At most five per half, strongest first.
 - **Pick a habit** and its chips stand on the table: one chip per earlier round, at the spot where the player stood (the data has where the player stood, not where the ability landed), with a pale wedge for the direction they faced. **Show what happened** adds the night itself in orange.
 - **Who has the Operator**, and where they stood with it.
+- **Two competitions.** The team picker has VCT Americas 2025 and Game Changers NA, read apart (see [Second test](#second-test-game-changers)). Quiet sites, the library and the drills are VCT only, so Game Changers pages leave them out.
 - **Rehearse the spots** (`?find=`): each habit becomes a question whose answer is a place. "Where does s0m put the smoke wall up from?" Tap the table (or move the ring with the arrow keys) and call it; the real rounds land, then how far off you were in metres on the ground, or "Spot on" within 5 m. The end says how many you knew. Guesses stay on the device.
 
 ### What repeats
@@ -108,6 +109,34 @@ The forecast was made for every night from the matches before it and then scored
 ### How it was checked
 
 Every number on these pages was built twice, in separate code: the pipeline here, and the first version the designs were drawn from. They match: the extraction totals, the Expect table, the page totals, and every finding on all 340 pages, now held in the pipeline tests. The rules for breaking ties (which spot is the favourite, the shared rule at exactly 25 points) came from that first version, so the two are not fully independent.
+
+### Second test: Game Changers
+
+Then we ran the same method, unchanged, on matches it had never read: Game Changers North America, 2025 and 2026 (189 matches provided, 183 with usable rounds, 9,155 rounds). The code that names and counts habits was fixed before these matches were downloaded; only the list of events it reads changed. Game Changers is read on its own: its Expect learns only from earlier Game Changers matches, and its pages take their season totals from it.
+
+| Came back in the next match | First test: 129 matches, VCT Americas and Masters Toronto 2025 | Second test: 183 matches, Game Changers NA 2025 and 2026 |
+|---|---|---|
+| Same agent on this map | 1,963 of 2,291, 86% (guess 13%) | 2,284 of 3,136, 73% (guess 418 of 3,136, 13%) |
+| Same ability, same spot, 4 or more in 10 before | 4,077 of 7,903, 52% (guess 31%) | 4,632 of 9,205, 50% (guess 2,517 of 8,645, 29%) |
+| Of those, 8 or more in 10 | 1,543 of 1,880, 82% (guess 52%) | 1,125 of 1,515, 74% (guess 764 of 1,460, 52%) |
+| Who has the Operator | 910 of 1,174, 78% | 1,023 of 1,655, 62% |
+| The site they plant | 1,171 of 2,448, 48% (guess 47%) | 1,518 of 3,067, 49% (guess 1,455 of 3,055, 48%) |
+| Expect: said, then came back | 3,771, then 3,769 of 7,243, over 340 nights | 3,787, then 3,925 of 7,723, over 429 nights |
+
+All six habit bands, Game Changers beside VCT:
+
+| The same ability from the same spot | VCT, next match | Game Changers, before | Game Changers, next match | Game Changers, everyone else's favourite |
+|---|---|---|---|---|
+| 8 or more in 10 | 82% (1,543 of 1,880) | 88% | 74% (1,125 of 1,515) | 52% (764 of 1,460) |
+| 7 to 8 in 10 | 67% (549 of 819) | 75% | 62% (870 of 1,413) | 38% (513 of 1,347) |
+| 6 to 7 in 10 | 53% (524 of 980) | 65% | 53% (835 of 1,572) | 28% (429 of 1,519) |
+| 5 to 6 in 10 | 41% (741 of 1,828) | 54% | 42% (982 of 2,351) | 23% (496 of 2,198) |
+| 4 to 5 in 10 | 30% (720 of 2,396) | 44% | 35% (820 of 2,354) | 15% (315 of 2,121) |
+| Under 4 in 10 | 16% (730 of 4,471) | 30% | 16% (667 of 4,186) | 10% (290 of 2,907) |
+
+The claim held: a player's spot comes back well above the guess in every band, and the stronger the habit before, the more often it came back; the team's plans come back no more often than the guess (the spike's spot 1,000 of 2,306 against 1,018 of 2,279, defenders per side at 1:20 384 of 2,527 against 431 of 2,512, where the Operator stands 106 of 573 against 114 of 571). The weaker parts: habits come back less often in Game Changers (the agent 73%, the Operator 62%); one habit on one night is off by 21.8 points on average (18.2 in VCT); and the total ran 138 rounds too low (it said 3,787 and 3,925 came back).
+
+Every number in this section was counted again by the second session, in its own code, on the same matches. The two counts agree on everything but one planted round in 3,067: its site row is 1,518 of 3,066, because it keeps one play of a round that was played twice. Four rounds appear twice because the match went back to the start of the round, one in VCT and three in Game Changers. Both plays are counted, because both were played. (VCT: series 2748744, Lotus, round 11. Game Changers: 2833684 Haven round 2, 2934525 Pearl round 14, 2934571 Split round 14.)
 
 ## How the numbers are made
 
@@ -177,6 +206,10 @@ Split's rounds draw on 265 earlier rounds from 24 matches, Ascent's on 289 from 
 - About a quarter of rounds have a buy phase far longer than 29 s (timeouts, pauses). In at least one, players moved before the logged barrier drop, so drill rounds must have a normal-length buy phase.
 - In rounds with no plant, the round-won event comes exactly 100 s after barrier drop, which confirms the round clock. The round-end event comes about 7 s later.
 - **Plants cluster to the exact unit.** Many plants sit within one unit of a single spot, a default plant wedged against the same geometry. So chips stack instead of scattering, and each site letter has one fixed spot worked out from all 4,640 plants, clear of where the stacks rise.
+- **Players who changed team.** A player's earlier matches for another team count toward their habits (habits are the player's). The strip names who each of those matches was against and, under it, the team they were with then ("Shopify Rebellion Gold", "with Ghost Gaming"). Before this, those matches read "?" (16 VCT findings, 244 in Game Changers), and 12 Game Changers findings named the player's own team as the opponent, when they had played against the page's team.
+- **Two ids, one name.** Shopify Rebellion Gold has one team id for 2025 and another for 2026. They are counted as two teams, as the data has them; the strip treats them as one name.
+- **A name with no letters.** The Game Changers team "^-^" has no letters for an address, so its id stands in (`team-4557`).
+- **Maps only Game Changers plays.** Summit (new in 2026) and Breeze have their floor built the same way, from Game Changers rounds and ability supplements. On these two, a piece that doesn't touch the main floor is dropped (Summit had one). The other maps keep their pictures.
 - **Players standing together.** When pieces would overlap on screen, they are pushed apart by a few pixels, or fanned onto the smallest ring that fits them. That is far less than the error of event-timed position samples, and a lone piece never moves.
 
 ## The online demo (a static site)
@@ -188,7 +221,7 @@ npm run preview:demo  # http://localhost:5198
 VITE_SITE_URL=https://… npm run build:publish   # the same, with the share picture's full address (refuses without it)
 ```
 
-The demo holds the opening match (G2 v MIBR on Split), every round Cloud9 defended (64 call the site, 111 stay or leave), the 54 Opponents nights before Cloud9's matches and of Cloud9's own, quiet sites for all 11 maps, and the "Players repeat" chart. Season totals stay the full ones (874 and 1,687 drills, 340 nights), because they describe the method. The quiet-sites dots carry no match or date and sit on a half-metre grid, so no match can be rebuilt from them; their counts were made from the full rows first. An address the demo doesn't hold opens a short page that says so. It makes no outside requests: no analytics, no cookies, fonts served with the site, and a content security policy that allows only its own files and the one script inside the page, by its hash. The build writes its headers (long cache for hashed files, short for the data) both as `_headers` and as `vercel.json`. `pipeline/test_demo.py` checks the folder. `dist-demo/` is never committed.
+The demo holds the opening match (G2 v MIBR on Split), every round Cloud9 defended (64 call the site, 111 stay or leave), the 54 Opponents nights before Cloud9's matches and of Cloud9's own, the 15 Game Changers nights that involve Cloud9 GC (8 of its own, 7 before facing it) with Summit's map, quiet sites for all 11 VCT maps, and the "Players repeat" chart with the second test. Season totals stay the full ones (874 and 1,687 drills, 340 nights; 429 in Game Changers), because they describe the method. The quiet-sites dots carry no match or date and sit on a half-metre grid, so no match can be rebuilt from them; their counts were made from the full rows first. An address the demo doesn't hold opens a short page that says so. It makes no outside requests: no analytics, no cookies, fonts served with the site, and a content security policy that allows only its own files and the one script inside the page, by its hash. The build writes its headers (long cache for hashed files, short for the data) both as `_headers` and as `vercel.json`. `pipeline/test_demo.py` checks the folder. `dist-demo/` is never committed.
 
 On a far connection the first screen would wait for a chain of files, one round trip each. In the demo, a tiny script of its own (`src/boot.ts`, filled in from the demo index at build time) starts the first round, its map and its pictures as soon as the page arrives, and only for the plain start address. The first screen's four font files are inside the CSS. Measured from opening the page, three runs each, old against new: with 300 ms added to every request and 10 Mb/s (Chrome at 1440×900, until Roll tape shows), the start screen in 1.9 s instead of 2.4 s and the map in 2.1 s instead of 3.2 s; with the same delay and no bandwidth limit (Chromium and WebKit, until the fonts are in), the start screen in 1.1 s instead of 2.1 s. Later the script moved inside the page, ahead of the stylesheet, so it starts those files as the page arrives rather than one round trip later. Measured the second way, three runs each, at 1440×900 and 390×844: the start screen in 0.9 s instead of 1.1 s in Chromium and 0.8 s instead of 1.1 s in WebKit; the map in 0.9 s instead of 1.1 s in Chromium and 1.0 s instead of 1.1 s in WebKit. On a phone the start screen is laid out for the phone from its first frame, so nothing moves while it loads (layout shift 0.001, from 0.16 at 390×844 and 0.20 at 360×640).
 

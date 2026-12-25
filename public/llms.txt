@@ -2,7 +2,7 @@
 
 > Players repeat. Plans don't. Scout the player, then rehearse the read on the opponent's real rounds.
 
-Presnap is a VALORANT tool built for the Cloud9 × JetBrains "Sky's The Limit" hackathon, Category 1. It reads the official hackathon match data from GRID: the VALORANT matches of VCT Americas 2025 and Masters Toronto, 129 matches with rounds.
+Presnap is a VALORANT tool built for the Cloud9 × JetBrains "Sky's The Limit" hackathon, Category 1. It reads the official hackathon match data from GRID: the VALORANT matches of VCT Americas 2025 and Masters Toronto (129 matches with rounds), and, on their own, Game Changers North America 2025 and 2026 (183 matches with rounds).
 
 ## Who it is for
 
@@ -13,7 +13,8 @@ A coach with one evening before a match, and the five players who have to carry 
 - [Call the site](https://presnap-valorant.vercel.app/): the opening match, G2 Esports v MIBR on Split. The tape stops before the attack commits; you call the site.
 - [The night before Cloud9 played NRG](https://presnap-valorant.vercel.app/?scout=nrg.haven.2843069): what NRG's players kept doing in their earlier matches, then "Show what happened".
 - [Cloud9's own tell, on Pearl](https://presnap-valorant.vercel.app/?scout=cloud9.pearl.2775984&half=attacker&pick=0&shown=1): what Sentinels could know the night before, 24 April 2025. When Cloud9 attack, neT sets the trapwire from Mid Shops: 37 of 39 rounds over five matches, other players 6 of 23; expect 8 in 10; against Sentinels, 8 of 9.
-- [What repeats](https://presnap-valorant.vercel.app/?repeats): the chart the claim rests on.
+- [Cloud9's Game Changers team, on Lotus](https://presnap-valorant.vercel.app/?scout=cloud9-gc.lotus.2972936&half=attacker&pick=0&shown=1): what HIMMERS could know the night before, 2 September 2026. When they attack, sarie (Viper) puts the smoke wall up from A Lobby: 71 of 86 rounds over eight matches, other players 0 of 482; expect 7 in 10; against HIMMERS, 8 of 8. The 86 include 18 rounds sarie played for Ghost Gaming; for Cloud9 it was 66 of 68.
+- [What repeats](https://presnap-valorant.vercel.app/?repeats): the chart the claim rests on, and the second test on Game Changers.
 - [Library](https://presnap-valorant.vercel.app/?library): every round in the demo, one tick each.
 - [Quiet sites](https://presnap-valorant.vercel.app/?quiet=ascent-A): when nobody attacks a site at the stop, how often they planted it anyway, for every map and site at six clock times.
 
@@ -30,6 +31,19 @@ Each habit was named from earlier matches only, then counted in the next match, 
 - Where the spike goes down: 712 of 1,817 (39%); everyone else's favourite 723 of 1,799 (40%).
 - The forecast, scored on all 340 nights it could have been used: it said 3,771 of 7,243 rounds, and the habits came back in 3,769. For one habit on one night it is off by 18 points on average.
 - Drills: 874 call-the-site and 1,687 stay-or-leave, from 129 matches.
+
+## The second test
+
+The same method, unchanged, on 183 Game Changers North America matches (2025 and 2026) it had never read. The code that names and counts habits was fixed before these matches were downloaded; only the list of events it reads changed.
+
+- Same agent on this map: 2,284 of 3,136 (73%); everyone else's favourite 418 of 3,136 (13%).
+- Same ability from the same spot, 4 or more in 10 before: 4,632 of 9,205 (50%); everyone else's favourite 2,517 of 8,645 (29%).
+- Of those, 8 or more in 10 before: 1,125 of 1,515 (74%); everyone else's favourite 764 of 1,460 (52%).
+- Who has the Operator: 1,023 of 1,655 (62%).
+- The site the team plants: 1,518 of 3,067 (49%); everyone else's favourite 1,455 of 3,055 (48%).
+- The forecast, over 429 nights: it said 3,787 of 7,723 rounds, and the habits came back in 3,925. For one habit on one night it is off by 21.8 points on average.
+
+Players repeat there too, though less often. Plans still don't.
 
 ## What we don't claim
 

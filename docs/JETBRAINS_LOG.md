@@ -339,3 +339,33 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 - The start screen at 1440×900, 1280×720, 390×844 and 360×640, old against new: stage, start panel and Roll tape in the same places; only the credit is longer. The Chromium demo pass: three opening matches and 13 pages at 1440 and 390, no errors.
 - App tests (149), pipeline tests (45), the typecheck, the demo build, and a fresh clone without the data.
 - **Afterwards (12C), two wording faults on Opponents found by the second session:** the page said "tripwire" where the game, the README and the brief say "trapwire"; and the strip named the game's word in brackets even when it was the same word ("skuba, alarmbot (Alarmbot) from A Site"). Both fixed in `src/scout/data.ts`, with tests that failed first; `docs/cloud9-own-habit.png` taken again. App tests (151), the typecheck.
+
+## 2026-12-25: Cloud9's Game Changers team, and the second test (job 13)
+
+### JetBrains tools: what was used
+- **Host for the session:** the same Air agent session inside WebStorm, committing locally only, one commit per step (6141cb6, e593996, 416dc18, 84908ae, 1f2d46f, b85db50, f499a1b, ed25f23, 88cf425 and this entry's commit). Nothing pushed.
+- **WebStorm:** it wrote its Git mapping, `.idea/vcs.xml`, which is committed (6141cb6).
+- **IDE browser:** not used. The screens were checked at two sizes in Playwright, with scripts that measure cut text, overflow and console errors on each page.
+- **Not from the IDE:** 43464e4 was made by the second session's script outside the IDE, after two commit messages were reworded. It only updates commit numbers in AI_SHOWCASE.md and this log.
+
+### What came from the second Claude session
+- **The brief** (`internal/JOB-13.md`) and its reference counts for Game Changers, made in its own code before this session ran anything: the repeats table, the forecast's score, the 15 pages with Cloud9 GC, sarie's strip match by match, and the players who changed team. They are copied into `pipeline/gc_expected.json` and held by `pipeline/test_gc.py`. Nothing from `internal/` is in any commit.
+
+### What was built
+- **A second competition** (416dc18): Game Changers NA 2025 and 2026 read from `../presnap-gc-data` (or `PRESNAP_GC_DATA_DIR`) and scouted on its own into `derived/gc/`, with its own caches. The code that names and counts habits did not change. Without the folder, the build says so in one line and goes on.
+- **The strip for players who changed team** (84908ae): their earlier matches for another team showed "?" as the opponent (16 VCT habits, 243 in Game Changers). They now name the opponent, with the team the player was with then. The same fix found 12 Game Changers habits that had named the player's own team as the opponent.
+- **Opponents** (1f2d46f): the team picker in two groups, VCT Americas 2025 and Game Changers NA. Game Changers pages leave out quiet sites, which are VCT only.
+- **Summit, and Breeze** (b85db50, f499a1b): their floors built from Game Changers rounds, keeping only the main piece. Breeze was not in the brief; no Cloud9 GC page is on it, so the demo leaves it out.
+- **What repeats** (ed25f23): the second test as one table under the chart.
+- **The demo** (88cf425): the 15 pages with Cloud9 GC, their index, the second test and Summit. 21.7 MB in 334 files before, 23.4 MB in 356 after.
+- **The words:** the README's four things (`docs/cloud9-gc-own-habit.png`; `docs/cloud9-own-habit.png` taken again, the orange column moved), METHOD's second test, `llms.txt` and an AI_SHOWCASE story.
+
+### Found and reported, not adjusted
+- The reference said 608 Game Changers pages; the build wrote 617. The team "^-^" had no letters for an address, so its 9 pages were hidden files. It now gets `team-4557`, and the test expects 608 plus those 9.
+- Shopify Rebellion Gold has two team ids (2025 and 2026). They stay two teams, as the data has them; the strip treats them as one name.
+- The site row: 1,518 of 3,067 here, 1,518 of 3,066 in the reference. One planted round was played twice, and both plays are counted.
+
+### Checked
+- Every number in the reference matched. VCT's files are byte for byte the same as before, apart from the strip's opponents in 10 files, checked against a build of 416dc18.
+- At 1440×900 and 390×844: the Cloud9 GC Lotus page before and after the reveal, Summit, a strip with a former team, the `:3` page, the team picker and What repeats. No cut text, no overflow, no console errors. In the built demo, the Chromium demo pass came back clean, and any other Game Changers address opens the page that says it isn't in the demo.
+- A fresh clone without any match data: app tests 155, the typecheck, pipeline tests 45 run and 20 skip. With only the VCT data (Game Changers switched off): the build says it left Game Changers out, its 3,105 files equal the full build's, app tests 155, pipeline tests 53 run and 10 skip. With all the data and the demo built: 155, and 59 pipeline tests with none skipped.
