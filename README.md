@@ -96,7 +96,7 @@ npm run test:pipeline    # 37 run, 15 skip: the ones that need the GRID data, th
 
 - **WebStorm** holds the whole project, the TypeScript app and the Python pipeline. `.idea/` is committed with five shared run configurations: Data — build drills, Dev server, Tests, Pipeline tests and Typecheck.
 - **JetBrains Air** ran the coding agent as a session inside WebStorm. It wrote the code, ran the tests and committed step by step. Air's IDE browser checked the still screens and caught a real bug: a dimming mask that was in the page but never drawn.
-- **A second agent session**, outside the IDE, wrote the briefs and reviewed each step on a clean copy. The log says what came from it.
+- **A second agent session**, outside the IDE, wrote the briefs and one styling patch, and reviewed each step on a clean copy. The log says what came from it.
 - **One person directs it:** chose the project's name and the look, and decides what gets published.
 - **Round desk**, an Air app in this repo (`.air/apps/round-desk.yaml`): a panel in the WebStorm session that lists the 16 opening rounds and the 175 rounds Cloud9 defended. Each round opens in Presnap with one click and can be marked Fine or Problem, and a Problem can be handed to the agent, which checks the built round against the GRID match it came from. A mark never changes which rounds are drills. It needs the full data and `npm run dev`.
 

@@ -84,7 +84,7 @@
 .sc-strip p b, .sc-detail > p b { font-weight: 600; color: var(--tb-text); margin-right: 8px; }
 .sc-strip a { color: var(--tb-soft); text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.3); }
 .sc-detail ol { list-style: none; margin: 14px 0 0; padding: 0; display: flex; gap: 28px; }
-.sc-detail ol li { flex: 1 1 0; min-width: 0; }
+.sc-detail ol li { flex: 1 1 0; min-width: max-content; } /* a match of one or two rounds still has room for "12 Apr, 2 of 2" */
 .sc-detail ol li span { display: flex; gap: 4px; }
 .sc-detail ol li i { flex: 1; height: 15px; border-radius: 1.5px; border: 1px solid rgb(255 255 255 / 0.24); min-width: 0; }
 .sc-detail ol li i.on { background: var(--tb-key); border-color: var(--tb-key); }
@@ -168,7 +168,7 @@
   .sc-rows .sc-opd nav { padding-top: 12px; }
   .sc-rows .sc-opd > p { margin-top: 12px; font-size: 14px; }
   .sc-detail ol { display: grid; gap: 12px; margin-top: 12px; }
-  .sc-detail ol li { display: grid; gap: 5px; }
+  .sc-detail ol li { display: grid; gap: 5px; min-width: 0; }
   .sc-detail strong { order: -1; margin: 0; display: flex; justify-content: space-between; gap: 10px; }
   .sc-detail strong small { margin: 0; }
   .sc-detail ol li i { height: 13px; }
