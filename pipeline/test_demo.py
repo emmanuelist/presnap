@@ -4,6 +4,8 @@ import json
 import re
 import unittest
 
+from pathlib import Path
+
 from paths import OUT
 
 DEMO = OUT / "demo"
@@ -12,7 +14,9 @@ ALLOWED = [
     r"og\.png", r"index\.json", r"scout\.json", r"stay\.json", r"repeats\.json", r"quiet\.json",
     r"quiet-[a-z]+\.json", r"map-[a-z]+\.json", r"floor-[a-z]+-(flat|tilt)\.(jpg|png)",
     r"drill-(stay-)?[a-z]+-\d+-r\d+\.json", r"end-[a-z0-9-]+\.json", r"scout/[a-z0-9-]+\.[a-z]+\.\d+\.json",
+    r"gc/scout\.json", r"gc/repeats\.json", r"gc/scout/[a-z0-9-]+\.[a-z]+\.\d+\.json",
 ]
+GC_PAGES = sorted(json.loads((Path(__file__).parent / "gc_expected.json").read_text())["cloud9GcNights"])
 
 
 def load(name):
@@ -49,14 +53,26 @@ class Demo(unittest.TestCase):
             want |= {f"drill-{x}.json" for x in s["drills"]}
             if s["kind"] == "match":
                 want.add(f"end-{s['id']}.json")
-        for t in self.scout["teams"]:
-            for m, nights in t["maps"].items():
-                self.assertTrue(nights, f"{t['slug']} {m} has no nights")
-                want |= {f"scout/{t['slug']}.{m}.{n['series']}.json" for n in nights} | {f"map-{m}.json"}
+        for folder, sc in (("", self.scout), ("gc/", load("gc/scout.json") if "gc/scout.json" in self.files else {"teams": []})):
+            for t in sc["teams"]:
+                for m, nights in t["maps"].items():
+                    self.assertTrue(nights, f"{t['slug']} {m} has no nights")
+                    want |= {f"{folder}scout/{t['slug']}.{m}.{n['series']}.json" for n in nights} | {f"map-{m}.json"}
         maps = {f[4:-5] for f in self.files if f.startswith("map-")}
-        want |= {f"quiet-{m}.json" for m in maps} | {f"floor-{m}-{v}.{e}" for m in maps for v in ("flat", "tilt") for e in ("jpg", "png")}
+        want |= {f"quiet-{m}.json" for m in maps if m not in ("summit", "breeze")}  # Quiet sites is VCT only
+        want |= {f"floor-{m}-{v}.{e}" for m in maps for v in ("flat", "tilt") for e in ("jpg", "png")}
         self.assertEqual(sorted(want - self.files), [])
         self.assertIn("scout/nrg.haven.2843069.json", self.files)  # the Opponents page that opens first
+
+    def test_game_changers_only_the_15_pages_with_cloud9_gc(self):
+        if "gc/scout.json" not in self.files:
+            self.skipTest("no Game Changers data")
+        self.assertEqual(sorted(f[len("gc/scout/"):-5] for f in self.files if f.startswith("gc/scout/")), GC_PAGES)
+        full, demo = json.loads((SRC / "gc" / "scout.json").read_text()), load("gc/scout.json")
+        self.assertEqual((demo["pages"], demo["honesty"], demo["demo"]["pages"]), (429, full["honesty"], 15))  # the season's totals stay whole
+        self.assertEqual(load("gc/repeats.json"), json.loads((SRC / "gc" / "repeats.json").read_text()))
+        self.assertEqual({f for f in self.files if f.startswith("map-")} - {f"map-{m}.json" for m in ("abyss", "ascent", "bind", "corrode", "fracture", "haven", "icebox", "lotus", "pearl", "split", "sunset")},
+                         {"map-summit.json"})
 
     def test_quiet_dots_carry_no_match_and_sit_on_half_a_metre(self):
         for f in (x for x in self.files if re.fullmatch(r"quiet-[a-z]+\.json", x)):

@@ -31,6 +31,7 @@ from paths import OUT  # noqa: E402
 SRC = OUT / "derived"
 DEMO = OUT / "demo"
 FOCUS = "Cloud9"
+FOCUS_GC = "Cloud9 GC"  # Game Changers: only the pages with Cloud9's Game Changers team
 OPENER = "g2-esports-v-mibr-split-2025-05-03"
 HALF_METRE = 50  # game units
 END_CLOCK = "1:20"  # the end of a match counts quiet rounds at 1:20 (src/end/EndScreen.tsx)
@@ -67,14 +68,14 @@ def pick_drills(ix: dict) -> tuple[set[str], list[dict]]:
     return keep, sessions
 
 
-def pick_pages(scout: dict) -> list[str]:
-    """Nights before a Cloud9 match, and Cloud9's own nights. Never all-footage pages."""
+def pick_pages(scout: dict, folder: str = "", focus: str = FOCUS) -> list[str]:
+    """Nights before a match with the focus team, and its own nights. Never all-footage pages."""
     keys = []
-    for f in sorted((SRC / "scout").glob("*.json")):
+    for f in sorted((SRC / folder / "scout").glob("*.json")):
         if f.stem.endswith(".all"):
             continue
         p = json.loads(f.read_text())
-        if p["opponent"] == FOCUS or p["team"]["name"] == FOCUS:
+        if p["opponent"] == focus or p["team"]["name"] == focus:
             keys.append(f.stem)
     return keys
 
@@ -159,13 +160,29 @@ def main() -> None:
     write("scout.json", scout_index(scout, keys))
     copy("repeats.json")
     copy("stay.json")
+
+    # Game Changers: the pages with Cloud9 GC (its nights and the nights before facing it), their index, the
+    # second test's numbers, and the maps only Game Changers plays that those pages are on (Summit)
+    gc_keys = []
+    if (SRC / "gc" / "scout.json").exists():
+        gsc = read("gc/scout.json")
+        gc_keys = pick_pages(gsc, "gc", FOCUS_GC)
+        for k in gc_keys:
+            copy(f"gc/scout/{k}.json")
+        write("gc/scout.json", scout_index(gsc, gc_keys))
+        copy("gc/repeats.json")
+        for m in sorted({k.split(".")[1] for k in gc_keys} - set(MAPS)):
+            copy(f"map-{m}.json")
+            for view in ("flat", "tilt"):
+                copy(f"floor-{m}-{view}.jpg")
+                copy(f"floor-{m}-{view}.png")
     # the preview picture for a shared link (the freeze on Split, 1200x630), made once from the running app
     if (OUT / "og.png").exists():
         shutil.copyfile(OUT / "og.png", DEMO / "og.png")
 
     size = sum(f.stat().st_size for f in DEMO.rglob("*") if f.is_file())
     n = sum(1 for f in DEMO.rglob("*") if f.is_file())
-    print(f"  demo      {len(drills)} rounds ({focus} {FOCUS} defended), {len(sessions)} sessions, {len(keys)} Opponents pages, "
+    print(f"  demo      {len(drills)} rounds ({focus} {FOCUS} defended), {len(sessions)} sessions, {len(keys)} + {len(gc_keys)} Opponents pages, "
           f"{n} files, {size / 1e6:.1f} MB -> {DEMO}")
 
 
