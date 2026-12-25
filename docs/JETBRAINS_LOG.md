@@ -305,7 +305,7 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 
 ### JetBrains tools: what was used
 - **Host for the session:** the same Air agent session inside WebStorm, committing locally only (8eea83c).
-- **Round desk:** the user approved the app in the session's banner and used its Fine button, and the marks were saved. Those marks show that the buttons work. They are not a review of the rounds.
+- **Round desk:** the user approved the app in the session's banner and tried its buttons; the marks were saved.
 
 ### What came from the second Claude session
 - **The fault and the fix to make.** It played the 16 opening rounds to their answers and compared them with the GRID files in its own code. The answer text said "0:00 left" for a spike planted with 59.5 to 60 s left, in 16 of 2,561 rounds, three of them in the demo. The text's clock also rounded differently from the running clock, a second apart in 1,169 rounds.
