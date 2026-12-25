@@ -228,8 +228,14 @@ class LetterSpots(unittest.TestCase):
         cache = OUT / "cache" / "rounds-top.pkl"
         if not files or not cache.exists():
             self.skipTest("no built maps")
+        from parse import GC
         rounds = load_top_rounds()
-        self.assertEqual(len(files), 11)
+        vct = {r.map for r in rounds}
+        gc = OUT / "cache" / GC.rounds_cache
+        if gc.exists():  # maps only Game Changers plays (Summit, Breeze), with its plants
+            rounds = rounds + [r for r in load_top_rounds(comp=GC) if r.map not in vct]
+        self.assertEqual(len([f for f in files if f.stem[4:] in vct]), 11)
+        self.assertEqual({f.stem[4:] for f in files} - vct, {"breeze", "summit"} if gc.exists() else set())
         for f in files:
             m = json.loads(f.read_text())
             n, keep = floor_mask(m["fine"])
