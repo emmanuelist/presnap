@@ -96,6 +96,42 @@ class Reference(unittest.TestCase):
         self.assertEqual((f["side"], f["place"], f["before"], f["others"], f["then"], round(f["expect"] * 10)), ("attacker", "A Lobby", [71, 86], [0, 482], [8, 8], 7))
         self.assertEqual([[b["date"], sum(b["rounds"]), len(b["rounds"])] for b in f["by"]],
                          [[d.split(" ")[0], hit, of] for d, hit, of in EXPECTED["sarieLotusSmokeWallByMatch"]])
+        # her two matches for Ghost Gaming: who they were against, and with whom
+        self.assertEqual([(b["opp"], b.get("with")) for b in f["by"][:3]],
+                         [("Shopify Rebellion Gold", "Ghost Gaming"), ("Shopify Rebellion Gold", "Ghost Gaming"), ("ROSO GC", None)])
+
+
+class FormerTeams(unittest.TestCase):
+    """A player who changed team: every earlier match in the strip names its real opponent and the team they were with."""
+    def check(self, folder: Path, lab: str):
+        if not (folder / "scout.json").exists():
+            self.skipTest("no build: run npm run data")
+        seen, own, extra = {}, [], []
+        want = {tuple(e) for e in EXPECTED["formerTeams"][lab]}
+        for f in (folder / "scout").glob("*.json"):
+            pg = json.loads(f.read_text())
+            for x in pg["findings"]:
+                for b in x["by"]:
+                    self.assertNotEqual(b["opp"], "?", f.name)
+                    key = (pg["team"]["name"], x["player"], b["series"])
+                    seen.setdefault(key, set()).add(b.get("with"))
+                    if "with" in b:
+                        self.assertNotEqual(b["with"], pg["team"]["name"], f.name)
+                        if b["opp"] == pg["team"]["name"]:
+                            own.append(f.name)  # they played against the page's team; the old strip named their own team as the opponent
+                        elif key not in want:
+                            extra.append(key)
+        self.assertEqual(want - set(seen), set())
+        # every match the reference found now says who the player was with, unless that team has the page's name (two ids, one team)
+        self.assertEqual({k for k in want if None in seen[k]}, {k for k in want if k[0] == "Shopify Rebellion Gold"})
+        self.assertEqual({k[0] for k in extra}, {"^-^"} if extra else set())  # the reference didn't see "^-^"'s hidden pages
+        return own
+
+    def test_vct(self):
+        self.assertEqual(self.check(OUT / "derived", "VCT"), [])
+
+    def test_game_changers(self):
+        self.assertEqual(len(self.check(GC_OUT, "Game Changers")), 12)
 
 
 if __name__ == "__main__":

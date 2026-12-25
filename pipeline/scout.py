@@ -791,7 +791,7 @@ class Writer:
         """One finding with everything the table and the strip draw: every round the player used the
         ability on this map with this agent, before the night (and in it, if it was played)."""
         U, p, ctr = self.sc.U, f["p"], f["ctr"]
-        rows = []
+        rows, was = [], {}  # was: the player's team in each match (another team, if they changed)
         for r in U:
             if r["map"] != m or p not in r["players"] or r["agent"].get(p) != f["ag"]:
                 continue
@@ -801,6 +801,7 @@ class Writer:
             if cs:
                 c = min(cs, key=lambda c: (not near(ctr, c["pos"]), c["t"]))  # the cast at the favourite spot, else the first
                 rows.append((self.sc.when(r["series"]), r["series"], r["n"], c, near(ctr, c["pos"]), r["series"] == s))
+                was[r["series"]] = r["team"].get(p)
         rows.sort(key=lambda z: z[:3])
         stacks = [dict(c=ctr, before=0, after=0, main=True)]
         for *_, c, hit, now in rows:
@@ -822,7 +823,11 @@ class Writer:
         by = []
         for ser in dict.fromkeys(z[1] for z in rows):
             v = [z for z in rows if z[1] == ser]
-            by.append(dict(series=ser, date=self.local(ser), opp=self.opponent(ser, t) if ser != s else self.opponent(s, t), rounds=[z[4] for z in v], match=ser == s))
+            e = dict(series=ser, date=self.local(ser), opp=self.opponent(ser, was[ser]))
+            then = short_team(self.bk.teams[was[ser]])
+            if then != short_team(self.bk.teams[t]):  # with another team then (by name: one team can have two ids)
+                e["with"] = then
+            by.append(dict(e, rounds=[z[4] for z in v], match=ser == s))
         band = band_of(f["q"])
         return dict(side=f["side"], player=self.bk.names[p], agent=f["ag"], ability=f["a"], official=official(f["a"]), place=self.place(m, ctr),
                     before=[f["e"], f["en"]], matches=f["em"], others=f["o"], expect=None if f["x"] is None else round(f["x"], 4), expectFrom=f["frm"],

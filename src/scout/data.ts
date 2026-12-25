@@ -7,7 +7,8 @@ export type XY = [number, number];
 export type Half = "defender" | "attacker";
 
 export interface Stack { at: XY; before: number; after: number; main: boolean; place: string }
-export interface MatchRounds { series: string; date: string; opp: string; rounds: boolean[]; match: boolean }
+/** with: the team the player was with then, when it was another team (they changed team since) */
+export interface MatchRounds { series: string; date: string; opp: string; with?: string; rounds: boolean[]; match: boolean }
 export interface Finding {
   side: Half; player: string; agent: string; ability: string; official: string; place: string;
   before: Pair; matches: number; others: Pair; expect: number | null; expectFrom: Pair; band: Pair;

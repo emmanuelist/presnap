@@ -240,7 +240,7 @@ function Strip({ f, shown, opponent, date }: { f: Finding; shown: boolean; oppon
         {groups.map((b) => (
           <li key={b.series} style={{ flexGrow: b.rounds.length }}>
             <span>{b.rounds.map((h, i) => <i key={i} className={h ? "on" : ""} />)}</span>
-            <strong>{b.opp}<small>{shortDate(b.date)}, {b.rounds.filter(Boolean).length} of {b.rounds.length}</small></strong>
+            <strong>{b.opp}<small>{shortDate(b.date)}, {b.rounds.filter(Boolean).length} of {b.rounds.length}</small>{b.with && <small className="sc-with">with {b.with}</small>}</strong>
           </li>
         ))}
         {f.then && (shown

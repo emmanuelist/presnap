@@ -1331,5 +1331,1182 @@
    "map": "lotus",
    "round": 11
   }
- ]
+ ],
+ "formerTeams": {
+  "note": "(page team, player, match) where the player was with another team; the reference counted the strips that showed \"?\"",
+  "VCT": [
+   [
+    "2GAME",
+    "pryze",
+    "2775955"
+   ],
+   [
+    "2GAME",
+    "pryze",
+    "2775959"
+   ],
+   [
+    "2GAME",
+    "pryze",
+    "2775973"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775960"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775967"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775975"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775980"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775987"
+   ],
+   [
+    "FURIA",
+    "adverso",
+    "2775989"
+   ],
+   [
+    "MIBR",
+    "Verno",
+    "2748746"
+   ],
+   [
+    "MIBR",
+    "Verno",
+    "2748755"
+   ],
+   [
+    "MIBR",
+    "Verno",
+    "2748760"
+   ]
+  ],
+  "Game Changers": [
+   [
+    "100 Thieves GC",
+    "melya",
+    "2792929"
+   ],
+   [
+    "100 Thieves GC",
+    "melya",
+    "2792936"
+   ],
+   [
+    "100 Thieves GC",
+    "melya",
+    "2792976"
+   ],
+   [
+    "100 Thieves GC",
+    "melya",
+    "2792980"
+   ],
+   [
+    "100 Thieves GC",
+    "misu",
+    "2792965"
+   ],
+   [
+    "100 Thieves GC",
+    "misu",
+    "2792976"
+   ],
+   [
+    "100 Thieves GC",
+    "misu",
+    "2792980"
+   ],
+   [
+    "100 Thieves GC",
+    "scaryshark",
+    "2792958"
+   ],
+   [
+    "100 Thieves GC",
+    "scaryshark",
+    "2792973"
+   ],
+   [
+    "100 Thieves GC",
+    "terror",
+    "2934564"
+   ],
+   [
+    "100 Thieves GC",
+    "terror",
+    "2934571"
+   ],
+   [
+    ":3",
+    "Raven Rawr",
+    "2833635"
+   ],
+   [
+    ":3",
+    "Raven Rawr",
+    "2833639"
+   ],
+   [
+    ":3",
+    "Raven Rawr",
+    "2833673"
+   ],
+   [
+    ":3",
+    "cyn",
+    "2888823"
+   ],
+   [
+    ":3",
+    "cyn",
+    "2888830"
+   ],
+   [
+    "Artificial Intelligence",
+    "idda",
+    "2888827"
+   ],
+   [
+    "Artificial Intelligence",
+    "idda",
+    "2888831"
+   ],
+   [
+    "Berzerkers Dawn",
+    "battison",
+    "2934569"
+   ],
+   [
+    "Berzerkers Dawn",
+    "battison",
+    "2934570"
+   ],
+   [
+    "Berzerkers Dawn",
+    "harper",
+    "2934514"
+   ],
+   [
+    "Berzerkers Dawn",
+    "harper",
+    "2934527"
+   ],
+   [
+    "Berzerkers Dawn",
+    "harper",
+    "2934533"
+   ],
+   [
+    "Berzerkers Dawn",
+    "harper",
+    "2934545"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934509"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934521"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934530"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934545"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934550"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934555"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934560"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934562"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934570"
+   ],
+   [
+    "Cloud9 GC",
+    "sarie",
+    "2934573"
+   ],
+   [
+    "Cloud9 GC",
+    "yunie",
+    "2792931"
+   ],
+   [
+    "Cloud9 GC",
+    "yunie",
+    "2792937"
+   ],
+   [
+    "Cloud9 GC",
+    "yunie",
+    "2792965"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2792926"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2792932"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833630"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833640"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833650"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833659"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833672"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833674"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833681"
+   ],
+   [
+    "EMPIRE GC",
+    "cia",
+    "2833685"
+   ],
+   [
+    "EMPIRE GC",
+    "sobersushi",
+    "2833636"
+   ],
+   [
+    "EMPIRE GC",
+    "sobersushi",
+    "2833649"
+   ],
+   [
+    "EMPIRE GC",
+    "sobersushi",
+    "2833660"
+   ],
+   [
+    "EMPIRE GC",
+    "sobersushi",
+    "2833671"
+   ],
+   [
+    "Evictix GC",
+    "idda",
+    "2833629"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934521"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934534"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934544"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934547"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934558"
+   ],
+   [
+    "Evolution",
+    "Zoue",
+    "2934561"
+   ],
+   [
+    "Evolution",
+    "novaa",
+    "2833651"
+   ],
+   [
+    "Evolution",
+    "novaa",
+    "2833668"
+   ],
+   [
+    "Evolution",
+    "novaa",
+    "2833672"
+   ],
+   [
+    "Fisher Fumblers",
+    "Maryna",
+    "2833649"
+   ],
+   [
+    "Fisher Fumblers",
+    "Maryna",
+    "2833656"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833628"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833670"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833675"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833678"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833683"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833684"
+   ],
+   [
+    "Fisher Fumblers",
+    "nmutuA",
+    "2833687"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833630"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833645"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833653"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833663"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833677"
+   ],
+   [
+    "FlyQuest Red",
+    "Jazzyk1ns",
+    "2833680"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2792936"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833638"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833645"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833653"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833663"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833677"
+   ],
+   [
+    "FlyQuest Red",
+    "melya",
+    "2833680"
+   ],
+   [
+    "Ghost Gaming",
+    "cuteasa",
+    "2833634"
+   ],
+   [
+    "Ghost Gaming",
+    "cuteasa",
+    "2833643"
+   ],
+   [
+    "Ghost Gaming",
+    "cuteasa",
+    "2833651"
+   ],
+   [
+    "Ghost Gaming",
+    "cuteasa",
+    "2833657"
+   ],
+   [
+    "Ghost Gaming",
+    "cuteasa",
+    "2833672"
+   ],
+   [
+    "Ghost Gaming",
+    "evil eli",
+    "2833631"
+   ],
+   [
+    "Ghost Gaming",
+    "evil eli",
+    "2833660"
+   ],
+   [
+    "Ghost Gaming",
+    "evil eli",
+    "2833666"
+   ],
+   [
+    "Ghost Gaming",
+    "evil eli",
+    "2833671"
+   ],
+   [
+    "Ghost Gaming",
+    "miyara",
+    "2792931"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972877"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972883"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972893"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972904"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972913"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972924"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972926"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972931"
+   ],
+   [
+    "Ghost Gaming",
+    "sarie",
+    "2972936"
+   ],
+   [
+    "Ghost Gaming",
+    "yunie",
+    "2792931"
+   ],
+   [
+    "Kiri Magenta",
+    "calsushi",
+    "2792934"
+   ],
+   [
+    "Kiri Magenta",
+    "calsushi",
+    "2792968"
+   ],
+   [
+    "Kiri Magenta",
+    "calsushi",
+    "2934526"
+   ],
+   [
+    "Kiri Magenta",
+    "calsushi",
+    "2934560"
+   ],
+   [
+    "Kiri Magenta",
+    "calsushi",
+    "2972893"
+   ],
+   [
+    "Kiri Magenta",
+    "korosu",
+    "2792941"
+   ],
+   [
+    "Kiri Magenta",
+    "korosu",
+    "2792970"
+   ],
+   [
+    "Kiri Magenta",
+    "nmutuA",
+    "2792934"
+   ],
+   [
+    "Kiri Magenta",
+    "nmutuA",
+    "2792941"
+   ],
+   [
+    "Kiri Magenta",
+    "nmutuA",
+    "2792970"
+   ],
+   [
+    "MVSK Treasure",
+    "Zoue",
+    "2792928"
+   ],
+   [
+    "Mak N Cheese",
+    "Elab0rate",
+    "2934509"
+   ],
+   [
+    "Mak N Cheese",
+    "Elab0rate",
+    "2934536"
+   ],
+   [
+    "Mak N Cheese",
+    "Elab0rate",
+    "2934559"
+   ],
+   [
+    "Mak N Cheese",
+    "Elab0rate",
+    "2934564"
+   ],
+   [
+    "Mak N Cheese",
+    "Elab0rate",
+    "2934569"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2792969"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2792979"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2792983"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2792984"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2833670"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2833681"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2888829"
+   ],
+   [
+    "Puppy Thieves",
+    "miyara",
+    "2888830"
+   ],
+   [
+    "SEN Otters",
+    "Bob",
+    "2833628"
+   ],
+   [
+    "SEN Otters",
+    "Bob",
+    "2833665"
+   ],
+   [
+    "SEN Otters",
+    "avery",
+    "2792929"
+   ],
+   [
+    "SEN Otters",
+    "battison",
+    "2792979"
+   ],
+   [
+    "SEN Otters",
+    "battison",
+    "2833635"
+   ],
+   [
+    "SEN Otters",
+    "battison",
+    "2833668"
+   ],
+   [
+    "SEN Otters",
+    "cia",
+    "2792926"
+   ],
+   [
+    "SEN Otters",
+    "cia",
+    "2792932"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2792925"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2792935"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2792960"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2792964"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2792977"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2833643"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2833646"
+   ],
+   [
+    "SEN Otters",
+    "cyn",
+    "2833683"
+   ],
+   [
+    "SEN Otters",
+    "harper",
+    "2792961"
+   ],
+   [
+    "SaD GC",
+    "calsushi",
+    "2833670"
+   ],
+   [
+    "SaD GC",
+    "calsushi",
+    "2833678"
+   ],
+   [
+    "SaD GC",
+    "calsushi",
+    "2972893"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792924"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792933"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792972"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792976"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792982"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2792985"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833647"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833653"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833676"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833680"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833686"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "Noia",
+    "2833689"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2792933"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2792972"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2792976"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2792982"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2792985"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2833653"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "alexis",
+    "2833680"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "sarah",
+    "2792985"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "sarah",
+    "2833639"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "sarah",
+    "2833653"
+   ],
+   [
+    "Shopify Rebellion Gold",
+    "sarah",
+    "2833680"
+   ],
+   [
+    "SwimTrek Blue",
+    "Bob",
+    "2833628"
+   ],
+   [
+    "SwimTrek Blue",
+    "Bob",
+    "2833665"
+   ],
+   [
+    "SwimTrek Blue",
+    "Bob",
+    "2833674"
+   ],
+   [
+    "SwimTrek Blue",
+    "CHAROD",
+    "2833678"
+   ],
+   [
+    "SwimTrek Blue",
+    "CHAROD",
+    "2833682"
+   ],
+   [
+    "SwimTrek Blue",
+    "CHAROD",
+    "2833686"
+   ],
+   [
+    "SwimTrek Blue",
+    "CHAROD",
+    "2833688"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2792958"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2792965"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2792973"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2833650"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2833663"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2833678"
+   ],
+   [
+    "SwimTrek Blue",
+    "K0rupt",
+    "2833686"
+   ],
+   [
+    "SwimTrek Blue",
+    "glowstick",
+    "2833637"
+   ],
+   [
+    "SwimTrek Blue",
+    "glowstick",
+    "2833678"
+   ],
+   [
+    "SwimTrek Blue",
+    "glowstick",
+    "2833682"
+   ],
+   [
+    "SwimTrek Blue",
+    "glowstick",
+    "2833686"
+   ],
+   [
+    "SwimTrek Blue",
+    "glowstick",
+    "2833688"
+   ],
+   [
+    "Teddy Tactics",
+    "KestreI",
+    "2833633"
+   ],
+   [
+    "Teddy Tactics",
+    "KestreI",
+    "2833637"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833635"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833639"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833649"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833656"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833665"
+   ],
+   [
+    "Teddy Tactics",
+    "Logic",
+    "2833673"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2833638"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2833657"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2833666"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2833670"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2833678"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2934560"
+   ],
+   [
+    "Teddy Tactics",
+    "calsushi",
+    "2972893"
+   ],
+   [
+    "Teddy Tactics",
+    "oranges",
+    "2833657"
+   ],
+   [
+    "Teddy Tactics",
+    "oranges",
+    "2833666"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833630"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833640"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833650"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833672"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833676"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833681"
+   ],
+   [
+    "Teevee",
+    "harper",
+    "2833685"
+   ],
+   [
+    "Tenax GC",
+    "sobersushi",
+    "2934552"
+   ],
+   [
+    "Tenax GC",
+    "sobersushi",
+    "2934557"
+   ],
+   [
+    "YDZ Black",
+    "cuteasa",
+    "2888829"
+   ],
+   [
+    "YDZ Black",
+    "cuteasa",
+    "2888830"
+   ],
+   [
+    "YDZ Black",
+    "novaa",
+    "2792945"
+   ],
+   [
+    "YFP X",
+    "CHAROD",
+    "2934525"
+   ],
+   [
+    "YFP X",
+    "CHAROD",
+    "2934539"
+   ],
+   [
+    "YFP X",
+    "K0rupt",
+    "2934565"
+   ],
+   [
+    "YFP X",
+    "K0rupt",
+    "2934575"
+   ]
+  ]
+ }
 }
