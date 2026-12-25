@@ -163,7 +163,9 @@
   .sc-rows li > button { padding-inline: 14px 16px; }
   .sc-cols, .sc-rows li > button { grid-template-columns: 1fr 50px 50px; }
   .is-shown .sc-cols, .is-shown .sc-rows li > button { grid-template-columns: 1fr 40px 40px 76px; column-gap: 6px; }
-  .sc-foot { order: 7; margin: auto 0 0 !important; padding: 12px 16px 20px; position: sticky; bottom: 0; background: linear-gradient(rgb(10 11 13 / 0), var(--tb-bg) 22px); }
+  /* the panel is a flex column, so the strip's z-index counts even unpositioned: the foot sits above it,
+     solid from where its buttons start */
+  .sc-foot { order: 7; margin: auto 0 0 !important; padding: 12px 16px 20px; position: sticky; bottom: 0; z-index: 3; background: linear-gradient(rgb(10 11 13 / 0), var(--tb-bg) 12px); }
   .sc-foot p { display: none; }
   .sc-act { gap: 10px; }
   .sc-over, .sc-op { grid-template-columns: 1fr; gap: 16px; }

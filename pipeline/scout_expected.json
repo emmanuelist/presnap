@@ -187,7 +187,7 @@
 ]
 },
 "repeats": {
-"the agent he played the last time on this map": {
+"the agent they played the last time on this map": {
 "nextMatch": [
 1963,
 2291
@@ -197,7 +197,7 @@
 2291
 ]
 },
-"his own utility spots, 40% or more before": {
+"their own utility spots, 40% or more before": {
 "before": 0.635,
 "nextMatch": [
 4077,

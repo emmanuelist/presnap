@@ -168,7 +168,7 @@ class Reference(unittest.TestCase):
         r = self.sc.repeats()
         W = EXPECTED["repeats"]
         pick = lambda v: {k: v[k] for k in ("before", "nextMatch", "everyoneElsesFavourite") if k in v}
-        self.assertEqual({k: r["agent"][k] for k in ("nextMatch", "everyoneElsesFavourite")}, W["the agent he played the last time on this map"])
+        self.assertEqual({k: r["agent"][k] for k in ("nextMatch", "everyoneElsesFavourite")}, W["the agent they played the last time on this map"])
         for key, lab in (("site", "the site they plant"), ("spike", "where the spike goes down, within 2 m"), ("defenders", "defenders on each side at 1:20"),
                          ("attackers", "attackers on each side at 1:20"), ("operator-side0", "the side the Operator holds, first 20 s"),
                          ("operator-spot0", "the callout the Operator holds, first 20 s"), ("operator-side1", "the side the Operator holds, 20 to 40 s"),
@@ -177,7 +177,7 @@ class Reference(unittest.TestCase):
         spots = [r[f"spot{i}"] for i in range(1, 6)]
         n = sum(s["nextMatch"][1] for s in spots)
         self.assertEqual({"before": round(sum(s["before"] * s["nextMatch"][1] for s in spots) / n, 3), "nextMatch": [sum(s["nextMatch"][0] for s in spots), n],
-                          "everyoneElsesFavourite": [sum(s["everyoneElsesFavourite"][i] for s in spots) for i in (0, 1)]}, W["his own utility spots, 40% or more before"])
+                          "everyoneElsesFavourite": [sum(s["everyoneElsesFavourite"][i] for s in spots) for i in (0, 1)]}, W["their own utility spots, 40% or more before"])
         for i, (a, b) in enumerate(S.BANDS):
             self.assertEqual(r[f"spot{i}"]["everyoneElsesFavourite"], EXPECTED["table"][f"{round(100 * a)} to {round(100 * min(b, 1))}%"]["everyoneElsesFavourite"])
 

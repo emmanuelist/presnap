@@ -794,8 +794,8 @@ def main() -> None:
 
 
 def gc_maps(out: Path, rounds: list[Round], folder: Path, have: list[str] | None = None) -> list[str]:
-    import ground
     """Maps in the second competition that VCT doesn't have: their file and pictures, from that competition's rounds."""
+    import ground
     have = have if have is not None else sorted(p.stem[6:] for p in out.glob("quiet-*.json"))  # VCT's maps: each has a quiet sites file
     new = sorted({r.map for r in rounds if r.map} - set(have))
     if not new:

@@ -112,7 +112,7 @@ class Reference(unittest.TestCase):
         self.assertEqual((f["side"], f["place"], f["before"], f["others"], f["then"], round(f["expect"] * 10)), ("attacker", "A Lobby", [71, 86], [0, 482], [8, 8], 7))
         self.assertEqual([[b["date"], sum(b["rounds"]), len(b["rounds"])] for b in f["by"]],
                          [[d.split(" ")[0], hit, of] for d, hit, of in EXPECTED["sarieLotusSmokeWallByMatch"]])
-        # her two matches for Ghost Gaming: who they were against, and with whom
+        # sarie's two matches for Ghost Gaming: who they were against, and with whom
         self.assertEqual([(b["opp"], b.get("with")) for b in f["by"][:3]],
                          [("Shopify Rebellion Gold", "Ghost Gaming"), ("Shopify Rebellion Gold", "Ghost Gaming"), ("ROSO GC", None)])
 

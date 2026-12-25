@@ -40,7 +40,7 @@ Before every match, coaches and players spend hours on footage to learn what an 
 
 **3. What HIMMERS could know about Cloud9's Game Changers team, on Lotus.** When they attack, sarie (Viper) puts the smoke wall up from A Lobby: 71 of 86 rounds over eight matches, where other players did it in 0 of 482. Presnap said 7 in 10. Against HIMMERS on 2 September 2026 it was 8 of 8. (The 86 include 18 rounds sarie played for Ghost Gaming; for Cloud9 it was 66 of 68.) [Open the page](https://presnap-valorant.vercel.app/?scout=cloud9-gc.lotus.2972936&half=attacker&pick=0&shown=1)
 
-![Cloud9 GC on Lotus, the night before HIMMERS: a tall stack of chips at A Lobby, one for each round sarie put the smoke wall up from there, with the 8 of 8 from the match in orange on top; the strip below shows her earlier matches, the first two with Ghost Gaming](docs/cloud9-gc-own-habit.png)
+![Cloud9 GC on Lotus, the night before HIMMERS: a tall stack of chips at A Lobby, one for each round sarie put the smoke wall up from there, with the 8 of 8 from the match in orange on top; the strip below shows sarie's earlier matches, the first two with Ghost Gaming](docs/cloud9-gc-own-habit.png)
 
 **4. What not to spend the evening on.** Who has the Operator comes back: 910 of 1,174 rounds. Where they stand with it doesn't: a player's usual spot in the first 20 seconds came back in 66 of 366, and everyone else's favourite spot in 76 of 356. So the page shows where they stood and says "Plan for mada, not for the angle."
 
