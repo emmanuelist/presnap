@@ -35,15 +35,28 @@ export interface Page {
 export interface Night { series: string; date: string; opp: string; findings: number }
 export interface Team { id: string; name: string; slug: string; maps: Record<string, Night[]> }
 export interface Honesty { findings: number; rounds: number; said: number; cameBack: number; plain: number; miss: number }
-export interface ScoutIndex { teams: Team[]; focus: string; upTo: string; pages: number; honesty: Honesty; operatorSpot: Pair | null }
+/** The two competitions, read apart (pipeline/parse.py): VCT Americas 2025 and Game Changers NA. */
+export type Comp = "vct" | "gc";
+export const COMP_NAME: Record<Comp, string> = { vct: "VCT Americas 2025", gc: "Game Changers NA" };
+const DIR: Record<Comp, string> = { vct: "/derived", gc: "/derived/gc" };
+/** One competition's index: its teams and its own season totals. */
+export interface ScoutIndex { comp: Comp; teams: Team[]; focus: string; upTo: string; pages: number; honesty: Honesty; operatorSpot: Pair | null }
+/** Every competition there is data for, VCT first; Game Changers only when its files are there. */
+export interface Scouting { seasons: ScoutIndex[] }
 
 const get = async <T,>(path: string): Promise<T> => {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json() as Promise<T>;
 };
-export const loadIndex = () => get<ScoutIndex>("/derived/scout.json");
-export const loadPage = (key: string) => get<Page>(`/derived/scout/${key}.json`);
+export async function loadIndex(): Promise<Scouting> {
+  const [vct, gc] = await Promise.all([get<Omit<ScoutIndex, "comp">>(`${DIR.vct}/scout.json`), get<Omit<ScoutIndex, "comp">>(`${DIR.gc}/scout.json`).catch(() => null)]);
+  return { seasons: [{ ...vct, comp: "vct" }, ...(gc ? [{ ...gc, comp: "gc" as const }] : [])] };
+}
+/** The competition a team's address belongs to (no team slug is in both). */
+export const seasonOf = (s: Scouting, slug: string) => s.seasons.find((x) => x.teams.some((t) => t.slug === slug)) ?? s.seasons[0];
+export const loadPage = (key: string, comp: Comp = "vct") => get<Page>(`${DIR[comp]}/scout/${key}.json`);
+export const repeatsFile = (comp: Comp) => `${DIR[comp]}/repeats.json`;
 
 // ── words ───────────────────────────────────────────────────────────────────
 
@@ -148,11 +161,15 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 export const longDate = (d: string) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 export const shortDate = (d: string) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}`;
 
+/** "2 Sep 2026": the top line's date on a phone, so it stays on one line with its arrow. */
+export const shortYearDate = (d: string) => `${shortDate(d)} ${d.slice(0, 4)}`;
+
 /** The top line: whose night it is. */
-export function topLine(p: Pick<Page, "team" | "series" | "date" | "opponent" | "upTo">, focus: string) {
-  if (!p.series || !p.date) return `Every match so far, up to ${longDate(p.upTo ?? "")}`;
-  if (p.team.id === focus) return `What ${p.opponent} could know the night before, ${longDate(p.date)}`;
-  return `The night before ${p.opponent} v ${p.team.name}, ${longDate(p.date)}`;
+export function topLine(p: Pick<Page, "team" | "series" | "date" | "opponent" | "upTo">, focus: string, short = false) {
+  const day = short ? shortYearDate : longDate;
+  if (!p.series || !p.date) return `Every match so far, up to ${day(p.upTo ?? "")}`;
+  if (p.team.id === focus) return `What ${p.opponent} could know the night before, ${day(p.date)}`;
+  return `The night before ${p.opponent} v ${p.team.name}, ${day(p.date)}`;
 }
 
 // ── addresses ───────────────────────────────────────────────────────────────

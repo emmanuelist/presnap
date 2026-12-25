@@ -11,7 +11,7 @@ import { StayEnd } from "./stay/StayEnd";
 import { Library } from "./library/Library";
 import { ScoutPage } from "./scout/ScoutPage";
 import { RepeatsPage, type Repeats } from "./scout/Repeats";
-import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, type Page, type ScoutIndex } from "./scout/data";
+import { DEFAULT_PAGE, loadIndex as loadScoutIndex, loadPage, repeatsFile, seasonOf, type Comp, type Page, type Scouting } from "./scout/data";
 import { FindPage } from "./find/FindPage";
 import { takeBoot } from "./boot";
 import { Shell } from "./Shell";
@@ -54,18 +54,23 @@ export function App() {
   return q.has("quiet") ? <QuietRoute /> : <Drills />;
 }
 
+type Spots = Record<string, { nextMatch: [number, number] }>;
+
 function ScoutRoute() {
-  const [ix, setIx] = useState<ScoutIndex | null>(null);
-  const [repeats, setRepeats] = useState<Record<string, { nextMatch: [number, number] }> | null>(null);
+  const [ix, setIx] = useState<Scouting | null>(null);
+  const [repeats, setRepeats] = useState<Partial<Record<Comp, Spots>>>({});
   const [error, setError] = useState(false);
   useEffect(() => {
-    loadScoutIndex().then(setIx).catch(() => setError(true));
-    get<Record<string, { nextMatch: [number, number] }>>("/derived/repeats.json").then(setRepeats).catch(() => setRepeats(null));
+    loadScoutIndex().then((s) => {
+      setIx(s);
+      // each competition's own season numbers (the Operator's usual spot)
+      for (const x of s.seasons) get<Spots>(repeatsFile(x.comp)).then((r) => setRepeats((o) => ({ ...o, [x.comp]: r }))).catch(() => {});
+    }).catch(() => setError(true));
   }, []);
   const getMap = useCallback((name: string) => get<MapData>(`/derived/map-${name}.json`), []);
   if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!ix) return <Shell><p className="state">Loading the opponents…</p></Shell>;
-  return <ScoutPage index={ix} getMap={getMap} repeats={repeats} />;
+  return <ScoutPage scouting={ix} getMap={getMap} repeats={repeats} />;
 }
 
 /** Rehearse the spots: `?find=nrg.haven.2843069` */
@@ -73,7 +78,8 @@ function FindRoute({ pageKey }: { pageKey: string }) {
   const [data, setData] = useState<[Page, MapData] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
-    loadPage(pageKey).then((p) => get<MapData>(`/derived/map-${p.map}.json`).then((m) => setData([p, m]))).catch(() => setError(true));
+    loadScoutIndex().then((s) => loadPage(pageKey, seasonOf(s, pageKey.split(".")[0]).comp))
+      .then((p) => get<MapData>(`/derived/map-${p.map}.json`).then((m) => setData([p, m]))).catch(() => setError(true));
   }, [pageKey]);
   if (error && DEMO) return <NotHere />;
   if (error) return <Shell><p className="state state-error" role="alert">No page called {pageKey}. Open one from <a href="?scout">Opponents</a>.</p></Shell>;
@@ -82,12 +88,12 @@ function FindRoute({ pageKey }: { pageKey: string }) {
 }
 
 function RepeatsRoute() {
-  const [data, setData] = useState<[ScoutIndex, Repeats] | null>(null);
+  const [data, setData] = useState<[Scouting, Repeats] | null>(null);
   const [error, setError] = useState(false);
-  useEffect(() => { Promise.all([loadScoutIndex(), get<Repeats>("/derived/repeats.json")]).then(setData).catch(() => setError(true)); }, []);
+  useEffect(() => { Promise.all([loadScoutIndex(), get<Repeats>(repeatsFile("vct"))]).then(setData).catch(() => setError(true)); }, []);
   if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!data) return <Shell><p className="state">Loading…</p></Shell>;
-  return <RepeatsPage index={data[0]} repeats={data[1]} />;
+  return <RepeatsPage scouting={data[0]} repeats={data[1]} />;
 }
 
 function LibraryRoute() {

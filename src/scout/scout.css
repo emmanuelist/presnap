@@ -11,15 +11,17 @@
 /* the pickers: the words, with a real select under them (keys and phones work without extra code) */
 .sc-pick { position: relative; display: inline-block; cursor: pointer; }
 .sc-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-.sc-pick span::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid var(--tb-soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.sc-pick .sc-tail { white-space: nowrap; }
+.sc-pick .sc-tail::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid var(--tb-soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .sc-pick:has(select:focus-visible) { outline: 2px solid var(--tb-you); outline-offset: 3px; border-radius: 2px; }
 .sc-when { align-self: start; font: 400 14px/1.3 var(--sans); color: var(--tb-soft); }
 .tb.sc h1 { font: 600 36px/1.05 var(--sans); letter-spacing: -0.015em; margin-top: 6px; color: var(--tb-soft); }
 .sc h1 .sc-pick { color: var(--tb-text); }
-.sc h1 .sc-pick span::after { margin-bottom: 7px; width: 7px; height: 7px; }
+.sc h1 .sc-pick .sc-tail::after { margin-bottom: 7px; width: 7px; height: 7px; }
 
-.sc-five { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 46px repeat(5, minmax(0, 1fr)); gap: 6px; }
-.sc-five li { font: 500 14px/1.2 var(--sans); color: var(--tb-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* short names keep their width, long ones get the rest; a name too long even then wraps ("Raven Rawr"), never cut */
+.sc-five { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 46px repeat(5, minmax(0, auto)); gap: 6px; }
+.sc-five li { font: 500 14px/1.2 var(--sans); color: var(--tb-text); overflow-wrap: anywhere; }
 .sc-five li:first-child { font-weight: 400; color: var(--tb-mute); }
 .sc-five small { display: block; margin-top: 3px; font: 400 14px/1.2 var(--sans); color: var(--tb-soft); overflow: hidden; text-overflow: ellipsis; }
 .sc-five li:first-child small { color: inherit; }
@@ -30,10 +32,11 @@
 .sc-tabs button[aria-selected="true"] { color: var(--tb-text); border-color: var(--tb-key); }
 
 .sc-cols, .sc-rows li > button { display: grid; grid-template-columns: 1fr 62px 62px; column-gap: 8px; align-items: baseline; }
-.is-shown .sc-cols, .is-shown .sc-rows li > button { grid-template-columns: 1fr 54px 54px 62px; }
+.is-shown .sc-cols, .is-shown .sc-rows li > button { grid-template-columns: 1fr 54px 54px 76px; } /* 76: the longest word with its "v" ("v HyperSpeed") */
 .sc-cols { margin-top: 14px; margin-bottom: 2px; font: 500 13px/1 var(--sans); color: var(--tb-mute); }
 .sc-cols span { text-align: right; white-space: nowrap; }
-.sc-cols .is-real { color: var(--tb-attack); }
+.sc-cols .is-real { color: var(--tb-attack); white-space: normal; text-wrap: balance; line-height: 1.15; } /* "v Shopify Rebellion Gold" wraps inside its column */
+.sc-cols { align-items: end; }
 .sc-rows { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #3a3d43 transparent; }
 .sc-rows li + li { border-top: 1px solid rgb(255 255 255 / 0.06); }
 .sc-rows li > button { width: 100%; padding: 13px 20px 12px 18px; border-left: 2px solid transparent; }
@@ -62,6 +65,7 @@
 .sc-foot { margin-top: 14px; display: grid; gap: 14px; }
 .sc-foot p { font: 400 13px/1.45 var(--sans); color: var(--tb-mute); }
 .sc-act { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; margin-bottom: 4px; }
+.sc-act > :only-child { grid-column: 1 / -1; } /* nothing to rehearse (Game Changers has no Quiet sites): one button, full width */
 .sc .sc-act .tb-btn { min-height: 50px; white-space: normal; text-align: center; line-height: 1.15; text-decoration: none; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 5px; }
 .sc .sc-act .tb-btn.is-primary { border: 0; }
 .sc-act .tb-btn.is-primary { font-size: 18px; }
@@ -114,7 +118,7 @@
 @media (max-height: 800px) and (min-width: 761px) {
   .sc-panel { top: 14px; left: 14px; padding: 14px 0; max-height: calc(100dvh - 150px); }
   .tb.sc h1 { font-size: 29px; margin-top: 3px; }
-  .sc h1 .sc-pick span::after { margin-bottom: 5px; }
+  .sc h1 .sc-pick .sc-tail::after { margin-bottom: 5px; }
   .sc-five { margin-top: 8px; }
   .sc-tabs { margin-top: 10px; }
   .sc-tabs button { padding-bottom: 9px; font-size: 15px; }
@@ -145,7 +149,7 @@
   .sc .sc-panel { display: contents; }
   .sc-panel > :not(ol) { margin-inline: 16px; }
   .sc-when, .tb.sc h1, .sc-five, .sc-tabs { order: 1; }
-  .sc-five { margin-top: 12px; grid-template-columns: 40px repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .sc-five { margin-top: 12px; grid-template-columns: 40px repeat(5, minmax(0, auto)); gap: 4px; }
   .tb.sc h1 { font-size: 30px; }
   .sc-tabs { margin-top: 14px; }
   .sc-tabs button { min-height: 44px; padding: 0 0 2px; font-size: 15px; }
@@ -158,7 +162,7 @@
   .sc .sc-strip { order: 6; position: static; min-height: 0; margin: 16px 0 0; padding: 16px; border-width: 1px 0 0; border-radius: 0; box-shadow: none; background: none; }
   .sc-rows li > button { padding-inline: 14px 16px; }
   .sc-cols, .sc-rows li > button { grid-template-columns: 1fr 50px 50px; }
-  .is-shown .sc-cols, .is-shown .sc-rows li > button { grid-template-columns: 1fr 46px 46px 54px; column-gap: 6px; }
+  .is-shown .sc-cols, .is-shown .sc-rows li > button { grid-template-columns: 1fr 40px 40px 76px; column-gap: 6px; }
   .sc-foot { order: 7; margin: auto 0 0 !important; padding: 12px 16px 20px; position: sticky; bottom: 0; background: linear-gradient(rgb(10 11 13 / 0), var(--tb-bg) 22px); }
   .sc-foot p { display: none; }
   .sc-act { gap: 10px; }

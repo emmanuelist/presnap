@@ -17,8 +17,8 @@ import { agentName } from "../table/panels";
 import { loadQuiet, mapTitle, type QuietIndex } from "../quiet/data";
 import { cellKey } from "../library/data";
 import {
-  bySide, fiveMarks, keyOf, label, leftOutWords, loadPage, nightOn, operatorWords, otherHalf, pageFor, readAddress, sentence, shortDate, stripTitle,
-  tenths, topLine, whenLine, writeAddress, type Address, type Finding, type Half, type Page, type ScoutIndex, type XY,
+  bySide, COMP_NAME, fiveMarks, keyOf, label, leftOutWords, loadPage, nightOn, operatorWords, otherHalf, pageFor, readAddress, seasonOf, sentence, shortDate, stripTitle,
+  tenths, topLine, whenLine, writeAddress, type Address, type Comp, type Finding, type Half, type Page, type ScoutIndex, type Scouting, type XY,
 } from "./data";
 import { lastScout, Nav, rememberScout } from "../nav";
 import { DEMO } from "../demo";
@@ -29,11 +29,16 @@ import "./scout.css";
 const TILT = 44;
 const PHONE = 760;
 
-type Props = { index: ScoutIndex; getMap: (name: string) => Promise<MapData>; repeats: Record<string, { nextMatch: [number, number] }> | null };
+type Props = { scouting: Scouting; getMap: (name: string) => Promise<MapData>; repeats: Partial<Record<Comp, Record<string, { nextMatch: [number, number] }>>> };
 
-export function ScoutPage({ index, getMap, repeats }: Props) {
+export function ScoutPage({ scouting, getMap, repeats }: Props) {
   const [addr, setAddr] = useState<Address>(() => readAddress(window.location.search, lastScout() ?? undefined));
   const key = `${addr.team}.${addr.map}.${addr.night}`;
+  // the page's own competition: its season totals, its focus team, its Operator numbers
+  const index = seasonOf(scouting, addr.team);
+  const comp = index.comp;
+  const gc = comp === "gc"; // Quiet sites, the library and the drills are VCT only
+  const spots = repeats[comp] ?? null;
   const [page, setPage] = useState<Page | null>(null);
   const [missing, setMissing] = useState(false);
   const [map, setMap] = useState<MapData | null>(null);
@@ -41,9 +46,9 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
 
   useEffect(() => {
     let live = true;
-    loadPage(key).then((p) => { if (live) { setPage(p); setMissing(false); } }).catch(() => { if (live) setMissing(true); });
+    loadPage(key, comp).then((p) => { if (live) { setPage(p); setMissing(false); } }).catch(() => { if (live) setMissing(true); });
     return () => { live = false; };
-  }, [key]);
+  }, [key, comp]);
   useEffect(() => {
     if (!page) return;
     let live = true;
@@ -83,7 +88,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
 
   if (missing && DEMO) return <NotHere />;
   if (missing) return (
-    <div className="tb sc" data-ready="1"><p className="sc-state" role="alert">No page for that opponent and map. <a href={`?scout=${index.teams[0] ? pageFor(index.teams.find((t) => t.slug === "nrg") ?? index.teams[0], "haven", "2843069") : ""}`}>NRG on Haven</a></p></div>
+    <div className="tb sc" data-ready="1"><p className="sc-state" role="alert">No page for that opponent and map. <a href={`?scout=${scouting.seasons[0].teams[0] ? pageFor(scouting.seasons[0].teams.find((t) => t.slug === "nrg") ?? scouting.seasons[0].teams[0], "haven", "2843069") : ""}`}>NRG on Haven</a></p></div>
   );
   // the same element before and after loading (and the same key), so useSize keeps measuring it
   if (!page || !team) return <div className="tb sc" data-ready="0"><Nav here="opponents" /><div key="map" className="sc-map" ref={ref} /></div>;
@@ -98,12 +103,12 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
   const opOn = addr.pick === "op" && op ? op : null;
   const left = leftOutWords(page.leftOut.weaker[half === "defender" ? 0 : 1], page.leftOut.shared[half === "defender" ? 0 : 1]);
   const n = page.findings.length;
-  const vs = `v ${page.opponent}`;
+  const vs = `v\u00a0${page.opponent}`; // "v" never alone on its line
   const toggle = (p: number | "op") => set({ pick: addr.pick === p ? null : p, win: 0 });
   const nights = team.maps[page.map] ?? [];
 
   const strip = pick && !phone ? <Strip f={pick} shown={shown} opponent={page.opponent} date={page.date} />
-    : opOn && !phone ? <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={repeats?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />
+    : opOn && !phone ? <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={spots?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />
       : pick || opOn ? null : <Honesty index={index} />;
 
   return (
@@ -112,13 +117,13 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
       <div key="map" className="sc-map" ref={ref} aria-hidden="true">
         {map && size.w > 0 && (
           <Table map={map} page={page} half={half} rows={rows} pick={pick} op={opOn} win={addr.win} shown={shown} phone={phone}
-            w={size.w} h={size.h} left={phone ? 0 : frame.left} strip={phone ? 0 : frame.strip} quiet={quiet} />
+            w={size.w} h={size.h} left={phone ? 0 : frame.left} strip={phone ? 0 : frame.strip} quiet={gc ? null : quiet} />
         )}
       </div>
 
       <aside ref={panelRef} className="tb-panel sc-panel" aria-label="The night before">
         <label className="sc-pick sc-when">
-          <span>{topLine(page, index.focus)}</span>
+          <Words t={topLine(page, index.focus, phone)} />
           <select aria-label="Night" value={page.series ?? "all"} onChange={(e) => go(`${team.slug}.${page.map}.${e.target.value}`)}>
             {[...nights].reverse().map((x) => <option key={x.series} value={x.series}>{shortDate(x.date)}, v {x.opp}{x.findings ? "" : " (nothing to show)"}</option>)}
             {!DEMO && <option value="all">Every match so far</option>}
@@ -126,14 +131,17 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
         </label>
         <h1>
           <label className="sc-pick">
-            <span>{page.team.name}</span>
-            <select aria-label="Team" value={team.slug} onChange={(e) => go(pageFor(index.teams.find((t) => t.slug === e.target.value)!, page.map, page.series ?? "all"))}>
-              {index.teams.map((t) => <option key={t.slug} value={t.slug}>{t.id === index.focus ? `${t.name}, our own habits` : t.name}</option>)}
+            <Words t={page.team.name} />
+            <select aria-label="Team" value={team.slug} onChange={(e) => go(pageFor(scouting.seasons.flatMap((s) => s.teams).find((t) => t.slug === e.target.value)!, page.map, page.series ?? "all"))}>
+              {scouting.seasons.map((s) => {
+                const opts = s.teams.map((t) => <option key={t.slug} value={t.slug}>{t.id === s.focus ? `${t.name}, our own habits` : t.name}</option>);
+                return scouting.seasons.length > 1 ? <optgroup key={s.comp} label={COMP_NAME[s.comp]}>{opts}</optgroup> : opts;
+              })}
             </select>
           </label>{" "}
           on{" "}
           <label className="sc-pick">
-            <span>{mapTitle(page.map)}</span>
+            <Words t={mapTitle(page.map)} />
             <select aria-label="Map" value={page.map} onChange={(e) => go(`${team.slug}.${e.target.value}.${nightOn(team, e.target.value, page.series ?? "all")}`)}>
               {Object.keys(team.maps).map((m) => <option key={m} value={m}>{mapTitle(m)}</option>)}
             </select>
@@ -160,7 +168,7 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
                 <ExpectNum x={op.expect} />
                 {shown && (op.then && op.then[0] ? <Num n={op.then[0]} of={`of ${op.then[1]}`} k="is-real" /> : <None t="not bought" />)}
               </button>
-              {phone && opOn && <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={repeats?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />}
+              {phone && opOn && <OpStrip op={opOn} win={addr.win} shown={shown} map={page.map} onWin={(w) => set({ win: w })} spot={spots?.[`operator-spot${addr.win}`]?.nextMatch ?? null} />}
             </li>
           )}
           {rows.map((f, i) => (
@@ -183,19 +191,24 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
           )}
         </ol>
 
-        {half === "attacker" && (
-          <div className="sc-site">
-            <p><b>Which site?</b> That's in the setup, not the team. The numbers on the table: how often a site that was quiet at 1:20 got planted anyway.</p>
-            <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>{page.team.id !== index.focus && !DEMO && <a href={`?library=stay&cell=${cellKey(page.team.full, page.map)}`}>{page.team.name} on {mapTitle(page.map)}, in the library</a>}</p>
-          </div>
-        )}
+        {half === "attacker" && (gc
+          ? (
+            <div className="sc-site">
+              <p><b>Which site?</b> That's in the setup, not the team. <a href="?repeats">Players repeat. Plans don't.</a></p>
+            </div>
+          ) : (
+            <div className="sc-site">
+              <p><b>Which site?</b> That's in the setup, not the team. The numbers on the table: how often a site that was quiet at 1:20 got planted anyway.</p>
+              <p className="sc-links"><a href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>{page.team.id !== index.focus && !DEMO && <a href={`?library=stay&cell=${cellKey(page.team.full, page.map)}`}>{page.team.name} on {mapTitle(page.map)}, in the library</a>}</p>
+            </div>
+          ))}
 
         <div className="sc-foot">
           {left && <p>{left}</p>}
           <div className="sc-act">
             {n
               ? <a className="tb-btn is-primary sc-go" href={`?find=${key}`}>Rehearse {n === 1 ? "it" : `these ${n}`}</a>
-              : <a className="tb-btn is-primary sc-go" href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>}
+              : !gc && <a className="tb-btn is-primary sc-go" href={`?quiet=${page.map}-A`}>Quiet sites, {mapTitle(page.map)}</a>}
             {!all && <button type="button" className="tb-btn" aria-pressed={shown} onClick={() => set({ shown: !shown })}>{shown ? "Back to the night before" : "Show what happened"}</button>}
           </div>
         </div>
@@ -205,6 +218,12 @@ export function ScoutPage({ index, getMap, repeats }: Props) {
       <p className="sr-only" aria-live="polite">{pick ? `${stripTitle(pick)}: ${pick.before[0]} of ${pick.before[1]} rounds before, expect ${tenths(pick.expect) ?? "too early"} in 10.` : ""}</p>
     </div>
   );
+}
+
+/** A picker's words; the arrow after them stays on the line of the last word. */
+function Words({ t }: { t: string }) {
+  const i = t.lastIndexOf(" ");
+  return <span>{i < 0 ? "" : t.slice(0, i + 1)}<span className="sc-tail">{t.slice(i + 1)}</span></span>;
 }
 
 function Num({ n, of, k }: { n: number | string; of: string; k?: string }) {

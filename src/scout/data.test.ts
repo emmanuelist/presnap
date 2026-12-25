@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySide, label, leftOutWords, otherHalf, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks, keyOf } from "./data";
+import { bySide, label, seasonOf, shortYearDate, type ScoutIndex, leftOutWords, otherHalf, nightOn, operatorWords, pageFor, readAddress, sentence, stripTitle, tenths, topLine, whenLine, writeAddress, type Finding, type Team, expectWords, fiveMarks, keyOf } from "./data";
 
 const f = (o: Partial<Finding>): Finding => ({
   side: "defender", player: "s0m", agent: "viper", ability: "toxic-screen", official: "Toxic Screen", place: "A Sewer",
@@ -60,6 +60,10 @@ describe("the words", () => {
     expect(topLine(p, "79")).toBe("The night before Cloud9 v NRG, 29 August 2025");
     expect(topLine({ ...p, team: { id: "79", name: "Cloud9", slug: "cloud9", full: "Cloud9" }, opponent: "NRG" }, "79")).toBe("What NRG could know the night before, 29 August 2025");
     expect(topLine({ ...p, series: null, date: null, upTo: "2025-08-31" }, "79")).toBe("Every match so far, up to 31 August 2025");
+    // on a phone the date is short, so the line keeps its arrow
+    expect(topLine({ ...p, team: { id: "3429", name: "Cloud9 GC", slug: "cloud9-gc", full: "Cloud9 GC" }, opponent: "HIMMERS", date: "2026-09-02" }, "3429", true))
+      .toBe("What HIMMERS could know the night before, 2 Sep 2026");
+    expect(shortYearDate("2025-08-29")).toBe("29 Aug 2025");
   });
 });
 
@@ -117,5 +121,20 @@ describe("a half with nothing in it points to the other", () => {
   it("says nothing when this half has habits, or neither has", () => {
     expect(otherHalf([f("defender"), f("attacker")], "defender")).toBeNull();
     expect(otherHalf([], "attacker")).toBeNull();
+  });
+});
+
+describe("two competitions", () => {
+  const season = (comp: "vct" | "gc", slugs: string[]): ScoutIndex => ({ comp, focus: "", upTo: "", pages: 0, operatorSpot: null,
+    honesty: { findings: 0, rounds: 0, said: 0, cameBack: 0, plain: 0, miss: 0 }, teams: slugs.map((slug) => ({ id: slug, name: slug, slug, maps: {} })) });
+  const both = { seasons: [season("vct", ["cloud9", "nrg"]), season("gc", ["cloud9-gc", "3", "team-4557"])] };
+  it("a page belongs to the competition its team is in", () => {
+    expect(seasonOf(both, "nrg").comp).toBe("vct");
+    expect(seasonOf(both, "cloud9-gc").comp).toBe("gc");
+    expect(seasonOf(both, "3").comp).toBe("gc");
+  });
+  it("an unknown team, or no Game Changers data, is VCT", () => {
+    expect(seasonOf(both, "nobody").comp).toBe("vct");
+    expect(seasonOf({ seasons: [both.seasons[0]] }, "cloud9-gc").comp).toBe("vct");
   });
 });

@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from "react";
 import { mapTitle } from "../quiet/data";
 import { lastScout, Nav } from "../nav";
-import { DEFAULT_PAGE, type ScoutIndex } from "./data";
+import { DEFAULT_PAGE, type Scouting } from "./data";
 import "../table/table.css";
 import "./repeats.css";
 
@@ -27,14 +27,15 @@ const pct = (c: [number, number]) => Math.round((100 * c[0]) / c[1]);
 const n = (x: number) => x.toLocaleString("en-US");
 const at = (x: number) => `${Math.max(0, Math.min(100, x * 100))}%`;
 
-export function RepeatsPage({ index, repeats }: { index: ScoutIndex; repeats: Repeats }) {
+export function RepeatsPage({ scouting, repeats }: { scouting: Scouting; repeats: Repeats }) {
+  const index = scouting.seasons[0];
   const h = index.honesty;
   const back = useMemo(() => {
     const key = lastScout() ?? DEFAULT_PAGE;
     const [slug, map] = key.split(".");
-    const team = index.teams.find((t) => t.slug === slug);
+    const team = scouting.seasons.flatMap((s) => s.teams).find((t) => t.slug === slug);
     return { key, name: team ? `${team.name} on ${mapTitle(map)}` : "Opponents" };
-  }, [index]);
+  }, [scouting]);
   useEffect(() => { document.title = "Players repeat. Plans don't. – Presnap"; return () => { document.title = "Presnap"; }; }, []);
 
   return (
