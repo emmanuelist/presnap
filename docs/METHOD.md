@@ -6,7 +6,7 @@ The method behind [Presnap](../README.md) (try it at [presnap-valorant.vercel.ap
 
 **What it is.** A VALORANT round-rehearsal tool built from the GRID data of VCT Americas 2025 and Masters Toronto (130 matches provided, 129 with usable rounds). Two drills share one table: **Call the site** (the tape stops before the attack commits, you call the site, then the real round plays on) and **Stay or leave** (you are the defender nearest a site nobody is attacking). There are 874 call-the-site drills and 1,687 stay-or-leave drills. **Opponents** shows, for the night before a match, what that team's players kept doing in their earlier matches.
 
-**Only the past counts.** Every number comes from matches played before the round or the night, by full scheduled start time, with its count beside it. The drill rule picks rounds without looking at their result: no round was dropped for going the wrong way, and 147 drills went against the similar rounds.
+**Only the past counts.** Every habit, forecast and set of similar rounds comes from matches played before that round or that night, by full scheduled start time, with its count beside it. The season-wide pages (Quiet sites, What repeats) count the whole season. The drill rule picks rounds without looking at their result: no round was dropped for going the wrong way, and 147 drills went against the similar rounds.
 
 **What repeats.** Named from earlier matches and counted in the next one, a player's habits come back well above what everyone else does in the same place (same agent on the map: 1,963 of 2,291); a team's plan does not (the site they plant: 1,171 of 2,448, against 1,154 of 2,437 for everyone else's favourite). So the scouting page names players' habits, and the drills read the round itself.
 
