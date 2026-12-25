@@ -55,6 +55,7 @@ Players repeat there too, though less often. Plans still don't.
 
 ## Links
 
+- [Video, 2:56](https://youtu.be/p1cqd4A0yhU)
 - [Code](https://github.com/emmanuelist/presnap)
 - [Method and every number](https://github.com/emmanuelist/presnap/blob/main/docs/METHOD.md)
 - [How it was built, with WebStorm and JetBrains Air](https://github.com/emmanuelist/presnap/blob/main/AI_SHOWCASE.md)

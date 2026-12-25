@@ -6,7 +6,7 @@
 
 ![The freeze on Split, round 14: G2's five attackers on the stone map, the tape stopped before they commit](docs/freeze.png)
 
-[Live demo](https://presnap-valorant.vercel.app) · Video <!-- VIDEO --> · [Method and every number](docs/METHOD.md) · [How it was built](AI_SHOWCASE.md) · [JetBrains log](docs/JETBRAINS_LOG.md)
+[Live demo](https://presnap-valorant.vercel.app) · [Video](https://youtu.be/p1cqd4A0yhU) · [Method and every number](docs/METHOD.md) · [How it was built](AI_SHOWCASE.md) · [JetBrains log](docs/JETBRAINS_LOG.md)
 
 Before every match, coaches and players spend hours on footage to learn what an opponent keeps doing. Presnap reads the match data instead. It names each player's habits with the count behind them, says how much to expect each one next time, and lets players rehearse the opponent's real rounds, stopped just before the attack commits.
 
@@ -16,7 +16,7 @@ Before every match, coaches and players spend hours on footage to learn what an 
 
 ## Judges, start here
 
-1. **The video**, under three minutes. <!-- VIDEO -->
+1. [**The video**](https://youtu.be/p1cqd4A0yhU), under three minutes.
 2. **One round, one minute.** Open the [demo](https://presnap-valorant.vercel.app), press **Roll tape** and call the site. No sign-in, and it works on a phone.
 3. **The night before Cloud9 played NRG.** Read [the page](https://presnap-valorant.vercel.app/?scout=nrg.haven.2843069), then press **Show what happened**.
 4. **Cloud9's own tells.** [neT's trapwire on Pearl](https://presnap-valorant.vercel.app/?scout=cloud9.pearl.2775984&half=attacker&pick=0&shown=1), as Sentinels could have seen it the night before, and [sarie's smoke wall on Lotus](https://presnap-valorant.vercel.app/?scout=cloud9-gc.lotus.2972936&half=attacker&pick=0&shown=1), as HIMMERS could have seen Cloud9's Game Changers team.
@@ -157,6 +157,6 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* hackathon, Category 1 (VALOR
 
 MIT for the code (see [LICENSE](LICENSE)). The GRID data is not covered and is not included.
 
-The video was filmed from the running app. Its narrator is a synthetic voice.
+The video was filmed from the running app. Its narrator is a synthetic voice, made with ElevenLabs.
 
 Match data: GRID. Presnap isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. Not endorsed by Cloud9 or JetBrains.
