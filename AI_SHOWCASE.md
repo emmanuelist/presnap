@@ -8,7 +8,7 @@ Presnap was built by one person and two AI agent sessions. One agent built: it r
 |---|---|---|
 | WebStorm | The project's IDE: it made the project model when the folder was opened, and hosted the agent session from the first commit to the last | `.idea/`, the log's first entry |
 | WebStorm run configurations | Five shared ones, written as files by the agent: Data — build drills, Dev server, Tests, Pipeline tests, Typecheck | `.idea/runConfigurations/` |
-| JetBrains Air, the agent session | Wrote the app and the pipeline, ran the tests, and made every commit; one styling patch came from the checker, 42fa29f | the git history |
+| JetBrains Air, the agent session | Wrote the app and the pipeline, ran the tests, and made the commits. Two came from the checker: a styling patch it wrote, which the agent applied as given and committed, 42fa29f; and 43464e4, which only updates commit numbers, made by the checker's script outside the IDE | the git history |
 | Air's question prompt | Where the person picked the name Presnap, from five options the agent had checked against GitHub | the log's first entry |
 | Air's IDE browser | Checked the screens that hold still, and caught a dimming mask that was in the page but never drawn; the dimming became a canvas | `890947d` |
 | Air apps | Round desk: lists the opening rounds and the 175 Cloud9 defended, opens each in Presnap, keeps a Fine or Problem mark, and hands a problem to the agent. Air kept it off until the person allowed it in a banner | `.air/apps/round-desk.yaml`, `257834e` |
