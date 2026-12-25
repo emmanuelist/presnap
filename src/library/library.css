@@ -37,6 +37,8 @@
 
 .lb-foot { display: flex; justify-content: flex-end; align-items: center; gap: 26px; border-top: 1px solid var(--tb-hair); padding-top: 14px; }
 .lb-foot p { font: 400 16px/1.2 var(--sans); color: var(--tb-soft); margin: 0; }
+.lb-foot .lb-legal, .lb-legal { margin: 0 auto 0 0; max-width: 520px; font: 400 12px/1.35 var(--sans); color: var(--tb-soft); opacity: 0.8; }
+.lb.is-phone .lb-legal { margin: 24px 0 0; max-width: none; }
 .lb-foot p b { color: var(--tb-text); font-weight: 600; margin-right: 6px; }
 .tb.lb .lb-go { min-height: 48px; padding: 0 40px; font: 600 18px/1 var(--sans); }
 .lb-go:disabled { opacity: 0.4; cursor: default; }

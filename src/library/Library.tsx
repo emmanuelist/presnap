@@ -7,6 +7,7 @@ import { Nav } from "../nav";
 import { isStayRecord, loadRecords, type AnyRecord, type IndexEntry, type SessionInfo } from "../session";
 import { mapTitle } from "../quiet/data";
 import { buildLibrary, cellKey, cellWords, findCell, firstCell, rehearseTarget, step, type Library as Lib, type Tab } from "./data";
+import { RIOT_LEGAL } from "../legal";
 import "../table/table.css";
 import "./library.css";
 
@@ -124,6 +125,7 @@ export function Library({ entries, sessions, demo }: Props) {
   );
   const foot = (
     <footer className="lb-foot">
+      {!phone && <p className="lb-legal">{RIOT_LEGAL}</p>}
       {words && <p><b>{words.what}</b> {words.count}</p>}
       <button type="button" className="tb-key lb-go" onClick={rehearse} disabled={!target}>Rehearse</button>
     </footer>
@@ -206,6 +208,7 @@ function PhoneLibrary({ lib, title, nav, legend, foot, sel, pick, tick }: {
           </li>
         ))}
       </ul>
+      <p className="lb-legal">{RIOT_LEGAL}</p>
       {foot}
     </div>
   );

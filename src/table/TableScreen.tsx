@@ -16,6 +16,7 @@ import { zoneLabelSpot } from "./zoneLabel";
 import { StayAsk, StayLand, StayResultPanel, StayStartPanel } from "../stay/StayPanels";
 import { didWord } from "../stay/story";
 import { floorBox, textW, useSize } from "./measure";
+import { RIOT_LEGAL } from "../legal";
 import "./table.css";
 import { Nav } from "../nav";
 
@@ -742,7 +743,7 @@ export function TableScreen(props: Props) {
           </p>
         </>
       )}
-      {phase === "brief" && !props.progress.auto && <p className="tb-credit">Match data: GRID. Not endorsed by Riot Games, Cloud9 or JetBrains.</p>}
+      {phase === "brief" && !props.progress.auto && <p className="tb-credit">Match data: GRID. {RIOT_LEGAL} Not endorsed by Cloud9 or JetBrains.</p>}
       <div className="sr-only" aria-live="polite">
         {landDone && read ? `Rounds like this went ${read.majority} in ${read.agree} of ${read.of}, from ${read.matches} earlier matches.` : ""}
       </div>

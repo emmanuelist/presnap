@@ -36,23 +36,27 @@ function derived(): Plugin {
   };
 }
 
-// Only our own files: no outside requests, ever. Inline styles are React's style attributes; data: fonts are the small ones Vite inlines into the CSS.
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+// Only our own files: no outside requests, ever. The one inline script is the boot script, allowed by its hash
+// (never 'unsafe-inline' for scripts). Inline styles are React's style attributes; data: fonts are the small ones
+// Vite inlines into the CSS.
+const csp = (boot: string) => `default-src 'self'; script-src 'self' '${boot}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; `
   + "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
-// Hashed files forever, the data briefly; not indexed until we submit. The same rules for both kinds of host:
+// Hashed files forever, the data briefly. The same rules for both kinds of host:
 // _headers (Netlify, Cloudflare Pages) and vercel.json (Vercel, which doesn't read _headers).
-const RULES: [string, string, [string, string][]][] = [
+const rules = (boot: string): [string, string, [string, string][]][] => [
   ["/assets/*", "/assets/(.*)", [["Cache-Control", "public, max-age=31536000, immutable"]]],
   ["/derived/*", "/derived/(.*)", [["Cache-Control", "public, max-age=600"]]],
-  ["/*", "/(.*)", [["X-Robots-Tag", "noindex"], ["Referrer-Policy", "no-referrer"], ["X-Content-Type-Options", "nosniff"], ["Content-Security-Policy", CSP]]],
+  ["/*", "/(.*)", [["Referrer-Policy", "no-referrer"], ["X-Content-Type-Options", "nosniff"], ["Content-Security-Policy", csp(boot)]]],
 ];
-const HEADERS = RULES.map(([path, , hs]) => `${path}\n${hs.map(([k, v]) => `  ${k}: ${v}`).join("\n")}\n`).join("");
-const VERCEL = { headers: RULES.map(([, source, hs]) => ({ source, headers: hs.map(([key, value]) => ({ key, value })) })) };
+const headersFile = (boot: string) => rules(boot).map(([path, , hs]) => `${path}\n${hs.map(([k, v]) => `  ${k}: ${v}`).join("\n")}\n`).join("");
+const vercelFile = (boot: string) => ({ headers: rules(boot).map(([, source, hs]) => ({ source, headers: hs.map(([key, value]) => ({ key, value })) })) });
 // shared links need the picture's full address: VITE_SITE_URL, required when building to publish (npm run build:publish)
 const SITE = (process.env.VITE_SITE_URL ?? "").replace(/\/+$/, "");
 const PUBLISH = process.env.PRESNAP_PUBLISH === "1";
 
-const BOOT = "/__presnap_boot__.js";
+// placeholders the build fills in once the boot script is written (closeBundle): its tag and its hash in the policy
+const BOOT = "<script>/*__presnap_boot__*/</script>";
+const BOOT_HASH = "sha256-__presnap_boot__";
 
 function demo(): Plugin {
   let outDir = "dist-demo";
@@ -63,26 +67,27 @@ function demo(): Plugin {
       outDir = c.build.outDir;
       if (PUBLISH && !/^https:\/\//.test(SITE)) throw new Error("build:publish needs VITE_SITE_URL, the site's full https address, for the picture shared links show");
     },
-    // not indexed until we submit; our own files only; the share picture's full address when the site is known
+    // our own files only; the share picture's full address when the site is known
     transformIndexHtml: (html) => html
-      // the boot script (src/boot.ts) after the policy, so the policy covers it; closeBundle fills in its name
-      .replace("</head>", `    <meta name="robots" content="noindex, nofollow" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP.replace(/; frame-ancestors 'none'/, "")}" />\n    <script src="${BOOT}"></script>\n  </head>`)
+      // the policy first, then the boot script (src/boot.ts), which closeBundle fills in. Both before the stylesheet:
+      // a classic script waits for any stylesheet above it, and this one must start its files as the page arrives.
+      .replace(/<meta charset="UTF-8" \/>\n/, (m) => `${m}    <meta http-equiv="Content-Security-Policy" content="${csp(BOOT_HASH).replace(/; frame-ancestors 'none'/, "")}" />\n    ${BOOT}\n`)
       .replace('content="/derived/og.png"', `content="${SITE}/derived/og.png"`)
       .replace("</title>", SITE ? `</title>\n    <meta property="og:url" content="${SITE}/" />` : "</title>"),
     closeBundle() {
       if (!existsSync(resolve(OUT, "index.json"))) throw new Error(`no demo data at ${OUT}: run npm run demo:data first`);
       cpSync(OUT, resolve(outDir, "derived"), { recursive: true });
-      // the first screen's files, started before the app runs: names from the demo index
+      // the first screen's files, started before the app runs: names from the demo index. Inside the page, so it
+      // starts them as the page arrives, not a round trip later; the policy allows exactly this text by its hash.
       const plan = bootPlan(JSON.parse(readFileSync(resolve(OUT, "index.json"), "utf8")));
       const src = bootScript(plan);
-      const name = `/assets/boot-${createHash("sha256").update(src).digest("base64url").slice(0, 8)}.js`;
-      writeFileSync(resolve(outDir, name.slice(1)), src);
+      const hash = `sha256-${createHash("sha256").update(src).digest("base64")}`;
       const page = resolve(outDir, "index.html");
       const html = readFileSync(page, "utf8");
-      if (!html.includes(BOOT)) throw new Error("boot: index.html has no boot script tag");
-      writeFileSync(page, html.replace(BOOT, name));
-      writeFileSync(resolve(outDir, "_headers"), HEADERS);
-      writeFileSync(resolve(outDir, "vercel.json"), JSON.stringify(VERCEL, null, 2) + "\n");
+      if (!html.includes(BOOT) || !html.includes(BOOT_HASH)) throw new Error("boot: index.html has no boot script slot");
+      writeFileSync(page, html.replace(BOOT, () => `<script>${src}</script>`).replace(BOOT_HASH, hash));
+      writeFileSync(resolve(outDir, "_headers"), headersFile(hash));
+      writeFileSync(resolve(outDir, "vercel.json"), JSON.stringify(vercelFile(hash), null, 2) + "\n");
     },
   };
 }

@@ -1,0 +1,46 @@
+# Presnap
+
+> Players repeat. Plans don't. Scout the player, then rehearse the read on the opponent's real rounds.
+
+Presnap is a VALORANT tool built for the Cloud9 × JetBrains "Sky's The Limit" hackathon, Category 1. It reads the official hackathon match data from GRID: the VALORANT matches of VCT Americas 2025 and Masters Toronto, 129 matches with rounds.
+
+## Who it is for
+
+A coach with one evening before a match, and the five players who have to carry what the coach found into the server. Presnap names each opposing player's habits, with the count behind each one, taken only from matches before that night. It lets players rehearse the opponent's real rounds, stopped just before the attack commits, then shows what happened and the evidence.
+
+## Pages of the demo
+
+- [Call the site](https://presnap-valorant.vercel.app/): the opening match, G2 Esports v MIBR on Split. The tape stops before the attack commits; you call the site.
+- [The night before Cloud9 played NRG](https://presnap-valorant.vercel.app/?scout=nrg.haven.2843069): what NRG's players kept doing in their earlier matches, then "Show what happened".
+- [What repeats](https://presnap-valorant.vercel.app/?repeats): the chart the claim rests on.
+- [Library](https://presnap-valorant.vercel.app/?library): every round in the demo, one tick each.
+- [Quiet sites](https://presnap-valorant.vercel.app/?quiet=ascent-A): when nobody attacks a site at the stop, how often they planted it anyway, for every map and site at six clock times.
+
+## Main numbers
+
+Each habit was named from earlier matches only, then counted in the next match, against what other teams' players do most in the same place.
+
+- Same agent on this map: came back in 1,963 of 2,291 (86%); everyone else's favourite 295 of 2,291 (13%).
+- Same ability from the same spot, 4 or more in 10 before: 4,077 of 7,903 (52%); everyone else's favourite 2,248 of 7,278 (31%).
+- Of those, 8 or more in 10 before: 1,543 of 1,880 (82%); everyone else's favourite 893 of 1,733 (52%).
+- Who has the Operator: 910 of 1,174 (78%).
+- The site the team plants: 1,171 of 2,448 (48%); everyone else's favourite 1,154 of 2,437 (47%).
+- Where the spike goes down: 712 of 1,817 (39%); everyone else's favourite 723 of 1,799 (40%).
+- The forecast, scored on all 340 nights it could have been used: it said 3,771 of 7,243 rounds, and the habits came back in 3,769. For one habit on one night it is off by 18 points on average.
+- Drills: 874 call-the-site and 1,687 stay-or-leave, from 129 matches.
+
+## What we don't claim
+
+- That players improve from it, or that Cloud9 would have won. Neither has been tested.
+- That coaches told us anything. We have not spoken to one.
+- That a habit will happen, or that knowing it wins rounds.
+- Where an ability landed. The feed has where the player stood.
+- That movement between recorded positions is exact. They come about once a second.
+
+## Links
+
+- [Code](https://github.com/emmanuelist/presnap)
+- [Method and every number](https://github.com/emmanuelist/presnap/blob/main/docs/METHOD.md)
+- [How it was built, with WebStorm and JetBrains Air](https://github.com/emmanuelist/presnap/blob/main/AI_SHOWCASE.md)
+
+Match data: GRID. Presnap isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc. Not endorsed by Cloud9 or JetBrains.

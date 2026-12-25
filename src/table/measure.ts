@@ -19,6 +19,8 @@ export function useSize<T extends HTMLElement>() {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
     watched.current = { el, ro };
+    // measured now as well, before the first paint: a phone then never shows the desktop layout for a frame
+    setSize({ w: el.clientWidth, h: el.clientHeight });
   });
   // on unmount forget the element too (StrictMode unmounts and remounts once): the next check watches it afresh
   useLayoutEffect(() => () => { watched.current?.ro.disconnect(); watched.current = null; }, []);

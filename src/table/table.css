@@ -298,8 +298,8 @@
 .nw-row b.is-hit { background: var(--tb-key); box-shadow: none; }
 
 /* the start screen's small print: where the data comes from */
-.tb-credit { position: absolute; left: 20px; bottom: 12px; margin: 0; font: 400 12px/1.3 var(--sans); color: var(--tb-soft); opacity: 0.8; z-index: 2; pointer-events: none; }
-.tb.is-phone .tb-credit { position: static; padding: 18px 16px 22px; }
+.tb-credit { position: absolute; left: 20px; bottom: 12px; max-width: 340px; margin: 0; font: 400 12px/1.3 var(--sans); color: var(--tb-soft); opacity: 0.8; z-index: 2; pointer-events: none; }
+.tb.is-phone .tb-credit { position: static; max-width: none; padding: 18px 16px 22px; }
 
 /* an address the demo doesn't hold */
 .not-here { display: flex; flex-direction: column; min-height: 100dvh; }
