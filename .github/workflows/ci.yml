@@ -1,0 +1,27 @@
+# Checks every push and pull request without the match data: the GRID data is licensed for the hackathon
+# and never in this repo, so the pipeline tests that need it skip and say so.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:pipeline
