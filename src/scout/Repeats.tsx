@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from "react";
 import { mapTitle } from "../quiet/data";
 import { lastScout, Nav } from "../nav";
-import { DEFAULT_PAGE, type Scouting } from "./data";
+import { DEFAULT_PAGE, type Pair, type ScoutIndex, type Scouting } from "./data";
 import "../table/table.css";
 import "./repeats.css";
 
@@ -24,11 +24,64 @@ const GROUPS: [string, string, [string, string][]][] = [
 ];
 
 const pct = (c: [number, number]) => Math.round((100 * c[0]) / c[1]);
+
+// ── the second test: the same method on Game Changers, one table under the chart ──
+const add = (a: Pair, b: Pair): Pair => [a[0] + b[0], a[1] + b[1]];
+/** "Same ability, same spot, 4 or more in 10 before": every band from 40% up. */
+const fourUp = (r: Repeats, k: "nextMatch" | "everyoneElsesFavourite") =>
+  ["spot1", "spot2", "spot3", "spot4", "spot5"].map((b) => r[b]?.[k] as Pair | undefined).reduce<Pair | null>((s, x) => (s && x ? add(s, x) : null), [0, 0]);
+export interface SecondRow { label: string; sub?: string; first: Pair | null; second: Pair | null; guess: Pair | null; plan?: boolean }
+export function secondTest(first: Repeats, second: Repeats): SecondRow[] {
+  return [
+    { label: "Same agent on this map", first: first.agent?.nextMatch ?? null, second: second.agent?.nextMatch ?? null, guess: second.agent?.everyoneElsesFavourite ?? null },
+    { label: "Same ability, same spot", sub: "4 or more in 10 before", first: fourUp(first, "nextMatch"), second: fourUp(second, "nextMatch"), guess: fourUp(second, "everyoneElsesFavourite") },
+    { label: "Who has the Operator", first: first.operator?.nextMatch ?? null, second: second.operator?.nextMatch ?? null, guess: null },
+    { label: "The site they plant", first: first.site?.nextMatch ?? null, second: second.site?.nextMatch ?? null, guess: second.site?.everyoneElsesFavourite ?? null, plan: true },
+  ];
+}
+/** "The forecast ran 138 rounds low over 429 nights: it said 3,787 of 7,723, and 3,925 came back." */
+export function forecastWords(h: ScoutIndex["honesty"], nights: number) {
+  const d = h.cameBack - h.said;
+  const off = d === 0 ? "came out even" : `ran ${Math.abs(d).toLocaleString("en-US")} ${Math.abs(d) === 1 ? "round" : "rounds"} ${d > 0 ? "low" : "high"}`;
+  return `The forecast ${off} over ${nights.toLocaleString("en-US")} ${nights === 1 ? "night" : "nights"}: it said ${h.said.toLocaleString("en-US")} of ${h.rounds.toLocaleString("en-US")}, and ${h.cameBack.toLocaleString("en-US")} came back.`;
+}
+
+function SecondTest({ first, second, season }: { first: Repeats; second: Repeats; season: ScoutIndex }) {
+  const cell = (c: Pair | null, next = false) => (
+    <td className={next ? "is-next" : undefined}>{c ? <><b>{pct(c)}%</b><small>{n(c[0])} of {n(c[1])}</small></> : <small>doesn't apply</small>}</td>
+  );
+  return (
+    <section className="rp-second" aria-labelledby="rp-second">
+      <h2 id="rp-second">The second test: Game Changers</h2>
+      <p>Then we ran the same method, unchanged, on {second.matches ? `${n(second.matches)} ` : ""}matches it had never read: Game Changers North America, 2025 and 2026. Players repeat there too, though less often. Plans still don't.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What was named before the match</th>
+            <th scope="col">First test<small>VCT{first.matches ? `, ${n(first.matches)} matches` : ""}</small></th>
+            <th scope="col">Second test<small>Game Changers{second.matches ? `, ${n(second.matches)} matches` : ""}</small></th>
+            <th scope="col">Guessing<small>Game Changers</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          {secondTest(first, second).map((r) => (
+            <tr key={r.label} className={r.plan ? "is-plan" : undefined}>
+              <th scope="row">{r.label}{r.sub && <small>{r.sub}</small>}</th>
+              {cell(r.first)}{cell(r.second, true)}{cell(r.guess)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="rp-second-foot">{forecastWords(season.honesty, season.pages)}</p>
+    </section>
+  );
+}
 const n = (x: number) => x.toLocaleString("en-US");
 const at = (x: number) => `${Math.max(0, Math.min(100, x * 100))}%`;
 
-export function RepeatsPage({ scouting, repeats }: { scouting: Scouting; repeats: Repeats }) {
+export function RepeatsPage({ scouting, repeats, second = null }: { scouting: Scouting; repeats: Repeats; second?: Repeats | null }) {
   const index = scouting.seasons[0];
+  const gc = scouting.seasons.find((s) => s.comp === "gc");
   const h = index.honesty;
   const back = useMemo(() => {
     const key = lastScout() ?? DEFAULT_PAGE;
@@ -83,6 +136,8 @@ export function RepeatsPage({ scouting, repeats }: { scouting: Scouting; repeats
             </section>
           ))}
         </div>
+
+        {second && gc && <SecondTest first={repeats} second={second} season={gc} />}
 
         <aside className="rp-notes">
           <h2>How to read it</h2>

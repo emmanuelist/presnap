@@ -88,12 +88,15 @@ function FindRoute({ pageKey }: { pageKey: string }) {
 }
 
 function RepeatsRoute() {
-  const [data, setData] = useState<[Scouting, Repeats] | null>(null);
+  const [data, setData] = useState<[Scouting, Repeats, Repeats | null] | null>(null);
   const [error, setError] = useState(false);
-  useEffect(() => { Promise.all([loadScoutIndex(), get<Repeats>(repeatsFile("vct"))]).then(setData).catch(() => setError(true)); }, []);
+  useEffect(() => {
+    // the second test (Game Changers) only when its files are there
+    Promise.all([loadScoutIndex(), get<Repeats>(repeatsFile("vct")), get<Repeats>(repeatsFile("gc")).catch(() => null)]).then(setData).catch(() => setError(true));
+  }, []);
   if (error) return <Shell><p className="state state-error" role="alert">No scouting data found. Run <code>npm run data</code>, then reload.</p></Shell>;
   if (!data) return <Shell><p className="state">Loading…</p></Shell>;
-  return <RepeatsPage scouting={data[0]} repeats={data[1]} />;
+  return <RepeatsPage scouting={data[0]} repeats={data[1]} second={data[2]} />;
 }
 
 function LibraryRoute() {

@@ -42,9 +42,26 @@
 .rp-links a { color: var(--tb-text); text-underline-offset: 4px; }
 .rp-chart { grid-column: 1; grid-row: 4; }
 
+/* the second test: one table under the chart, on the chart's own left edge (internal design: second-test.html) */
+.rp-second { grid-column: 1; grid-row: 5; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--tb-hair); }
+.rp-second h2 { font: 600 24px/1.2 var(--sans); letter-spacing: -0.01em; color: var(--tb-text); }
+.rp-second > p { margin-top: 8px; max-width: 74ch; font: 400 17px/1.45 var(--sans); color: var(--tb-soft); }
+.rp-second table { width: 100%; margin-top: 18px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.rp-second th, .rp-second td { padding: 12px 0; text-align: left; vertical-align: baseline; font-weight: 400; }
+.rp-second thead th { padding-top: 0; font: 500 15px/1.2 var(--sans); color: var(--tb-text); }
+.rp-second thead th:first-child { width: 28%; }
+.rp-second small { display: block; margin-top: 4px; font: 400 14px/1.2 var(--sans); color: var(--tb-soft); }
+.rp-second tbody tr { border-top: 1px solid var(--tb-hair); }
+.rp-second tbody th { font: 400 17px/1.25 var(--sans); color: var(--tb-text); }
+.rp-second td b { font: 600 24px/1 var(--sans); color: var(--tb-soft); }
+.rp-second td.is-next b { color: var(--tb-attack); }
+.rp-second td small { display: inline; margin: 0 0 0 10px; }
+.rp-second td small:only-child { margin-left: 0; }
+.rp-second > p.rp-second-foot { font-size: 15px; }
+
 @media (max-width: 1180px) {
   .rp-main { grid-template-columns: minmax(0, 1fr); padding: 26px 28px 48px; }
-  .rp-notes { grid-column: 1; grid-row: 5; columns: 2; column-gap: 40px; }
+  .rp-notes { grid-column: 1; grid-row: 6; columns: 2; column-gap: 40px; }
   .rp-notes h2 { break-after: avoid; }
 }
 @media (max-width: 760px) {
@@ -64,4 +81,18 @@
   .rp-val { grid-column: 2; grid-row: 1; }
   .rp-plot { grid-column: 1 / -1; grid-row: 2; height: 26px; margin-inline: 4px; }
   .rp-val b { min-width: 0; font-size: 17px; }
+  .rp-second h2 { font-size: 20px; }
+  .rp-second > p { font-size: 15px; }
+  .rp-second table, .rp-second tbody { display: block; }
+  .rp-second thead { display: none; }
+  .rp-second tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; padding: 12px 0; }
+  .rp-second tbody th { grid-column: 1 / -1; padding: 0 0 8px; }
+  .rp-second tbody th small { display: inline; margin-left: 8px; }
+  .rp-second tbody td { padding: 0; }
+  .rp-second td::before { display: block; margin-bottom: 5px; font: 400 13px/1.2 var(--sans); color: var(--tb-soft); }
+  .rp-second td:nth-child(2)::before { content: "VCT"; }
+  .rp-second td:nth-child(3)::before { content: "Game Changers"; }
+  .rp-second td:nth-child(4)::before { content: "Guessing, GC"; }
+  .rp-second td b { font-size: 22px; }
+  .rp-second td small { display: block; margin: 5px 0 0; font-size: 13px; }
 }
