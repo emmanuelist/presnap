@@ -22,6 +22,15 @@ describe("the words", () => {
     expect(label(f({}))).toBe("s0m, smoke wall");
     expect(stripTitle(f({}))).toBe("s0m, smoke wall (Toxic Screen) from A Sewer");
   });
+  it("the game's own word for the trapwire", () => {
+    expect(sentence(f({ player: "neT", ability: "trapwire", official: "Trapwire", place: "Mid Shops", side: "attacker" }))).toBe("neT sets the trapwire from Mid Shops");
+    expect(label(f({ player: "neT", ability: "trapwire", official: "Trapwire" }))).toBe("neT, trapwire");
+  });
+  it("the strip names the game's word only when it differs from ours", () => {
+    expect(stripTitle(f({ player: "skuba", ability: "alarmbot", official: "Alarmbot", place: "A Site" }))).toBe("skuba, alarmbot from A Site");
+    expect(stripTitle(f({ player: "neT", ability: "trapwire", official: "Trapwire", place: "Mid Shops", side: "attacker" }))).toBe("neT, trapwire from Mid Shops");
+    expect(stripTitle(f({ ability: "poison-cloud", official: "Poison Cloud", place: "B Site" }))).toBe("s0m, smoke orb (Poison Cloud) from B Site");
+  });
   it("the small line: nobody else, before, as, around", () => {
     expect(whenLine(f({}))).toBe("Viper, and nobody else does");
     expect(whenLine(f({ others: [0, 50] }))).toBe("Viper, before the barriers drop");

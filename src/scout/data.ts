@@ -48,7 +48,7 @@ export const loadPage = (key: string) => get<Page>(`/derived/scout/${key}.json`)
 
 /** ability -> [the sentence, the label on the table] */
 export const WORDS: Record<string, [string, string]> = {
-  trapwire: ["sets the tripwire from", "tripwire"], "cyber-cage": ["throws a cage from", "cage"], spycam: ["sets the camera from", "camera"],
+  trapwire: ["sets the trapwire from", "trapwire"], "cyber-cage": ["throws a cage from", "cage"], spycam: ["sets the camera from", "camera"],
   alarmbot: ["sets the alarmbot from", "alarmbot"], turret: ["sets the turret from", "turret"], nanoswarm: ["throws the nanoswarm from", "nanoswarm"],
   shear: ["sets the wall trap from", "wall trap"], razorvine: ["throws razorvine from", "razorvine"], "arc-rose": ["sets the flash from", "flash"],
   trademark: ["sets the trap from", "trap"], "sonic-sensor": ["sets the sound sensor from", "sound sensor"], "barrier-mesh": ["throws the barrier from", "barrier"],
@@ -82,10 +82,11 @@ export function sentence(f: Pick<Finding, "player" | "ability" | "official" | "p
 /** "s0m, smoke wall" */
 export const label = (f: Pick<Finding, "player" | "ability" | "official">) => `${f.player}, ${WORDS[f.ability]?.[1] ?? f.official}`;
 
-/** The strip's title: "s0m, smoke wall (Toxic Screen) from A Sewer" */
+/** The strip's title: "s0m, smoke wall (Toxic Screen) from A Sewer"; the game's name only when it differs ("skuba, alarmbot from A Site") */
 export function stripTitle(f: Finding) {
   const thing = WORDS[f.ability]?.[1];
-  return `${f.player}, ${thing ? `${thing} (${f.official})` : f.official} from ${placeWords(f.place, f.side)}`;
+  const name = !thing ? f.official : thing.toLowerCase() === f.official.toLowerCase() ? thing : `${thing} (${f.official})`;
+  return `${f.player}, ${name} from ${placeWords(f.place, f.side)}`;
 }
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
