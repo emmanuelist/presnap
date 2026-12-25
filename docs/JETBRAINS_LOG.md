@@ -316,3 +316,6 @@ A second Claude session (the one writing the Devpost page) acted as designer and
 ### Checked
 - Tests first: 59.95 s and 59.5 s read "1:00", 119.6 s reads "2:00", and for both kinds of round the time in the text equals the running clock's for the same number. They failed before the fix with "0:00".
 - App tests (147), pipeline tests (45), the typecheck.
+
+## 2026-12-25 (morning): Round desk in the write-ups (job 10)
+- The README's JetBrains section shows Round desk's view as Air rendered it before any marks (`docs/round-desk.png`, from the session's own screenshot), and AI_SHOWCASE.md tells its part in one short section.
